@@ -50,7 +50,7 @@ export async function resolveDistanceKm(
 
   const text = `${address.street}, ${address.zip} ${address.city}`;
   const geo = (await fetchJson(
-    `https://api.openrouteservice.org/geocode/search?api_key=${encodeURIComponent(apiKey)}&text=${encodeURIComponent(text)}` +
+    `https://api.heigit.org/pelias/v1/search?api_key=${encodeURIComponent(apiKey)}&text=${encodeURIComponent(text)}` +
       `&boundary.country=DE&size=1&focus.point.lat=${origin.lat}&focus.point.lon=${origin.lng}`,
   )) as { features?: { geometry?: { coordinates?: [number, number] }; properties?: { layer?: string; confidence?: number } }[] };
 
@@ -66,7 +66,7 @@ export async function resolveDistanceKm(
     throw new RoutingError("too_far");
   }
 
-  const dir = (await fetchJson("https://api.openrouteservice.org/v2/directions/driving-car", {
+  const dir = (await fetchJson("https://api.heigit.org/openrouteservice/v2/directions/driving-car", {
     method: "POST",
     headers: { Authorization: apiKey, "Content-Type": "application/json" },
     body: JSON.stringify({ coordinates: [[origin.lng, origin.lat], [destLng, destLat]] }),
