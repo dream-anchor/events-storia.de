@@ -114,13 +114,13 @@ export async function loadPackages(supabase: Supa, ids: string[]): Promise<Recor
 export async function oneWayDistanceKm(address: string, apiKey: string | undefined, fetchFn: typeof fetch = fetch): Promise<number | null> {
   if (!apiKey || address.trim().length < 5) return null;
   try {
-    const g = await fetchFn(`https://api.openrouteservice.org/geocode/search?api_key=${apiKey}&text=${encodeURIComponent(address)}&boundary.country=DE`, { signal: AbortSignal.timeout(8000) });
+    const g = await fetchFn(`https://api.heigit.org/pelias/v1/search?api_key=${apiKey}&text=${encodeURIComponent(address)}&boundary.country=DE`, { signal: AbortSignal.timeout(8000) });
     if (!g.ok) return null;
     const gj = await g.json();
     const coords = gj.features?.[0]?.geometry?.coordinates;
     if (!coords) return null;
     const [lng, lat] = coords;
-    const d = await fetchFn("https://api.openrouteservice.org/v2/directions/driving-car", {
+    const d = await fetchFn("https://api.heigit.org/openrouteservice/v2/directions/driving-car", {
       method: "POST",
       headers: { Authorization: apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({ coordinates: [[RESTAURANT_COORDS.lng, RESTAURANT_COORDS.lat], [lng, lat]] }),
