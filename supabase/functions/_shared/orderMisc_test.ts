@@ -37,7 +37,7 @@ Deno.test("Webhook: Fehler beim Status -> keine Zahlung eingetragen, Meldung (St
 
 const orsFetch = (counter: { n: number }): typeof fetch => (async (url: string | URL | Request) => {
   counter.n++;
-  if (String(url).includes("geocode")) return new Response(JSON.stringify({ features: [{ geometry: { coordinates: [11.6, 48.2] } }] }));
+  if (String(url).includes("/pelias/v1/search")) return new Response(JSON.stringify({ features: [{ geometry: { coordinates: [11.6, 48.2] } }] }));
   return new Response(JSON.stringify({ routes: [{ summary: { distance: 0 } }] })); // 0 m = gültig
 });
 /** Fake-DB: protokolliert Cache-Zugriffe und liefert steuerbar Treffer; rpc ors_take_budget zählt global. */

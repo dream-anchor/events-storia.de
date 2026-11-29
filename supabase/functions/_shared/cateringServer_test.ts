@@ -34,7 +34,7 @@ const catalogTables = () => ({
 
 const orsFetch = (meters: number | null): typeof fetch => (async (url: string | URL | Request) => {
   const u = String(url);
-  if (u.includes("geocode")) return new Response(JSON.stringify({ features: [{ geometry: { coordinates: [11.6, 48.2] } }] }));
+  if (u.includes("/pelias/v1/search")) return new Response(JSON.stringify({ features: [{ geometry: { coordinates: [11.6, 48.2] } }] }));
   if (meters === null) return new Response("{}", { status: 500 });
   return new Response(JSON.stringify({ routes: [{ summary: { distance: meters } }] }));
 }) as typeof fetch;
