@@ -99,7 +99,7 @@
      },
      {
       "type": "p",
-      "text": "Anfragen, Angebote, Buchungen und den zugehörigen E-Mail-Verkehr verwalten wir in der Software MAESTRO der Dream & Anchor Handelsgesellschaft mbH, die als Auftragsverarbeiter für uns tätig ist. MAESTRO läuft auf Servern der Cloudflare, Inc. (USA) und nutzt eine Datenbank der Neon, LLC, einer Tochtergesellschaft der Databricks, Inc. (USA), mit Serverstandort Frankfurt am Main. Unsere E-Mail-Postfächer liegen bei IONOS; für die Übernahme eingehender E-Mails in MAESTRO wird ein Server der Contabo GmbH (Deutschland) eingesetzt. Übermittlungen in die USA erfolgen auf Grundlage des EU-US Data Privacy Framework bzw. der EU-Standardvertragsklauseln."
+      "text": "Anfragen, Angebote, Buchungen und den zugehörigen E-Mail-Verkehr verwalten wir in der Software MAESTRO der Dream & Anchor Handelsgesellschaft mbH, die als Auftragsverarbeiter für uns tätig ist. MAESTRO läuft auf Servern der Cloudflare, Inc. (USA) und nutzt eine Datenbank der Neon, LLC, einer Tochtergesellschaft der Databricks, Inc. (USA), mit Serverstandort Frankfurt am Main. Unsere E-Mail-Postfächer liegen bei IONOS; für die Übernahme eingehender E-Mails in MAESTRO wird ein Server der Hostinger International Ltd. (Zypern) mit Serverstandort Frankfurt am Main eingesetzt. Übermittlungen in die USA erfolgen auf Grundlage des EU-US Data Privacy Framework bzw. der EU-Standardvertragsklauseln."
      },
      {
       "type": "p",
@@ -398,7 +398,7 @@
      },
      {
       "type": "p",
-      "text": "Stand: 20. November 2026"
+      "text": "Stand: 1. Dezember 2026"
      }
     ]
    }
