@@ -123,7 +123,8 @@ Deno.test("Ratenbegrenzung: Überlauf entfernt nur die ältesten Schlüssel, akt
 Deno.test("Terminregeln: 24 h Vorlauf, Pizza 1 h + Zeitfenster, Wochenend-Frist, Event frei", () => {
   const now = new Date("2026-12-01T10:00:00Z"); // 11:00 Berlin, Dienstag
   const base = { kind: "catering" as const, isPickup: true, isPizzaOnly: false };
-  assertEquals(checkOrderSchedule({ ...base, date: "2026-12-02", time: "10:00" }, now), "schedule_lead_time");
+  assertEquals(checkOrderSchedule({ ...base, date: "2026-12-02", time: "10:00" }, now), "schedule_too_early");
+  assertEquals(checkOrderSchedule({ ...base, date: "2026-12-01", time: "11:00" }, now), "schedule_lead_time");
   assertEquals(checkOrderSchedule({ ...base, date: "2026-12-02", time: "12:00" }, now), null);
   assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "11:00" }, now), "schedule_pizza_window");
   assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "12:00" }, new Date("2026-12-01T10:30:00Z")), "schedule_pizza_lead_time");
@@ -132,7 +133,8 @@ Deno.test("Terminregeln: 24 h Vorlauf, Pizza 1 h + Zeitfenster, Wochenend-Frist,
   const fri = new Date("2026-12-04T09:00:00Z");
   assertEquals(checkOrderSchedule({ ...base, isPickup: false, date: "2026-12-05", time: "12:00" }, fri), "schedule_weekend_cutoff");
   assertEquals(checkOrderSchedule({ ...base, isPickup: true, date: "2026-12-06", time: "12:00" }, new Date("2026-12-04T09:00:00Z")), null);
-  assertEquals(checkOrderSchedule({ kind: "event", isPickup: false, isPizzaOnly: false, date: "2026-12-01", time: "10:00" }, now), null);
+  assertEquals(checkOrderSchedule({ kind: "event", isPickup: false, isPizzaOnly: false, date: "2026-12-01", time: "10:00" }, now), "schedule_too_early");
+  assertEquals(checkOrderSchedule({ kind: "event", isPickup: false, isPizzaOnly: false, date: "2026-12-01", time: "17:30" }, now), null);
 });
 
 Deno.test("Strecken-Anzeige für Mail/Rechnung: einfache Strecke x Fahrten aus der Gebühr", () => {

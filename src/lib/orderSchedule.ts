@@ -3,12 +3,13 @@
  * Paritätstest gegen die Server-Fassung). Der Server erzwingt sie hart; der Checkout blockiert vorher, BEVOR eine Korb-Bestellung
  * angelegt wird. Zeiten sind Berlin-Ortszeit.
  */
-export type ScheduleReject = 'schedule_lead_time' | 'schedule_pizza_window' | 'schedule_pizza_lead_time' | 'schedule_weekend_cutoff' | 'schedule_weekend_open' | 'schedule_too_far';
+export type ScheduleReject = 'schedule_lead_time' | 'schedule_pizza_window' | 'schedule_pizza_lead_time' | 'schedule_weekend_cutoff' | 'schedule_too_early' | 'schedule_too_far';
 
 /** Technisches Sicherheitslimit (kein Geschäftsregel-Ende): 2 Jahre im Voraus. */
 export const MAX_ADVANCE_DAYS = 730;
-/** Früheste Uhrzeit für Catering am Samstag/Sonntag (Restaurant öffnet dann um 12:00). */
-export const WEEKEND_EARLIEST_TIME = '12:00';
+/** Früheste Uhrzeit für Lieferung UND Abholung, täglich (auch Sonntag), für alle Bestellarten (Inhaber-Entscheidung 04.12.2026). */
+export const EARLIEST_ORDER_TIME = '11:00';
+const EARLIEST_ORDER_MINUTES = 11 * 60;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -40,6 +41,9 @@ function minusDays(date: string, days: number): string {
 }
 
 export function checkOrderSchedule(p: { kind: 'catering' | 'event'; isPickup: boolean; isPizzaOnly: boolean; date: string; time: string }, now: Date): ScheduleReject | null {
+  // Kein Slot vor 11:00, an keinem Tag und für keine Bestellart (auch Events); ungültige Uhrzeiten zählen als zu früh.
+  const [eh, em] = p.time.split(':').map(Number);
+  if (!(eh * 60 + em >= EARLIEST_ORDER_MINUTES)) return 'schedule_too_early';
   if (p.kind === 'event') return null;
   if (p.date > minusDays(berlinToday(now), -MAX_ADVANCE_DAYS)) return 'schedule_too_far';
   const dow = new Date(`${p.date}T12:00:00Z`).getUTCDay();
@@ -56,7 +60,6 @@ export function checkOrderSchedule(p: { kind: 'catering' | 'event'; isPickup: bo
     if (at < now.getTime() + 3600_000) return 'schedule_pizza_lead_time';
     return null;
   }
-  if ((dow === 0 || dow === 6) && p.time < WEEKEND_EARLIEST_TIME) return 'schedule_weekend_open';
   if (at < now.getTime() + 24 * 3600_000) return 'schedule_lead_time';
   return null;
 }
@@ -75,9 +78,9 @@ export const SCHEDULE_MESSAGES: Readonly<Record<ScheduleReject, { de: string; en
     de: `Die gewählte Zeit ist zu kurzfristig. Bitte mindestens 1 Stunde im Voraus bestellen. Bei Fragen: ${PHONE}.`,
     en: `The selected time is too soon. Please order at least 1 hour in advance. Questions? ${PHONE}.`,
   },
-  schedule_weekend_open: {
-    de: 'Am Samstag und Sonntag sind Catering-Lieferungen und -Abholungen frühestens ab 12:00 Uhr möglich (das Restaurant öffnet dann um 12:00 Uhr).',
-    en: 'On Saturdays and Sundays catering deliveries and pickups are available from 12:00 noon at the earliest (the restaurant opens at 12:00 on weekends).',
+  schedule_too_early: {
+    de: 'Lieferungen und Abholungen sind täglich frühestens ab 11:00 Uhr möglich.',
+    en: 'Deliveries and pickups are available daily from 11:00 am at the earliest.',
   },
   schedule_too_far: {
     de: `Bestellungen sind höchstens 2 Jahre im Voraus möglich. Für spätere Termine rufen Sie uns an: ${PHONE}.`,

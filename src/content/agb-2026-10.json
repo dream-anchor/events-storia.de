@@ -458,7 +458,7 @@
         "sub": []
        },
        {
-        "text": "Welche Liefer- und Abholzeiten möglich sind, zeigt der Bestellprozess. Catering benötigt in der Regel mindestens 24 Stunden Vorlauf, Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Pizza liefern wir von 12:00 bis 14:30 Uhr und von 18:00 bis 22:30 Uhr mit mindestens einer Stunde Vorlauf.",
+        "text": "Welche Liefer- und Abholzeiten möglich sind, zeigt der Bestellprozess. Liefer- und Abholzeiten beginnen täglich, auch sonntags, frühestens um 11:00 Uhr. Catering benötigt in der Regel mindestens 24 Stunden Vorlauf, Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Pizza liefern wir von 12:00 bis 14:30 Uhr und von 18:00 bis 22:30 Uhr mit mindestens einer Stunde Vorlauf.",
         "sub": []
        }
       ]
@@ -895,7 +895,7 @@
       "type": "ol",
       "items": [
        {
-        "text": "Abholung: in der Karlstraße 47a, 80333 München, am gewählten Tag während unserer Öffnungszeiten, Montag bis Freitag von 9:00 bis 1:00 Uhr, Samstag und Sonntag von 12:00 bis 1:00 Uhr. Ladenschluss ist jeweils 1:00 Uhr in der Nacht nach dem Abholtag. Ist der Korb vorrätig, kann er auch am Bestelltag nach Ablauf der im Shop angezeigten Packzeit abgeholt werden.",
+        "text": "Abholung: in der Karlstraße 47a, 80333 München, am gewählten Tag täglich, auch sonntags, von 11:00 bis 1:00 Uhr. Ladenschluss ist jeweils 1:00 Uhr in der Nacht nach dem Abholtag. Ist der Korb vorrätig, kann er auch am Bestelltag nach Ablauf der im Shop angezeigten Packzeit abgeholt werden.",
         "sub": []
        },
        {

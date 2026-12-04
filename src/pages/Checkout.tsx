@@ -767,7 +767,7 @@ const CateringCheckout = () => {
     return SCHEDULE_MESSAGES[scheduleViolation][language === 'de' ? 'de' : 'en'].replace('0163 6033912', phoneText);
   }, [scheduleViolation, language, isMobile]);
 
-  // Uhrzeiten, die gegen die Regeln verstoßen (Vorlauf, Pizza-Fenster, Wochenende vor 12:00), werden gar nicht erst angeboten.
+  // Uhrzeiten, die gegen die Regeln verstoßen (Vorlauf, Pizza-Fenster, vor 11:00), werden gar nicht erst angeboten.
   // Datumsgründe (Wochenend-Frist, Sicherheitslimit) blenden keine Zeiten aus, sie sperren „Weiter" und zeigen den Hinweis.
   const slotAllowed = useCallback((slot: string): boolean => {
     if (!formData.date || isEventBooking) return true;

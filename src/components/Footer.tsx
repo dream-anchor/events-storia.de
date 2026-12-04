@@ -112,11 +112,7 @@ const Footer = () => {
               <div className="space-y-1 text-base font-sans text-primary-foreground/80">
                 <div className="flex items-center justify-center md:justify-end gap-2.5 min-h-[44px] md:min-h-0 py-2">
                   <Clock className="h-4 w-4" />
-                  <span>{language === 'de' ? 'Mo - Fr' : 'Mon - Fri'}: 09:00 – 01:00</span>
-                </div>
-                <div className="flex items-center justify-center md:justify-end gap-2.5 min-h-[44px] md:min-h-0 py-2">
-                  <Clock className="h-4 w-4 opacity-0" />
-                  <span>{language === 'de' ? 'Sa - So' : 'Sat - Sun'}: 12:00 – 01:00</span>
+                  <span>{language === 'de' ? 'Mo - So' : 'Mon - Sun'}: 11:00 – 01:00</span>
                 </div>
                 <div className="flex items-center justify-center md:justify-end gap-2.5 min-h-[44px] md:min-h-0 py-2">
                   <span className="h-4 w-4" />

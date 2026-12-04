@@ -79,8 +79,12 @@ const settings: ScheduleSettings = {
 const NOW = new Date("2026-11-26T09:00:00Z");
 
 Deno.test("Termin Abholung: sofort bei Vorrat, Packzeit, Öffnungszeiten", () => {
-  assertEquals(checkSchedule("pickup", "2026-11-26", "10:30", NOW, settings, []).ok, true);
-  assertEquals(checkSchedule("pickup", "2026-11-26", "10:15", NOW, settings, []).error, "too_early");
+  // Jetzt 10:00, Öffnung laut Einstellung 09:00, aber Untergrenze 11:00: davor ist geschlossen, ab 11:00 gilt Packzeit
+  assertEquals(checkSchedule("pickup", "2026-11-26", "10:30", NOW, settings, []).error, "closed");
+  assertEquals(checkSchedule("pickup", "2026-11-26", "11:00", NOW, settings, []).ok, true);
+  const noon = new Date("2026-11-26T10:00:00Z"); // 11:00 Berlin
+  assertEquals(checkSchedule("pickup", "2026-11-26", "11:15", noon, settings, []).error, "too_early");
+  assertEquals(checkSchedule("pickup", "2026-11-26", "11:30", noon, settings, []).ok, true);
   assertEquals(checkSchedule("pickup", "2026-11-26", "22:30", NOW, settings, []).error, "closed");
   assertEquals(checkSchedule("pickup", "2026-11-29", "13:00", NOW, settings, []).error, "closed"); // Sonntag
   assertEquals(checkSchedule("pickup", "2026-11-25", "13:00", NOW, settings, []).error, "date_in_past");
@@ -106,7 +110,7 @@ Deno.test("Ladenschluss-Instant (Sommer-/Winterzeit)", () => {
 
 Deno.test("Abholslots: heute erst ab Jetzt + Packzeit", () => {
   const slots = pickupSlots("2026-11-26", NOW, settings, []);
-  assertEquals(slots[0], "10:30");
+  assertEquals(slots[0], "11:00");
   assertEquals(slots[slots.length - 1], "22:00");
   assertEquals(pickupSlots("2026-11-29", NOW, settings, []), []);
 });
@@ -139,12 +143,13 @@ Deno.test("Abholung über Mitternacht: heute Abend, Packzeit gilt auch nach 0:00
   const late = new Date("2026-11-26T22:50:00Z");
   assertEquals(checkSchedule("pickup", "2026-11-26", "00:10", late, real, []).error, "too_early");
   assertEquals(checkSchedule("pickup", "2026-11-26", "00:30", late, real, []).ok, true);
-  assertEquals(checkSchedule("pickup", "2026-11-26", "10:00", late, real, []).error, "too_early");
+  assertEquals(checkSchedule("pickup", "2026-11-26", "10:00", late, real, []).error, "closed"); // vor 11:00 nie
 });
 
 Deno.test("Abholslots über Mitternacht", () => {
   const slots = pickupSlots("2026-11-27", NOW, real, []);
-  assertEquals(slots[0], "09:00");
+  assertEquals(slots[0], "11:00"); // Untergrenze 11:00 auch bei DB-Öffnung 09:00
+  assert(!slots.includes("09:00") && !slots.includes("10:45"));
   assertEquals(slots[slots.length - 1], "01:00");
   assert(slots.includes("23:45") && slots.includes("00:00"));
   assertEquals(pickupSlots("2026-11-29", NOW, real, [])[0], "12:00");
@@ -174,4 +179,15 @@ Deno.test("0:00-1:00: Bestellen für den laufenden Geschäftstag (Vortag) bleibt
 
 Deno.test("Mengenlimit je Bestellung = 10", () => {
   assertEquals(MAX_QTY_PER_ORDER, 10);
+});
+
+Deno.test("Abholung: kein Slot vor 11:00 an keinem Tag, auch sonntags und bei DB-Öffnung 09:00", () => {
+  for (const date of ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"]) { // Fr, Sa, So, Mo
+    for (const slot of pickupSlots(date, NOW, real, [])) {
+      const n = Number(slot.slice(0, 2)) * 60 + Number(slot.slice(3));
+      assert(n >= 11 * 60 || n <= 60, `Slot ${slot} am ${date} liegt vor 11:00`); // 00:00-01:00 = Nacht nach dem Geschäftstag
+    }
+    for (const t of ["08:00", "09:00", "10:00", "10:45"]) assertEquals(checkSchedule("pickup", date, t, NOW, real, []).ok, false, `${date} ${t}`);
+  }
+  assertEquals(checkSchedule("pickup", "2026-11-27", "11:00", NOW, real, []).ok, true);
 });
