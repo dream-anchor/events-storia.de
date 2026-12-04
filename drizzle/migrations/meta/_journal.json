@@ -64,6 +64,13 @@
       "when": 1795394319747,
       "tag": "0008_gift_stock_hold_window",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796420842553,
+      "tag": "0009_gift_handover_from_11",
+      "breakpoints": true
     }
   ]
 }
