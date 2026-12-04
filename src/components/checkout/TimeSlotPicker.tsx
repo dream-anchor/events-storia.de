@@ -10,9 +10,9 @@ interface TimeSlotPickerProps {
 const TimeSlotPicker = ({ value, onChange, className }: TimeSlotPickerProps) => {
   const { language } = useLanguage();
   
-  // Generate time slots from 10:00 to 21:30 in 30-minute intervals
-  const slots = Array.from({ length: 24 }, (_, i) => {
-    const hour = 10 + Math.floor(i / 2);
+  // Generate time slots from 11:00 to 21:30 in 30-minute intervals
+  const slots = Array.from({ length: 22 }, (_, i) => {
+    const hour = 11 + Math.floor(i / 2);
     const minutes = i % 2 === 0 ? '00' : '30';
     return `${hour.toString().padStart(2, '0')}:${minutes}`;
   });

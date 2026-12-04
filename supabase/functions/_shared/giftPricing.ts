@@ -165,6 +165,9 @@ export interface BlackoutDate {
   handover: "pickup" | "delivery" | "both";
 }
 
+/** Früheste Abhol-/Lieferzeit, täglich (auch Sonntag), unabhängig von pickup_hours aus der DB (Inhaber-Entscheidung 04.12.2026). */
+export const EARLIEST_HANDOVER_MINUTES = 11 * 60;
+
 const BERLIN = "Europe/Berlin";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -287,7 +290,7 @@ export function checkSchedule(
   const hours = s.pickup_hours[String(weekdayOf(date))];
   if (!hours) return { ok: false, error: "closed" };
   const t = toMinutes(time);
-  const open = toMinutes(hours.open);
+  const open = Math.max(toMinutes(hours.open), EARLIEST_HANDOVER_MINUTES);
   const close = toMinutes(hours.close);
   // Öffnungszeit über Mitternacht (close <= open, z. B. 09:00-01:00): Zeiten ab Öffnung gehören zum Kalendertag,
   // Zeiten bis Ladenschluss (z. B. 00:30) zur Nacht NACH dem gewählten Geschäftstag.
@@ -306,7 +309,7 @@ export function pickupSlots(date: string, now: Date, s: ScheduleSettings, blacko
   const out: string[] = [];
   const hours = s.pickup_hours[String(weekdayOf(date))];
   if (!isIsoDate(date) || !hours) return out;
-  const open = toMinutes(hours.open);
+  const open = Math.max(toMinutes(hours.open), EARLIEST_HANDOVER_MINUTES);
   const close = toMinutes(hours.close);
   const end = close <= open ? close + 24 * 60 : close; // über Mitternacht: bis Ladenschluss am Folgetag
   for (let t = open; t <= end; t += stepMinutes) {

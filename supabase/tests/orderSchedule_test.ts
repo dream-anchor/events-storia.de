@@ -21,24 +21,36 @@ Deno.test("Meldungen identisch (de/en)", () => {
   for (const [k, v] of Object.entries(SCHEDULE_MESSAGES)) assertEquals(v, ORDER_MESSAGES[k as keyof typeof ORDER_MESSAGES]);
 });
 
-Deno.test("Wochenende: Catering (Lieferung UND Abholung) Sa/So erst ab 12:00, in Client und Server gleich", () => {
+Deno.test("Kein Slot vor 11:00, auch sonntags: Lieferung UND Abholung, alle Bestellarten, Client und Server gleich", () => {
   const now = new Date("2026-11-20T10:00:00Z"); // Freitag; die Daten unten liegen Wochen später, die Do-Frist ist also offen
-  for (const date of ["2026-12-12", "2026-12-13"]) { // Sa/So, weit genug entfernt, Frist offen
+  for (const date of ["2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]) { // Fr, Sa, So, Mo
     for (const isPickup of [true, false]) {
-      for (const [time, want] of [["09:00", "schedule_weekend_open"], ["11:59", "schedule_weekend_open"], ["12:00", null], ["12:30", null]] as const) {
-        const p = { kind: "catering" as const, isPickup, isPizzaOnly: false, date, time };
-        assertEquals(client(p, now), want, JSON.stringify(p));
-        assertEquals(server(p, now), want, JSON.stringify(p));
+      for (const isPizzaOnly of [false, true]) {
+        for (const time of ["00:00", "06:00", "09:00", "09:30", "10:00", "10:30", "10:59"]) {
+          const p = { kind: "catering" as const, isPickup, isPizzaOnly, date, time };
+          assertEquals(client(p, now), "schedule_too_early", JSON.stringify(p));
+          assertEquals(server(p, now), "schedule_too_early", JSON.stringify(p));
+        }
       }
+      // 11:00 ist erlaubt (nicht-Pizza), auch Sa/So
+      const ok = { kind: "catering" as const, isPickup, isPizzaOnly: false, date, time: "11:00" };
+      assertEquals(client(ok, now), null, JSON.stringify(ok));
+      assertEquals(server(ok, now), null, JSON.stringify(ok));
     }
+    // Events: ebenfalls keine Zeit vor 11:00; Abendzeiten bleiben frei
+    for (const time of ["09:00", "10:30"]) {
+      const evt = { kind: "event" as const, isPickup: false, isPizzaOnly: false, date, time };
+      assertEquals(client(evt, now), "schedule_too_early");
+      assertEquals(server(evt, now), "schedule_too_early");
+    }
+    const evtOk = { kind: "event" as const, isPickup: false, isPizzaOnly: false, date, time: "17:30" };
+    assertEquals(client(evtOk, now), null);
+    assertEquals(server(evtOk, now), null);
   }
-  // Werktag und Event bleiben unberührt
-  const mon = { kind: "catering" as const, isPickup: true, isPizzaOnly: false, date: "2026-12-14", time: "09:00" };
-  assertEquals(client(mon, now), null);
-  assertEquals(server(mon, now), null);
-  const evt = { kind: "event" as const, isPickup: false, isPizzaOnly: false, date: "2026-12-12", time: "09:00" };
-  assertEquals(client(evt, now), null);
-  assertEquals(server(evt, now), null);
+  // Ungültige Uhrzeit zählt als zu früh (kein Umgehen per Format)
+  const bad = { kind: "catering" as const, isPickup: true, isPizzaOnly: false, date: "2026-12-14", time: "9:00x" };
+  assertEquals(server(bad, now), "schedule_too_early");
+  assertEquals(client(bad, now), "schedule_too_early");
 });
 
 Deno.test("Kein Enddatum: Catering und Pizza weit im Voraus ok, nur das Sicherheitslimit (730 Tage) greift", () => {

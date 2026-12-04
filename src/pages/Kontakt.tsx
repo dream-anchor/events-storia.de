@@ -31,7 +31,7 @@ const Kontakt = () => {
     },
     {
       question: 'Kann ich Catering-Bestellungen abholen?',
-      answer: 'Ja, Selbstabholung ist täglich während unserer Öffnungszeiten (Mo-Fr 9-1 Uhr, Sa-So 12-1 Uhr) in der Karlstraße 47a möglich. Bitte 30 Minuten vorher telefonisch bestätigen: +49 89 51519696.'
+      answer: 'Ja, Selbstabholung ist täglich von 11 bis 1 Uhr in der Karlstraße 47a möglich. Bitte 30 Minuten vorher telefonisch bestätigen: +49 89 51519696.'
     }
   ] : [
     {
@@ -48,7 +48,7 @@ const Kontakt = () => {
     },
     {
       question: 'Can I pick up catering orders myself?',
-      answer: 'Yes, self-pickup is available daily during our opening hours (Mon-Fri 9am-1am, Sat-Sun 12pm-1am) at Karlstraße 47a. Please confirm by phone 30 minutes in advance: +49 89 51519696.'
+      answer: 'Yes, self-pickup is available daily from 11am to 1am at Karlstraße 47a. Please confirm by phone 30 minutes in advance: +49 89 51519696.'
     }
   ];
 

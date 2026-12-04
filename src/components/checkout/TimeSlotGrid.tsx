@@ -21,7 +21,7 @@ interface TimeGroup {
 /**
  * Generates time slots based on delivery type:
  * - Event (In-Haus): 17:30 - 21:30 (30 min intervals)
- * - Delivery: 09:00 - 22:00 (30 min intervals)
+ * - Delivery: 11:00 - 22:00 (30 min intervals; nie vor 11:00, auch sonntags)
  * - Pizza: 12:00-14:30 and 18:00-22:30
  */
 const TimeSlotGrid = ({ value, onChange, isPizzaOnly = false, isEventBooking = false, isSlotAllowed, className }: TimeSlotGridProps) => {
@@ -29,7 +29,7 @@ const TimeSlotGrid = ({ value, onChange, isPizzaOnly = false, isEventBooking = f
 
   // Event times: 17:30-21:30 (In-Haus Event)
   // Pizza times: 12:00-14:30 and 18:00-22:30
-  // Delivery times: 09:00-22:00
+  // Delivery times: 11:00-22:00
   const timeGroups: TimeGroup[] = isEventBooking
     ? [
         {
@@ -55,7 +55,7 @@ const TimeSlotGrid = ({ value, onChange, isPizzaOnly = false, isEventBooking = f
         {
           label: "Vormittag",
           labelEn: "Morning",
-          slots: ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30"],
+          slots: ["11:00", "11:30"],
         },
         {
           label: "Mittag",
