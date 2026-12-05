@@ -191,3 +191,15 @@ Deno.test("Abholung: kein Slot vor 11:00 an keinem Tag, auch sonntags und bei DB
   }
   assertEquals(checkSchedule("pickup", "2026-11-27", "11:00", NOW, real, []).ok, true);
 });
+
+Deno.test("Abholung 11:00-22:00 durchgehend (Inhaber 05.12.2026): keine Pause, nichts nach 22:00", () => {
+  const day = { open: "11:00", close: "22:00" };
+  const s = { ...real, pickup_hours: { "0": day, "1": day, "2": day, "3": day, "4": day, "5": day, "6": day } };
+  const slots = pickupSlots("2026-11-27", NOW, s, []);
+  assertEquals(slots[0], "11:00");
+  assertEquals(slots[slots.length - 1], "22:00");
+  for (const t of ["12:30", "14:45", "15:00", "16:30", "17:45"]) assert(slots.includes(t), `Pause bei ${t}`);
+  assert(!slots.includes("22:15") && !slots.includes("23:00") && !slots.includes("00:30"));
+  assertEquals(checkSchedule("pickup", "2026-11-29", "11:00", NOW, s, []).ok, true); // Sonntag ab 11
+  assertEquals(checkSchedule("pickup", "2026-11-27", "22:15", NOW, s, []).error, "closed");
+});

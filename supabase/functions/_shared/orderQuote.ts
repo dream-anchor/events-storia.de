@@ -365,8 +365,8 @@ export const ORDER_MESSAGES: Readonly<Record<OrderErrorCode, { de: string; en: s
     en: "Catering orders require at least 24 hours advance notice. For urgent cases please call us: 0163 6033912.",
   },
   schedule_pizza_window: {
-    de: "Pizza-Lieferung ist nur zwischen 12:00-14:30 Uhr und 18:00-22:30 Uhr möglich.",
-    en: "Pizza delivery is only available between 12:00-14:30 and 18:00-22:30.",
+    de: "Pizza-Lieferung ist nur zwischen 12:00-14:30 Uhr und 18:00-22:30 Uhr möglich, Abholung täglich von 11:00 bis 22:00 Uhr.",
+    en: "Pizza delivery is only available between 12:00-14:30 and 18:00-22:30; pickup daily from 11:00 am to 10:00 pm.",
   },
   schedule_pizza_lead_time: {
     de: "Die gewählte Zeit ist zu kurzfristig. Bitte mindestens 1 Stunde im Voraus bestellen. Bei Fragen: 0163 6033912.",

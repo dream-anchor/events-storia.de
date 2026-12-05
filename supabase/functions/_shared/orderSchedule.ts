@@ -40,7 +40,8 @@ export function checkOrderSchedule(p: { kind: "catering" | "event"; isPickup: bo
   if (p.isPizzaOnly) {
     const [h, m] = p.time.split(":").map(Number);
     const t = h * 60 + m;
-    const ok = (t >= 12 * 60 && t <= 14 * 60 + 30) || (t >= 18 * 60 && t <= 22 * 60 + 30);
+    // Abholung: täglich 11:00-22:00 durchgehend, keine Mittagspause (Inhaber 05.12.2026); Lieferung behält die Pizza-Fenster.
+    const ok = p.isPickup ? t >= 11 * 60 && t <= 22 * 60 : (t >= 12 * 60 && t <= 14 * 60 + 30) || (t >= 18 * 60 && t <= 22 * 60 + 30);
     if (!ok) return "schedule_pizza_window";
     if (at < now.getTime() + 3600_000) return "schedule_pizza_lead_time";
     return null;
