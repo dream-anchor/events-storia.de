@@ -71,6 +71,13 @@
       "when": 1796420842553,
       "tag": "0009_gift_handover_from_11",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796432616373,
+      "tag": "0010_gift_pickup_11_to_22",
+      "breakpoints": true
     }
   ]
 }
