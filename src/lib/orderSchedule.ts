@@ -55,7 +55,8 @@ export function checkOrderSchedule(p: { kind: 'catering' | 'event'; isPickup: bo
   if (p.isPizzaOnly) {
     const [h, m] = p.time.split(':').map(Number);
     const t = h * 60 + m;
-    const ok = (t >= 12 * 60 && t <= 14 * 60 + 30) || (t >= 18 * 60 && t <= 22 * 60 + 30);
+    // Abholung: täglich 11:00-22:00 durchgehend, keine Mittagspause (Inhaber 05.12.2026); Lieferung behält die Pizza-Fenster.
+    const ok = p.isPickup ? t >= 11 * 60 && t <= 22 * 60 : (t >= 12 * 60 && t <= 14 * 60 + 30) || (t >= 18 * 60 && t <= 22 * 60 + 30);
     if (!ok) return 'schedule_pizza_window';
     if (at < now.getTime() + 3600_000) return 'schedule_pizza_lead_time';
     return null;
@@ -71,8 +72,8 @@ export const SCHEDULE_MESSAGES: Readonly<Record<ScheduleReject, { de: string; en
     en: `Catering orders require at least 24 hours advance notice. For urgent cases please call us: ${PHONE}.`,
   },
   schedule_pizza_window: {
-    de: 'Pizza-Lieferung ist nur zwischen 12:00-14:30 Uhr und 18:00-22:30 Uhr möglich.',
-    en: 'Pizza delivery is only available between 12:00-14:30 and 18:00-22:30.',
+    de: 'Pizza-Lieferung ist nur zwischen 12:00-14:30 Uhr und 18:00-22:30 Uhr möglich, Abholung täglich von 11:00 bis 22:00 Uhr.',
+    en: 'Pizza delivery is only available between 12:00-14:30 and 18:00-22:30; pickup daily from 11:00 am to 10:00 pm.',
   },
   schedule_pizza_lead_time: {
     de: `Die gewählte Zeit ist zu kurzfristig. Bitte mindestens 1 Stunde im Voraus bestellen. Bei Fragen: ${PHONE}.`,

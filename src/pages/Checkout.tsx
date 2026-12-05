@@ -1917,7 +1917,7 @@ const CateringCheckout = () => {
                       <TimeSlotGrid
                         value={formData.time}
                         onChange={(time) => setFormData(prev => ({ ...prev, time }))}
-                        isPizzaOnly={isPizzaOnly}
+                        isPizzaOnly={isPizzaOnly && formData.deliveryType !== 'pickup'}
                         isEventBooking={isEventBooking}
                         isSlotAllowed={slotAllowed}
                       />

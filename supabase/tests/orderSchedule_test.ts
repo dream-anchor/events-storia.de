@@ -73,3 +73,18 @@ Deno.test("Kein Enddatum: Catering und Pizza weit im Voraus ok, nur das Sicherhe
   assertEquals(client(pizza("2027-11-22", "19:00"), now), null); // Montag in 365 Tagen
   assertEquals(server(pizza("2027-11-22", "19:00"), now), null);
 });
+
+Deno.test("Pizza-Abholung: 11:00-22:00 durchgehend; Pizza-Lieferung behält ihre Fenster; Client und Server gleich", () => {
+  const now = new Date("2026-11-20T10:00:00Z");
+  const date = "2026-12-14"; // Montag, Wochen später
+  for (const [time, pickup, delivery] of [
+    ["11:00", null, "schedule_pizza_window"], ["15:30", null, "schedule_pizza_window"], ["17:00", null, "schedule_pizza_window"],
+    ["12:00", null, null], ["22:00", null, null], ["22:30", "schedule_pizza_window", null], ["10:30", "schedule_too_early", "schedule_too_early"],
+  ] as const) {
+    for (const [isPickup, expected] of [[true, pickup], [false, delivery]] as const) {
+      const p = { kind: "catering" as const, isPickup, isPizzaOnly: true, date, time };
+      assertEquals(client(p, now), expected, `client ${isPickup ? "Abholung" : "Lieferung"} ${time}`);
+      assertEquals(server(p, now), expected, `server ${isPickup ? "Abholung" : "Lieferung"} ${time}`);
+    }
+  }
+});
