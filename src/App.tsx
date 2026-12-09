@@ -46,6 +46,7 @@ const GiftOrderRedirect = lazy(() => import("./pages/GiftOrderRedirect"));
 const GiftThanks = lazy(() => import("./pages/GiftThanks"));
 const GiftConfirm = lazy(() => import("./pages/GiftConfirm"));
 const Danke = lazy(() => import("./pages/Danke"));
+const EventPaymentResult = lazy(() => import("./pages/EventPaymentResult"));
 
 // Legal Pages (lazy)
 const Impressum = lazy(() => import("./pages/Impressum"));
@@ -202,6 +203,9 @@ const App = () => {
                     {/* MAESTRO Anfrage — Danke-Seite */}
                     <Route path="/danke" element={<Danke />} />
                     <Route path="/en/thank-you" element={<Danke />} />
+                    {/* Rücksprung Event-Zahlungslink (create-event-payment-session) */}
+                    <Route path="/payment/success" element={<EventPaymentResult status="success" />} />
+                    <Route path="/payment/cancelled" element={<EventPaymentResult status="cancelled" />} />
 
                     <Route path="/gutschein" element={<Gutschein />} />
                     <Route path="/gutschein/danke" element={<GutscheinDanke />} />
