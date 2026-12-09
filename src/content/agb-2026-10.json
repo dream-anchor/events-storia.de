@@ -267,11 +267,15 @@
       "type": "ol",
       "items": [
        {
-        "text": "Änderungen der Personenzahl um mehr als 5 % teilt der Kunde uns spätestens fünf Werktage vor der Veranstaltung mit.",
+        "text": "Bis 30 Tage vor der Veranstaltung kann der Kunde die Personenzahl beliebig oft kostenfrei verringern. Die danach geltende Personenzahl ist die Bezugszahl.",
         "sub": []
        },
        {
-        "text": "Eine Verringerung um bis zu 5 % erkennen wir bei der Abrechnung an. Bei einer größeren Verringerung berechnen wir die ursprünglich gebuchte Personenzahl abzüglich 5 %. Der Kunde kann den Preis um die von ihm nachzuweisenden ersparten Aufwendungen mindern. Diese Regel gilt für Verringerungen, die uns später als acht Wochen vor der Veranstaltung zugehen; frühere Verringerungen sind kostenfrei.",
+        "text": "Ab dem 29. Tag vor der Veranstaltung kann der Kunde die Personenzahl bis 48 Stunden vor Beginn der Veranstaltung um bis zu 5 % der Bezugszahl (auf ganze Personen aufgerundet) kostenfrei verringern. Berechnet wird mindestens die Bezugszahl abzüglich dieser 5 %, auch wenn weniger Gäste erscheinen (Beispiel: Bei einer Bezugszahl von 100 berechnen wir mindestens 95 Personen). Der Kunde kann den Preis um die von ihm nachzuweisenden ersparten Aufwendungen mindern.",
+        "sub": []
+       },
+       {
+        "text": "Maßgeblich ist die Personenzahl, die der Kunde uns spätestens 48 Stunden vor Beginn der Veranstaltung gemeldet hat; spätere Meldungen und weniger erscheinende Gäste mindern den Preis nicht. Erscheint niemand, gilt § 13.",
         "sub": []
        },
        {
@@ -280,6 +284,10 @@
        },
        {
         "text": "Die Menü- und Getränkeauswahl legt der Kunde bis zu dem im Angebot genannten Termin fest, sonst spätestens fünf Werktage vor der Veranstaltung.",
+        "sub": []
+       },
+       {
+        "text": "Fristen in Tagen sind Kalendertage vor dem Veranstaltungstag; Fristen in Stunden rechnen ab Beginn der Veranstaltung. Maßgeblich ist der Zugang der Mitteilung in Textform (z. B. per E-Mail) bei uns.",
         "sub": []
        }
       ]
@@ -293,7 +301,7 @@
       "type": "ol",
       "items": [
        {
-        "text": "Bis zur 8. Woche vor der Veranstaltung ist eine Absage kostenfrei, sofern nichts anderes vereinbart ist. Bei einer Absage zwischen der 8. und der 4. Woche vor der Veranstaltung berechnen wir 35 %, bei jeder späteren Absage 70 % des entgangenen Speisenumsatzes. Der Speisenumsatz ergibt sich aus dem vereinbarten Preis pro Person multipliziert mit der gebuchten Personenzahl.",
+        "text": "Die folgende Staffel gilt für die Absage der gesamten Veranstaltung und wenn niemand erscheint; für eine Verringerung der Personenzahl gilt allein § 12. Bis 30 Tage vor der Veranstaltung ist eine Absage kostenfrei, sofern nichts anderes vereinbart ist. Bei einer späteren Absage berechnen wir vom vereinbarten Auftragswert ohne Leistungen Dritter (Abs. 2): 29 bis 15 Tage vorher 25 %, 14 bis 8 Tage vorher 50 %, 7 Tage bis mehr als 48 Stunden vor Beginn der Veranstaltung 80 %, 48 Stunden oder weniger vor Beginn sowie bei Nichterscheinen 90 %.",
         "sub": []
        },
        {
@@ -779,7 +787,7 @@
      },
      {
       "type": "p",
-      "text": "Stand: 22. November 2026 · Version AGB-2026-11b"
+      "text": "Stand: 9. Dezember 2026 · Version AGB-2026-12"
      }
     ]
    }
