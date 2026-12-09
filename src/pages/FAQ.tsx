@@ -191,7 +191,7 @@ const faqCategories: FAQCategory[] = [
       },
       {
         question: "Welche Stornobedingungen gelten für Veranstaltungen?",
-        answer: "Bis 8 Wochen vor der Veranstaltung kostenfrei · zwischen der 8. und 4. Woche 35 % · danach 70 % des vereinbarten Speisenumsatzes (Preis pro Person × gebuchte Personen). Bereits bei Dritten beauftragte Leistungen, die nicht mehr kostenfrei stornierbar sind, werden berechnet. Anzahlungen verrechnen wir. Der Nachweis eines geringeren Schadens bleibt Ihnen unbenommen. Vollständige Bedingungen: AGB § 13.\n\nÄnderungen der Personenzahl um mehr als 5 % teilen Sie uns bitte spätestens fünf Werktage vor der Veranstaltung mit."
+        answer: "Absage der ganzen Veranstaltung: bis 30 Tage vorher kostenfrei · 29 bis 15 Tage vorher 25 % · 14 bis 8 Tage vorher 50 % · 7 Tage bis mehr als 48 Stunden vorher 80 % · 48 Stunden vorher oder weniger sowie bei Nichterscheinen 90 % des vereinbarten Auftragswerts. Bereits bei Dritten beauftragte Leistungen, die nicht mehr kostenfrei stornierbar sind, werden zusätzlich berechnet. Anzahlungen verrechnen wir. Der Nachweis eines geringeren Schadens bleibt Ihnen unbenommen. Vollständige Bedingungen: AGB § 12 und § 13.\n\nGästezahl: Bis 30 Tage vorher können Sie die Gästezahl beliebig oft kostenfrei verringern. Danach können Sie sie bis 48 Stunden vorher noch um bis zu 5 % verringern; berechnet wird mindestens diese Zahl abzüglich 5 % (Beispiel: bei 100 Gästen mindestens 95 Personen, auch wenn nur 50 kommen)."
       }
     ]
   },
