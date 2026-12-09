@@ -40,11 +40,19 @@ export function CancellationTermsAccordion({ lang = 'de' }: { lang?: OfferLang }
             </li>
             <li className="flex items-baseline justify-between gap-4 py-1.5 border-b border-border/20">
               <span className="text-foreground">{tOffer(lang, 'cancelRow2')}</span>
-              <span className="font-semibold text-foreground whitespace-nowrap">{tOffer(lang, 'cancelPct35')}</span>
+              <span className="font-semibold text-foreground whitespace-nowrap">{tOffer(lang, 'cancelPct25')}</span>
+            </li>
+            <li className="flex items-baseline justify-between gap-4 py-1.5 border-b border-border/20">
+              <span className="text-foreground">{tOffer(lang, 'cancelRow3')}</span>
+              <span className="font-semibold text-foreground whitespace-nowrap">{tOffer(lang, 'cancelPct50')}</span>
+            </li>
+            <li className="flex items-baseline justify-between gap-4 py-1.5 border-b border-border/20">
+              <span className="text-foreground">{tOffer(lang, 'cancelRow4')}</span>
+              <span className="font-semibold text-foreground whitespace-nowrap">{tOffer(lang, 'cancelPct80')}</span>
             </li>
             <li className="flex items-baseline justify-between gap-4 py-1.5">
-              <span className="text-foreground">{tOffer(lang, 'cancelRow3')}</span>
-              <span className="font-semibold text-foreground whitespace-nowrap">{tOffer(lang, 'cancelPct70')}</span>
+              <span className="text-foreground">{tOffer(lang, 'cancelRow5')}</span>
+              <span className="font-semibold text-foreground whitespace-nowrap">{tOffer(lang, 'cancelPct90')}</span>
             </li>
           </ul>
 
