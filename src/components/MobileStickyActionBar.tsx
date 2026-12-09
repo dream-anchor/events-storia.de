@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { CalendarHeart, Phone, MessageCircle } from "lucide-react";
-import { LocalizedLink } from "@/components/LocalizedLink";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { trackEvent } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const PHONE_HREF = "tel:+498951519696";
+// Tischreservierung gibt es nur auf ristorantestoria.de (OpenTable). Auf events-storia.de existiert /reservierung nicht;
+// der frühere interne Link führte bis 09.12.2026 auf die 404-Seite.
+const RESERVATION_HREF_DE = "https://www.ristorantestoria.de/reservierung/";
+const RESERVATION_HREF_EN = "https://www.ristorantestoria.de/en/reservation/";
 const WHATSAPP_HREF =
   "https://wa.me/491636033912?text=Hallo%2C%20ich%20m%C3%B6chte%20gerne%20einen%20Tisch%20im%20STORIA%20reservieren.";
 
@@ -42,9 +45,11 @@ const MobileStickyActionBar = () => {
   const [hidden, setHidden] = useState(false);
   const lastYRef = useRef(0);
 
+  // Pfade kommen hier mit Schrägstrich am Ende an (/checkout/), die Liste ohne: vor dem Vergleich angleichen
+  const pathname = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, "") : location.pathname;
   const shouldRender =
     isMobile &&
-    !EXCLUDED_EXACT.has(location.pathname) &&
+    !EXCLUDED_EXACT.has(pathname) &&
     !EXCLUDED_PREFIXES.some((p) => location.pathname.startsWith(p));
 
   // Body-Klasse für globales Padding (verhindert Inhalts-Verdeckung & Layout-Sprung).
@@ -109,15 +114,15 @@ const MobileStickyActionBar = () => {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="grid grid-cols-3">
-        <LocalizedLink
-          to="/reservierung"
+        <a
+          href={isDE ? RESERVATION_HREF_DE : RESERVATION_HREF_EN}
           onClick={handleReservation}
           className={cn(cellBase, "bg-primary text-primary-foreground hover:bg-primary/90")}
           aria-label={isDE ? "Tisch reservieren" : "Reserve a table"}
         >
           <CalendarHeart className="h-5 w-5" aria-hidden="true" />
           <span>{isDE ? "Reservieren" : "Reserve"}</span>
-        </LocalizedLink>
+        </a>
 
         <a
           href={PHONE_HREF}
