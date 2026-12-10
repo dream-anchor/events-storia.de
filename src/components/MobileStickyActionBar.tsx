@@ -33,8 +33,8 @@ const EXCLUDED_EXACT = new Set([
  * Globale, mobile-only Bottom-Action-Bar (Reservieren · Anrufen · WhatsApp).
  * Desktop: rendert nichts (FloatingActions übernimmt dort).
  * Tracking: schickt einen einzigen reservation_click / phone_click / whatsapp_click
- * pro Klick mit location:'mobile_sticky_bar'. Globalen WhatsApp/Tel-Listener via
- * stopPropagation ausblenden, um Doppelfeuer zu verhindern.
+ * pro Klick mit location:'mobile_sticky_bar'. Der globale Tel-/WhatsApp-Listener (GoogleAnalytics.tsx)
+ * überspringt die Leiste über data-no-global-track, damit nichts doppelt gezählt wird.
  */
 const MobileStickyActionBar = () => {
   const isMobile = useIsMobile();
@@ -90,13 +90,11 @@ const MobileStickyActionBar = () => {
     trackEvent("reservation_click", { location: "mobile_sticky_bar" });
   };
 
-  const handlePhone = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handlePhone = () => {
     trackEvent("phone_click", { location: "mobile_sticky_bar" });
   };
 
-  const handleWhatsApp = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleWhatsApp = () => {
     trackEvent("whatsapp_click", { location: "mobile_sticky_bar" });
   };
 
@@ -111,6 +109,7 @@ const MobileStickyActionBar = () => {
       )}
       role="navigation"
       aria-label={isDE ? "Schnellaktionen" : "Quick actions"}
+      data-no-global-track
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="grid grid-cols-3">

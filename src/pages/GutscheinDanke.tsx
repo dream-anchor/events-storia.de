@@ -4,22 +4,34 @@ import { Helmet } from "react-helmet-async";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Mail } from "lucide-react";
-import { trackEvent } from "@/lib/analytics";
+import { useCookieConsent } from "@/contexts/CookieConsentContext";
+import { clearPendingPurchase, readPendingPurchase, trackPurchaseOnce } from "@/lib/purchaseTracking";
 
 const GutscheinDanke = () => {
   const { language } = useLanguage();
   const isDE = language === "de";
   const [params] = useSearchParams();
   const sessionId = params.get("session_id");
+  const { hasConsent } = useCookieConsent();
+  const hasStatisticsConsent = hasConsent("statistics");
 
+  // GA4 purchase: einmal je Stripe-Sitzung, nur mit Statistik-Einwilligung.
+  // Betrag aus dem vor der Weiterleitung abgelegten Wert (Gutschein.tsx); fehlt er, wird kein Betrag erfunden.
   useEffect(() => {
-    if (sessionId) {
-      trackEvent("purchase", {
-        location: "gutschein",
-        transaction_id: sessionId,
-      });
-    }
-  }, [sessionId]);
+    if (!sessionId || !hasStatisticsConsent) return;
+    // kurz warten: GoogleAnalytics lädt gtag.js und setzt config erst nach den Effekten dieser Seite
+    const timer = setTimeout(() => {
+      const pending = readPendingPurchase("gutschein");
+      const sent = trackPurchaseOnce(
+        sessionId,
+        pending
+          ? { location: "gutschein", value: pending.value, currency: pending.currency, items: pending.items }
+          : { location: "gutschein" },
+      );
+      if (sent && pending) clearPendingPurchase("gutschein");
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [sessionId, hasStatisticsConsent]);
 
   return (
     <>

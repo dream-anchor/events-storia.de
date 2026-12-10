@@ -17,7 +17,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 const GTAG_SCRIPT_SELECTOR = 'script[src*="googletagmanager.com/gtag/js"]';
 
-const GA_MEASUREMENT_ID = "G-P7H48RC2W1";
+export const GA_MEASUREMENT_ID = "G-P7H48RC2W1";
 
 // Zusätzliche Property der Restaurant-Website (ristorantestoria.de): Die Shop-Ereignisse (page_view,
 // add_to_cart, begin_checkout, purchase, generate_lead) gehen zusätzlich auch dorthin. Die eigene
@@ -46,6 +46,8 @@ const GoogleAnalytics = () => {
     const handleClick = (e: MouseEvent) => {
       const anchor = (e.target as Element).closest("a");
       if (!anchor) return;
+      // Elemente mit eigener Messung (z. B. MobileStickyActionBar) nicht doppelt zählen
+      if (anchor.closest("[data-no-global-track]")) return;
       const href = anchor.getAttribute("href") || "";
       const page = window.location.pathname;
 

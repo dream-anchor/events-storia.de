@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { GA_MEASUREMENT_ID } from "@/components/GoogleAnalytics";
 
 const MAESTRO_SCRIPT_SRC = "https://storia.schrittmacher.ai/api/public/widgets/v1/maestro.js";
 const MAESTRO_API_BASE = "https://storia.schrittmacher.ai";
@@ -138,6 +139,24 @@ const MaestroWidget = ({ widgetId, className, onUnavailable, primaryColor }: Mae
       if (visibleTimer) clearTimeout(visibleTimer);
       io.disconnect();
     };
+  }, [widgetId]);
+
+  // GA4-Kennung für die Rückmeldung aus MAESTRO (Anfrage -> Angebot -> Buchung per Measurement Protocol):
+  // setzt data-ga-client-id / data-ga-session-id am Platzhalter, der MAESTRO-Loader gibt sie mit der Anfrage weiter.
+  // gtag.js ist nur nach Statistik-Einwilligung geladen; ohne Einwilligung kommt der Rückruf nie, die Felder bleiben leer.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof window.gtag !== "function") return;
+    try {
+      window.gtag("get", GA_MEASUREMENT_ID, "client_id", (id: unknown) => {
+        if (typeof id === "string" && id) el.setAttribute("data-ga-client-id", id);
+      });
+      window.gtag("get", GA_MEASUREMENT_ID, "session_id", (id: unknown) => {
+        if (id) el.setAttribute("data-ga-session-id", String(id));
+      });
+    } catch {
+      /* Messung darf das Formular nie blockieren */
+    }
   }, [widgetId]);
 
   useEffect(() => {

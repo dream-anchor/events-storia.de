@@ -4,7 +4,8 @@ import { Helmet } from "react-helmet-async";
 import { CheckCircle2, Mail } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
-import { trackEvent } from "@/lib/analytics";
+import { useCookieConsent } from "@/contexts/CookieConsentContext";
+import { clearPendingPurchase, readPendingPurchase, trackPurchaseOnce } from "@/lib/purchaseTracking";
 import { GIFT_COPY } from "@/lib/gift/copy";
 import { useCart } from "@/contexts/CartContext";
 
@@ -18,6 +19,8 @@ const GiftThanks = () => {
   const awaiting = params.get("awaiting") === "1";
   const orderNo = params.get("nr");
   const { removeGiftItems } = useCart();
+  const { hasConsent } = useCookieConsent();
+  const hasStatisticsConsent = hasConsent("statistics");
 
   useEffect(() => {
     // Gutschein-/Korb-Warenkorb nach erfolgreicher Zahlung leeren
@@ -26,9 +29,32 @@ const GiftThanks = () => {
       sessionStorage.removeItem("storia-gift-form");
     } catch { /* ignorieren */ }
     removeGiftItems(); // Geschenkkörbe im gemeinsamen Warenkorb; Catering-Zeilen bleiben unberührt
-    if (sessionId) trackEvent("purchase", { location: "geschenkkorb", transaction_id: sessionId });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- nur einmal beim Öffnen der Seite (removeGiftItems ist bei jedem Render neu)
   }, [sessionId]);
+
+  // GA4 purchase: einmal je Stripe-Sitzung, nur mit Statistik-Einwilligung.
+  // Betrag und Positionen aus dem vor der Weiterleitung abgelegten Serverwert (GiftCheckout.tsx); fehlt er, kein Betrag.
+  useEffect(() => {
+    if (!sessionId || !hasStatisticsConsent) return;
+    // kurz warten: GoogleAnalytics lädt gtag.js und setzt config erst nach den Effekten dieser Seite
+    const timer = setTimeout(() => {
+      const pending = readPendingPurchase("geschenkkorb");
+      const sent = trackPurchaseOnce(
+        sessionId,
+        pending
+          ? {
+              location: "geschenkkorb",
+              value: pending.value,
+              currency: pending.currency,
+              items: pending.items,
+              ...(pending.shipping ? { shipping: pending.shipping } : {}),
+            }
+          : { location: "geschenkkorb" },
+      );
+      if (sent && pending) clearPendingPurchase("geschenkkorb");
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [sessionId, hasStatisticsConsent]);
 
   return (
     <>
