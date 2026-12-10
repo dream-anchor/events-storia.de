@@ -19,6 +19,20 @@ const GTAG_SCRIPT_SELECTOR = 'script[src*="googletagmanager.com/gtag/js"]';
 
 const GA_MEASUREMENT_ID = "G-P7H48RC2W1";
 
+// Zusätzliche Property der Restaurant-Website (ristorantestoria.de): Die Shop-Ereignisse (page_view,
+// add_to_cart, begin_checkout, purchase, generate_lead) gehen zusätzlich auch dorthin. Die eigene
+// Property behält alle Daten; die Gegenrichtung (Restaurant -> Shop-Property) gibt es nicht.
+// gtag.js wird weiter nur einmal (mit der eigenen ID) geladen, die zweite ID kommt per config dazu.
+const GA_RESTAURANT_MEASUREMENT_ID = "G-G44C983YRJ";
+
+// Cross-Domain-Messung: Der Linker hängt an Links zur Restaurant-Website den Parameter _gl an und liest
+// ihn hier ein (accept_incoming), damit Sitzung und Besucher über die Domaingrenze hinweg erhalten bleiben.
+// Gilt nur für normale <a href>-Links und Formulare, nicht für window.open oder Skript-Weiterleitungen.
+const GA_LINKER = {
+  domains: ["ristorantestoria.de", "www.ristorantestoria.de"],
+  accept_incoming: true,
+};
+
 const GoogleAnalytics = () => {
   const { hasConsent } = useCookieConsent();
   const location = useLocation();
@@ -61,10 +75,13 @@ const GoogleAnalytics = () => {
       window.gtag("js", new Date());
     }
 
-    window.gtag("config", GA_MEASUREMENT_ID, {
+    const configParams = {
       page_location: window.location.href,
       language,
-    });
+      linker: GA_LINKER,
+    };
+    window.gtag("config", GA_MEASUREMENT_ID, configParams);
+    window.gtag("config", GA_RESTAURANT_MEASUREMENT_ID, configParams);
   }, [hasStatisticsConsent, location.pathname, language]);
 
   return null;
