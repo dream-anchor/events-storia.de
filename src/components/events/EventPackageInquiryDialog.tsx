@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
+import { trackEvent } from "@/lib/analytics";
 import { calculateEventPackagePrice, isLocationPackage, getLocationPricingBreakdown, LOCATION_BASE_GUESTS } from "@/lib/eventPricing";
 
 interface EventPackageInquiryDialogProps {
@@ -181,6 +182,13 @@ const EventPackageInquiryDialog = ({
       });
 
       if (error) throw error;
+
+      // GA4-Anfrage-Ereignis (siehe EventContactFormNative): bewusst ohne value
+      trackEvent("generate_lead", {
+        method: "native_form",
+        form_name: "package_inquiry_dialog",
+        source: "package_inquiry",
+      });
 
       setIsSuccess(true);
       

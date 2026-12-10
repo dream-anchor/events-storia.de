@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { LocalizedLink } from "@/components/LocalizedLink";
+import { trackEvent } from "@/lib/analytics";
 
 const formSchema = z.object({
   company: z.string().trim().max(120).optional(),
@@ -126,6 +127,14 @@ const EventContactForm = ({ preselectedPackage }: EventContactFormProps) => {
       });
 
       if (error) throw error;
+
+      // GA4-Anfrage-Ereignis: seit das MAESTRO-Widget abgeschaltet ist (MAESTRO_WIDGET_ENABLED = false), feuert
+      // MaestroInquiryBridge nie; darum hier. Bewusst ohne value (Bewertung offen, Entscheidung Antoine).
+      trackEvent("generate_lead", {
+        method: "native_form",
+        form_name: "event_contact_form",
+        source: data.selectedPackage ? "website_package" : "website_contact_form",
+      });
 
       setIsSuccess(true);
       form.reset();

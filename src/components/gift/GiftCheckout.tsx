@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { trackEvent } from "@/lib/analytics";
+import { savePendingPurchase } from "@/lib/purchaseTracking";
 import { getLocalizedPath } from "@/config/routes";
 import { GIFT_COPY } from "@/lib/gift/copy";
 import { MAX_ADVANCE_DAYS } from "@/lib/orderSchedule";
@@ -284,6 +285,19 @@ const GiftCheckout = () => {
         form_started_at: formOpenedAt.current,
       });
       if (result.url) {
+        // Betrag (Serverwert inkl. Lieferung) und Positionen für die Kaufmessung auf der Danke-Seite ablegen
+        if (result.total_cents > 0) {
+          savePendingPurchase("geschenkkorb", {
+            value: result.total_cents / 100,
+            shipping: result.delivery_fee_cents ? result.delivery_fee_cents / 100 : undefined,
+            items: cartLines.map((l) => ({
+              item_id: l.variantId,
+              item_name: lang === "de" ? l.basket.name_de : l.basket.name_en,
+              price: l.basket.price_cents / 100,
+              quantity: l.qty,
+            })),
+          });
+        }
         window.location.href = result.url;
         return;
       }

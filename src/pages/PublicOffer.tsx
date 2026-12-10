@@ -33,6 +33,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { trackEvent } from "@/lib/analytics";
+import { useCookieConsent } from "@/contexts/CookieConsentContext";
+import { clearPendingPurchase, readPendingPurchase, savePendingPurchase, trackPurchaseOnce } from "@/lib/purchaseTracking";
 import { buildDrinkRows } from "@/pages/public-offer/types";
 import { CostAcceptanceSection } from "@/pages/public-offer/CostAcceptanceSection";
 import { evaluateCostAcceptanceRequirement } from "@/lib/costAcceptanceRequirement";
@@ -304,6 +306,8 @@ export default function PublicOffer() {
   const { id, slug } = useParams<{ id?: string; slug?: string }>();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { hasConsent } = useCookieConsent();
+  const hasStatisticsConsent = hasConsent("statistics");
   const [data, setData] = useState<PublicOfferData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -369,6 +373,27 @@ export default function PublicOffer() {
       if (error) console.warn("[PublicOffer] track_offer_view fehlgeschlagen:", error.message);
     });
   }, [slug, isArchive, isSlugRoute]);
+
+  // GA4 purchase nach Stripe-Rückkehr (/offer/:id?payment=success): nur mit abgelegtem Betrag derselben Anfrage
+  // (siehe handlePayment), einmal je Anfrage und Zahlungsart, nur mit Statistik-Einwilligung.
+  const paymentReturn = searchParams.get('payment');
+  useEffect(() => {
+    if (paymentReturn !== 'success' || !id || !hasStatisticsConsent) return;
+    // kurz warten: GoogleAnalytics lädt gtag.js und setzt config erst nach den Effekten dieser Seite
+    const timer = setTimeout(() => {
+      const pending = readPendingPurchase("angebot");
+      if (!pending || pending.refId !== id || !pending.paymentType) return;
+      const sent = trackPurchaseOnce(`offer-${id}-${pending.paymentType}`, {
+        location: "angebot",
+        payment_type: pending.paymentType,
+        value: pending.value,
+        currency: pending.currency,
+        items: pending.items,
+      });
+      if (sent) clearPendingPurchase("angebot");
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [paymentReturn, id, hasStatisticsConsent]);
 
   useEffect(() => {
     if (!lookupValue) return;
@@ -1060,6 +1085,22 @@ function ProposalView({
         value: paymentType === 'full' ? totalAmount : depositAmount,
         currency: "EUR",
       });
+      // Betrag für die Kaufmessung nach der Rückkehr von Stripe (?payment=success) ablegen:
+      // derselbe Wert, der dem Gast angezeigt und als offer_payment_initiated gesendet wird
+      const payValue = paymentType === 'full' ? totalAmount : depositAmount;
+      if (payValue > 0) {
+        savePendingPurchase("angebot", {
+          value: payValue,
+          refId: inquiry.id,
+          paymentType,
+          items: [{
+            item_id: `angebot-${paymentType}`,
+            item_name: paymentType === 'full' ? "Angebot: Vorauszahlung" : "Angebot: Anzahlung",
+            price: payValue,
+            quantity: 1,
+          }],
+        });
+      }
       window.location.href = checkoutUrl;
     } catch (err) {
       setIsPaying(null);

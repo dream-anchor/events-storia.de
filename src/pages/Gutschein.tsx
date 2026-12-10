@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { trackEvent } from "@/lib/analytics";
+import { savePendingPurchase } from "@/lib/purchaseTracking";
 import { Gift, Mail, ShieldCheck, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
@@ -88,6 +89,17 @@ const Gutschein = () => {
 
       if (error) throw error;
       if (!data?.url) throw new Error("Missing checkout URL");
+
+      // Betrag für die Kaufmessung auf der Danke-Seite ablegen (Stripe liefert ihn nicht in der Rückkehr-URL)
+      savePendingPurchase("gutschein", {
+        value: effectiveAmount / 100,
+        items: [{
+          item_id: "gutschein",
+          item_name: "Restaurant-Gutschein",
+          price: effectiveAmount / 100,
+          quantity: 1,
+        }],
+      });
 
       window.location.href = data.url;
     } catch (err) {
