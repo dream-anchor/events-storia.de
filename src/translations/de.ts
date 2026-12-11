@@ -361,7 +361,7 @@ export const de = {
       description: 'Catering Preise in München: Fingerfood ab 8 €, Pizza-Party ab 12 €, Buffets von 45 bis 110 € pro Person. STORIA Catering — transparent & fair. Jetzt Angebot anfragen!',
       faqTitle: 'Häufige Fragen zu Catering-Preisen',
       faq: [
-        { question: 'Was kostet Catering für 20 Personen?', answer: 'Abhängig vom Menü: Fingerfood ab ca. 160 €, Pizza-Party ab ca. 240 €, warmes Buffet ab ca. 500 €. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet Catering für 20 Personen?', answer: 'Abhängig vom Menü: Fingerfood ab ca. 160 €, Pizza-Party ab ca. 240 €, Buffet je nach Auswahl 900 € (Kleines Buffet, 45 € p. P.), 1.700 € (STORIA – Italian Catering Buffet, 85 € p. P.) oder 2.200 € (Premium STORIA – Italian Catering Buffet, 110 € p. P.), jeweils inkl. MwSt., ohne Lieferung. Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Sind Getränke im Preis enthalten?', answer: 'Getränke sind in den meisten Paketen nicht enthalten, können aber dazu gebucht werden.' },
         { question: 'Gibt es eine Mindestbestellmenge?', answer: 'Unser Catering ist ab 5 Personen verfügbar. Der Mindestbestellwert ist in unserem Online-Shop hinterlegt.' },
         { question: 'Netto oder Brutto?', answer: 'Alle Preise auf der Website sind Endpreise inkl. MwSt. Für Geschäftskunden erstellen wir Netto-Rechnungen.' },

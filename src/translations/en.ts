@@ -361,7 +361,7 @@ export const en = {
       description: 'Catering prices in Munich: finger food from €8, pizza party from €12, buffets from €45 to €110 per person. STORIA Catering — transparent & fair. Request a quote now!',
       faqTitle: 'Frequently Asked Questions About Catering Prices',
       faq: [
-        { question: 'How much does catering for 20 people cost?', answer: 'Depending on the menu: finger food from approx. €160, pizza party from approx. €240, hot buffet from approx. €500. Contact us for a customised quote.' },
+        { question: 'How much does catering for 20 people cost?', answer: 'Depending on the menu: finger food from approx. €160, pizza party from approx. €240, buffet, depending on your choice, €900 (Small Buffet, €45 p.p.), €1,700 (STORIA – Italian Catering Buffet, €85 p.p.) or €2,200 (Premium STORIA – Italian Catering Buffet, €110 p.p.), all incl. VAT, excluding delivery. Contact us for a customised quote.' },
         { question: 'Are drinks included in the price?', answer: 'Drinks are not included in most packages but can be added.' },
         { question: 'Is there a minimum order quantity?', answer: 'Our catering is available from 5 people. The minimum order value is listed in our online shop.' },
         { question: 'Net or gross prices?', answer: 'All prices on the website are final prices including VAT. For business customers, we provide net invoices.' },
