@@ -279,7 +279,7 @@ export const en = {
       description: 'Order Italian catering in Munich: finger food, Pizza Napoletana, antipasti platters & hot buffets. STORIA – freshly prepared from Maxvorstadt. Inquire now!',
       faqTitle: 'Frequently Asked Questions About Italian Catering in Munich',
       faq: [
-        { question: 'How much does Italian catering cost in Munich?', answer: 'Italian catering costs vary depending on menu selection, number of guests and scope of service. Finger food starts from approx. €8 per person, complete buffets from approx. €25 per person. Contact us for a customised quote.' },
+        { question: 'How much does Italian catering cost in Munich?', answer: 'Italian catering costs vary depending on menu selection, number of guests and scope of service. Finger food starts from approx. €8 per person, buffets from €45 to €110 per person (from 10 guests). Contact us for a customised quote.' },
         { question: 'How far in advance should I order Italian catering?', answer: 'We recommend a lead time of at least 5–7 working days. For large events or holidays, it\'s best to book 2–4 weeks in advance.' },
         { question: 'Does STORIA also offer vegetarian and vegan catering?', answer: 'Yes, we offer a wide selection of vegetarian dishes such as parmigiana, caprese and vegetarian pizza. Vegan options are also available on request.' },
         { question: 'Does STORIA offer vegan catering?', answer: 'Yes, vegan catering is extensively available — from vegan antipasti to pasta to desserts. Contact us and we\'ll put together a customised vegan menu.' },
@@ -358,7 +358,7 @@ export const en = {
     },
     cateringPreise: {
       title: 'Catering Prices Munich | From €8 Per Person – STORIA',
-      description: 'Catering prices in Munich: finger food from €8, pizza party from €12, buffet from €25 per person. STORIA Catering — transparent & fair. Request a quote now!',
+      description: 'Catering prices in Munich: finger food from €8, pizza party from €12, buffets from €45 to €110 per person. STORIA Catering — transparent & fair. Request a quote now!',
       faqTitle: 'Frequently Asked Questions About Catering Prices',
       faq: [
         { question: 'How much does catering for 20 people cost?', answer: 'Depending on the menu: finger food from approx. €160, pizza party from approx. €240, hot buffet from approx. €500. Contact us for a customised quote.' },
@@ -374,7 +374,7 @@ export const en = {
       description: 'Wedding catering in Munich: Italian menus, finger food reception & buffets for your dream wedding. STORIA — from 20 to 200 guests. Inquire now!',
       faqTitle: 'Frequently Asked Questions About Wedding Catering',
       faq: [
-        { question: 'How much does wedding catering cost per person?', answer: 'A finger food reception starts from approx. €15 p.p., a multi-course wedding menu from approx. €35 p.p. and a premium menu (5 courses) from approx. €55 p.p. Contact us for a customised quote.' },
+        { question: 'How much does wedding catering cost per person?', answer: 'A finger food reception starts from approx. €15 p.p., a premium menu (5 courses) from approx. €55 p.p.; our buffets cost €45 to €110 p.p. (from 10 guests) Contact us for a customised quote.' },
         { question: 'Set menu or buffet — what is better for a wedding?', answer: 'Both have advantages: a set menu is elegant and formal, a buffet offers more choice and flexibility. We are happy to advise what best suits your celebration.' },
         { question: 'Do you deliver to external wedding venues?', answer: 'Yes, we deliver to any venue in Munich and the surrounding area — whether castle, barn, garden or event location. Setup and service staff can be booked optionally.' },
         { question: 'Are vegetarian or vegan wedding menus available?', answer: 'Yes, we create customised vegetarian and vegan menus — from antipasti to pasta to desserts. Every course can be adapted to your wishes.' },
@@ -388,7 +388,7 @@ export const en = {
       description: 'Catering for birthday parties in Munich: pizza party, Italian buffet or finger food. STORIA — from €8 p.p. Delivery & pickup. Inquire now!',
       faqTitle: 'Frequently Asked Questions About Birthday Catering',
       faq: [
-        { question: 'How much does birthday catering cost per person?', answer: 'From approx. €8 p.p. for finger food, from approx. €12 p.p. for a pizza party and from approx. €25 p.p. for a hot buffet. Contact us for a customised quote.' },
+        { question: 'How much does birthday catering cost per person?', answer: 'From approx. €8 p.p. for finger food, from approx. €12 p.p. for a pizza party and €45 to €110 p.p. for one of our buffets (from 10 guests). Contact us for a customised quote.' },
         { question: 'Are there special packages for children\'s birthdays?', answer: 'Yes, our pizza party is especially popular with children — with a selection of pizza varieties, drinks and optional mini desserts. Available from 10 pizzas.' },
         { question: 'Can I order catering for a milestone birthday?', answer: 'Of course! For milestone birthdays we offer festive menus and buffets — from an elegant dinner to a relaxed brunch with Italian specialities.' },
         { question: 'Do you deliver on weekends?', answer: 'Yes, we deliver on Saturdays and Sundays too. Weekend orders should be placed by Thursday.' },
@@ -403,7 +403,7 @@ export const en = {
       faqTitle: 'Frequently Asked Questions About Party Service',
       faq: [
         { question: 'What is the difference between party service and catering?', answer: 'With party service you receive ready-made dishes for delivery or pickup — without staff. Catering additionally includes planning, setup and optional service staff.' },
-        { question: 'How much does party service cost per person?', answer: 'Finger food from approx. €8 p.p., pizza party from approx. €12 p.p., antipasti buffet from approx. €18 p.p. and complete package from approx. €25 p.p.' },
+        { question: 'How much does party service cost per person?', answer: 'Finger food from approx. €8 p.p., pizza party from approx. €12 p.p., antipasti buffet from approx. €18 p.p. and our buffets €45 to €110 p.p. (from 10 guests).' },
         { question: 'Can I just order pizza?', answer: 'Yes, our pizza party is one of the most popular party service options: authentic Neapolitan stone-oven pizza in over 25 varieties.' },
         { question: 'Is self-pickup available?', answer: 'Yes, you can pick up at any time from our restaurant at Karlstraße 47a — this saves delivery costs.' },
         { question: 'How far in advance do I need to order?', answer: 'Catering in the online shop requires at least 24 hours\' notice; weekend deliveries must be ordered by Thursday, 11:59 pm. For large events we recommend 2–4 weeks\' notice.' },

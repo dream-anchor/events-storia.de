@@ -117,7 +117,7 @@ const GeburtstagCateringMuenchen = () => {
                       <LocalizedLink to="catering.casseroles" className="underline hover:text-foreground transition-colors">
                         warmen Buffet
                       </LocalizedLink>{" "}
-                      mit Lasagne, Ossobuco, Risotto und mehr. Ab ca. 25 € pro Person.
+                      mit Lasagne, Ossobuco, Risotto und mehr. Unsere Buffets kosten 45 bis 110 € pro Person.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
@@ -142,7 +142,7 @@ const GeburtstagCateringMuenchen = () => {
                       <li><strong>Fingerfood ab ca. 8 € p.P.</strong> — Bruschette, Häppchen, Mini-Portionen</li>
                       <li><strong>Pizza-Party ab ca. 12 € p.P.</strong> — Neapolitanische Pizza aus dem Steinofen</li>
                       <li><strong>Antipasti & Pizza ab ca. 18 € p.P.</strong> — Kombiniert, ideal für Gartenpartys</li>
-                      <li><strong>Warmes Buffet ab ca. 25 € p.P.</strong> — Für festliche Geburtstagsfeiern</li>
+                      <li><strong>Buffets von 45 bis 110 € p.P.</strong> — Für festliche Geburtstagsfeiern, ab 10 Personen</li>
                     </ul>
                     <p>
                       Alle Preise auf einen Blick:{" "}
@@ -199,7 +199,7 @@ const GeburtstagCateringMuenchen = () => {
                       <LocalizedLink to="catering.casseroles" className="underline hover:text-foreground transition-colors">
                         hot buffet
                       </LocalizedLink>{" "}
-                      with lasagna, ossobuco, risotto and more. From approx. €25 per person.
+                      with lasagna, ossobuco, risotto and more. Our buffets cost €45 to €110 per person.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
@@ -224,7 +224,7 @@ const GeburtstagCateringMuenchen = () => {
                       <li><strong>Finger food from approx. €8 p.p.</strong> — Bruschetta, bites, mini portions</li>
                       <li><strong>Pizza party from approx. €12 p.p.</strong> — Neapolitan stone-oven pizza</li>
                       <li><strong>Antipasti & pizza from approx. €18 p.p.</strong> — Combined, ideal for garden parties</li>
-                      <li><strong>Hot buffet from approx. €25 p.p.</strong> — For festive birthday celebrations</li>
+                      <li><strong>Buffets from €45 to €110 p.p.</strong> — For festive birthday celebrations, from 10 guests</li>
                     </ul>
                     <p>
                       All prices at a glance:{" "}

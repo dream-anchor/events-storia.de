@@ -279,7 +279,7 @@ export const de = {
       description: 'Italienisches Catering in München bestellen: Fingerfood, Pizza Napoletana, Antipasti-Platten & warme Buffets. STORIA – frisch aus der Maxvorstadt. Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zu italienischem Catering in München',
       faq: [
-        { question: 'Was kostet italienisches Catering in München?', answer: 'Die Kosten für italienisches Catering variieren je nach Menüauswahl, Personenzahl und Umfang des Services. Fingerfood beginnt ab ca. 8 € pro Person, komplette Buffets ab ca. 25 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet italienisches Catering in München?', answer: 'Die Kosten für italienisches Catering variieren je nach Menüauswahl, Personenzahl und Umfang des Services. Fingerfood beginnt ab ca. 8 € pro Person, Buffets von 45 bis 110 € pro Person (ab 10 Personen). Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Wie weit im Voraus sollte ich italienisches Catering bestellen?', answer: 'Wir empfehlen eine Vorlaufzeit von mindestens 5–7 Werktagen. Für große Events oder an Feiertagen buchen Sie am besten 2–4 Wochen im Voraus.' },
         { question: 'Bietet STORIA auch vegetarisches und veganes Catering an?', answer: 'Ja, wir bieten eine große Auswahl an vegetarischen Gerichten wie Parmigiana, Caprese und vegetarischer Pizza. Vegane Optionen sind auf Anfrage ebenfalls verfügbar.' },
         { question: 'Bietet STORIA veganes Catering an?', answer: 'Ja, veganes Catering ist umfangreich möglich — von veganen Antipasti über Pasta bis zu Desserts. Sprechen Sie uns an, wir stellen ein individuelles veganes Menü zusammen.' },
@@ -358,7 +358,7 @@ export const de = {
     },
     cateringPreise: {
       title: 'Catering Preise München | Ab 8 € pro Person – STORIA',
-      description: 'Catering Preise in München: Fingerfood ab 8 €, Pizza-Party ab 12 €, Buffet ab 25 € pro Person. STORIA Catering — transparent & fair. Jetzt Angebot anfragen!',
+      description: 'Catering Preise in München: Fingerfood ab 8 €, Pizza-Party ab 12 €, Buffets von 45 bis 110 € pro Person. STORIA Catering — transparent & fair. Jetzt Angebot anfragen!',
       faqTitle: 'Häufige Fragen zu Catering-Preisen',
       faq: [
         { question: 'Was kostet Catering für 20 Personen?', answer: 'Abhängig vom Menü: Fingerfood ab ca. 160 €, Pizza-Party ab ca. 240 €, warmes Buffet ab ca. 500 €. Kontaktieren Sie uns für ein individuelles Angebot.' },
@@ -374,7 +374,7 @@ export const de = {
       description: 'Hochzeit Catering in München: Italienische Menüs, Fingerfood-Empfang & Buffets für Ihre Traumhochzeit. STORIA — von 20 bis 200 Gäste. Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zu Hochzeits-Catering',
       faq: [
-        { question: 'Was kostet Hochzeits-Catering pro Person?', answer: 'Ein Fingerfood-Empfang beginnt ab ca. 15 € p.P., ein mehrgängiges Hochzeitsmenü ab ca. 35 € p.P. und ein Premium-Menü (5 Gänge) ab ca. 55 € p.P. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet Hochzeits-Catering pro Person?', answer: 'Ein Fingerfood-Empfang beginnt ab ca. 15 € p.P., ein Premium-Menü (5 Gänge) ab ca. 55 € p.P.; unsere Buffets kosten 45 bis 110 € p.P. (ab 10 Personen) Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Menü oder Buffet — was ist besser für eine Hochzeit?', answer: 'Beides hat Vorteile: Ein gesetztes Menü ist elegant und feierlich, ein Buffet bietet mehr Auswahl und Flexibilität. Wir beraten Sie gerne, was am besten zu Ihrer Feier passt.' },
         { question: 'Liefern Sie auch an externe Hochzeits-Locations?', answer: 'Ja, wir liefern an jede Location in München und Umgebung — ob Schloss, Scheune, Garten oder Eventlocation. Aufbau und Service-Personal sind optional buchbar.' },
         { question: 'Gibt es vegetarische oder vegane Hochzeitsmenüs?', answer: 'Ja, wir stellen individuelle vegetarische und vegane Menüs zusammen — von Antipasti über Pasta bis zu Desserts. Jeder Gang kann an Ihre Wünsche angepasst werden.' },
@@ -388,7 +388,7 @@ export const de = {
       description: 'Catering für Geburtstagsfeier in München: Pizza-Party, italienisches Buffet oder Fingerfood. STORIA — ab 8 € p.P. Lieferung & Abholung. Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zu Geburtstags-Catering',
       faq: [
-        { question: 'Was kostet Geburtstags-Catering pro Person?', answer: 'Ab ca. 8 € p.P. für Fingerfood, ab ca. 12 € p.P. für eine Pizza-Party und ab ca. 25 € p.P. für ein warmes Buffet. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet Geburtstags-Catering pro Person?', answer: 'Ab ca. 8 € p.P. für Fingerfood, ab ca. 12 € p.P. für eine Pizza-Party und 45 bis 110 € p.P. für eines unserer Buffets (ab 10 Personen). Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Gibt es spezielle Pakete für Kindergeburtstage?', answer: 'Ja, unsere Pizza-Party ist bei Kindern besonders beliebt — mit einer Auswahl an Pizza-Sorten, Getränken und optional Mini-Desserts. Ab 10 Pizzen bestellbar.' },
         { question: 'Kann ich Catering für einen runden Geburtstag bestellen?', answer: 'Natürlich! Für runde Geburtstage bieten wir festliche Menüs und Buffets an — von einem eleganten Dinner bis zum entspannten Brunch mit italienischen Spezialitäten.' },
         { question: 'Liefern Sie auch am Wochenende?', answer: 'Ja, wir liefern auch samstags und sonntags. Bestellungen für das Wochenende sollten bis Donnerstag eingehen.' },
@@ -403,7 +403,7 @@ export const de = {
       faqTitle: 'Häufige Fragen zum Partyservice',
       faq: [
         { question: 'Was ist der Unterschied zwischen Partyservice und Catering?', answer: 'Beim Partyservice erhalten Sie fertige Gerichte zur Lieferung oder Abholung — ohne Personal. Catering umfasst zusätzlich Planung, Aufbau und optional Service-Personal.' },
-        { question: 'Was kostet der Partyservice pro Person?', answer: 'Fingerfood ab ca. 8 € p.P., Pizza-Party ab ca. 12 € p.P., Antipasti-Buffet ab ca. 18 € p.P. und Komplett-Paket ab ca. 25 € p.P.' },
+        { question: 'Was kostet der Partyservice pro Person?', answer: 'Fingerfood ab ca. 8 € p.P., Pizza-Party ab ca. 12 € p.P., Antipasti-Buffet ab ca. 18 € p.P. und unsere Buffets 45 bis 110 € p.P. (ab 10 Personen).' },
         { question: 'Kann ich auch nur Pizza bestellen?', answer: 'Ja, unsere Pizza-Party ist einer der beliebtesten Partyservice-Optionen: Echte neapolitanische Steinofen-Pizza in über 25 Sorten.' },
         { question: 'Ist Selbstabholung möglich?', answer: 'Ja, Sie können jederzeit in unserem Restaurant in der Karlstraße 47a abholen — das spart Lieferkosten.' },
         { question: 'Wie weit im Voraus muss ich bestellen?', answer: 'Catering im Online-Shop benötigt mindestens 24 Stunden Vorlauf; Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Für große Events empfehlen wir 2–4 Wochen Vorlauf.' },
