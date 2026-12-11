@@ -197,14 +197,14 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Komplett-Paket (ab 25 € p.P.)
+                      Buffets (45 bis 110 € p.P., ab 10 Personen)
                     </h3>
                     <p>
-                      Antipasti + warme Hauptgerichte +{" "}
+                      Kleines Buffet 45 €, STORIA – Italian Catering Buffet 85 € (13 Positionen) und Premium STORIA – Italian Catering Buffet 110 € pro Person inkl. MwSt., ab 10 Personen. Lieferung je nach Entfernung und Servicepersonal werden separat berechnet. Dazu passen unsere{" "}
                       <LocalizedLink to="catering.desserts" className="underline hover:text-foreground transition-colors">
                         Desserts
                       </LocalizedLink>
-                      . Das rundum-sorglos-Paket für Ihre Party — alles aus einer Hand.
+                      .
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -266,14 +266,14 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Complete Package (from €25 p.p.)
+                      Buffets (€45 to €110 p.p., from 10 guests)
                     </h3>
                     <p>
-                      Antipasti + hot main courses +{" "}
+                      Small Buffet €45, STORIA – Italian Catering Buffet €85 (13 items) and Premium STORIA – Italian Catering Buffet €110 per person incl. VAT, from 10 guests. Delivery (depending on distance) and service staff are charged separately. Our{" "}
                       <LocalizedLink to="catering.desserts" className="underline hover:text-foreground transition-colors">
                         desserts
                       </LocalizedLink>
-                      . The all-inclusive package for your party — everything from one source.
+                      {" "}go well with them.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">

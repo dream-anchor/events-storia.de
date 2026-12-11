@@ -28,16 +28,18 @@ const CateringPreiseMuenchen = () => {
     { category: "Pizza-Party", price: "ab 12 €", ideal: "Geburtstage, lockere Feiern", to: "seo.pizzaCatering" as const },
     { category: "Antipasti-Platten", price: "ab 18 €", ideal: "Familienfeiern, Gartenpartys", to: "catering.platters" as const },
     { category: "Business Lunch", price: "ab 15 €", ideal: "Büro, Meetings, Seminare", to: "seo.bueroCatering" as const },
-    { category: "Warmes Buffet", price: "ab 25 €", ideal: "Firmenfeiern, Hochzeiten", to: "catering.casseroles" as const },
-    { category: "Festmenü (3 Gänge)", price: "ab 35 €", ideal: "Hochzeiten, Jubiläen", to: "events" as const },
+    { category: "Kleines Buffet (ab 10 Pers.)", price: "45 €", ideal: "Kleinere Feiern, Büro-Events", to: "catering.casseroles" as const },
+    { category: "STORIA – Italian Catering Buffet (13 Positionen)", price: "85 €", ideal: "Firmenfeiern, Hochzeiten", to: "catering.casseroles" as const },
+    { category: "Premium STORIA – Italian Catering Buffet", price: "110 €", ideal: "Hochzeiten, Jubiläen, Galas", to: "catering.casseroles" as const },
     { category: "Premium (5 Gänge)", price: "ab 55 €", ideal: "Gala-Dinner, exklusive Events", to: "events" as const },
   ] : [
     { category: "Finger Food", price: "from €8", ideal: "Receptions, networking", to: "seo.fingerfoodCatering" as const },
     { category: "Pizza Party", price: "from €12", ideal: "Birthdays, casual parties", to: "seo.pizzaCatering" as const },
     { category: "Antipasti Platters", price: "from €18", ideal: "Family celebrations, garden parties", to: "catering.platters" as const },
     { category: "Business Lunch", price: "from €15", ideal: "Office, meetings, seminars", to: "seo.bueroCatering" as const },
-    { category: "Hot Buffet", price: "from €25", ideal: "Corporate events, weddings", to: "catering.casseroles" as const },
-    { category: "Set Menu (3 courses)", price: "from €35", ideal: "Weddings, anniversaries", to: "events" as const },
+    { category: "Small Buffet (from 10 guests)", price: "€45", ideal: "Smaller parties, office events", to: "catering.casseroles" as const },
+    { category: "STORIA – Italian Catering Buffet (13 items)", price: "€85", ideal: "Corporate events, weddings", to: "catering.casseroles" as const },
+    { category: "Premium STORIA – Italian Catering Buffet", price: "€110", ideal: "Weddings, anniversaries, galas", to: "catering.casseroles" as const },
     { category: "Premium (5 courses)", price: "from €55", ideal: "Gala dinners, exclusive events", to: "events" as const },
   ];
 
@@ -183,7 +185,7 @@ const CateringPreiseMuenchen = () => {
                       {[
                         { variant: "Einfach", menu: "Fingerfood & Bruschette", price: "ab ca. 160 €", detail: "8 € × 20 Pers." },
                         { variant: "Mittel", menu: "Pizza-Party mit Salat", price: "ab ca. 300 €", detail: "15 € × 20 Pers." },
-                        { variant: "Premium", menu: "Warmes Buffet mit Antipasti", price: "ab ca. 600 €", detail: "30 € × 20 Pers." },
+                        { variant: "Premium", menu: "STORIA – Italian Catering Buffet", price: "1.700 €", detail: "85 € × 20 Pers." },
                       ].map((ex, i) => (
                         <div key={i} className="rounded-2xl border bg-card p-6 text-center">
                           <p className="text-sm font-medium text-primary mb-1">{ex.variant}</p>
@@ -244,7 +246,7 @@ const CateringPreiseMuenchen = () => {
                       {[
                         { variant: "Simple", menu: "Finger food & bruschetta", price: "from approx. €160", detail: "€8 × 20 ppl." },
                         { variant: "Medium", menu: "Pizza party with salad", price: "from approx. €300", detail: "€15 × 20 ppl." },
-                        { variant: "Premium", menu: "Hot buffet with antipasti", price: "from approx. €600", detail: "€30 × 20 ppl." },
+                        { variant: "Premium", menu: "STORIA – Italian Catering Buffet", price: "€1,700", detail: "€85 × 20 ppl." },
                       ].map((ex, i) => (
                         <div key={i} className="rounded-2xl border bg-card p-6 text-center">
                           <p className="text-sm font-medium text-primary mb-1">{ex.variant}</p>
