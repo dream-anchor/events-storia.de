@@ -3,54 +3,55 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import prerender from "@prerenderer/rollup-plugin";
+import { getPrerenderRoutes } from "./src/config/routes";
 
-// SSG: Routes to prerender for SEO (DE + EN)
-const PRERENDER_ROUTES = [
-  // DE routes (no prefix)
-  '/',
-  '/kontakt',
-  '/events',
-  '/catering/buffet-fingerfood',
-  '/catering/buffet-platten',
-  '/catering/buffet-auflauf',
-  '/catering/pizze-napoletane',
-  '/catering/desserts',
-  '/faq-catering-muenchen',
-  '/impressum',
-  '/datenschutz',
-  '/cookie-richtlinie',
-  '/agb',
-  '/widerrufsbelehrung',
-  '/lebensmittelhinweise',
-  // SEO Landing Pages DE
-  '/italienisches-catering-muenchen',
-  '/firmenfeier-catering-muenchen',
-  '/weihnachtsfeier-catering-muenchen',
-  '/pizza-catering-muenchen',
-  '/buero-catering-muenchen',
-  // EN routes (/en prefix)
-  '/en',
-  '/en/contact',
-  '/en/events',
-  '/en/catering/finger-food-buffet',
-  '/en/catering/platters-sharing',
-  '/en/catering/hot-dishes',
-  '/en/catering/pizza-napoletana',
-  '/en/catering/desserts',
-  '/en/catering-faq-munich',
-  '/en/imprint',
-  '/en/privacy',
-  '/en/cookie-policy',
-  '/en/terms',
-  '/en/cancellation-policy',
-  '/en/food-information',
-  // SEO Landing Pages EN
-  '/en/italian-catering-munich',
-  '/en/corporate-event-catering-munich',
-  '/en/christmas-party-catering-munich',
-  '/en/pizza-catering-munich',
-  '/en/office-catering-munich',
-];
+// SSG: Routes to prerender for SEO (DE + EN).
+// Single Source of Truth: src/config/routes.ts (dieselbe Quelle wie scripts/generate-sitemap.ts),
+// damit Prerender-Liste und Sitemap nicht auseinanderlaufen. Admin/Checkout/Konto haben
+// prerender:false und werden nicht vorgerendert.
+const PRERENDER_ROUTES = getPrerenderRoutes();
+
+/**
+ * Entfernt aus dem vorgerenderten <head> die statischen Tags aus index.html (ohne data-rh),
+ * sobald react-helmet-async eine eigene Variante (data-rh) für denselben Tag gesetzt hat.
+ * Helmet hängt Canonical/Meta/hreflang nur an, statt die statischen zu ersetzen -> sonst stehen
+ * zwei Canonicals im HTML und der erste (Startseite) gewinnt.
+ */
+function dedupeHeadTags(html: string): string {
+  const headMatch = html.match(/<head[^>]*>([\s\S]*?)<\/head>/);
+  if (!headMatch) return html;
+  const head = headMatch[1];
+  const tagKey = (tag: string): string | null => {
+    if (/^<link\b/i.test(tag)) {
+      if (/rel="canonical"/i.test(tag)) return 'canonical';
+      if (/rel="alternate"/i.test(tag)) {
+        const hl = tag.match(/hreflang="([^"]*)"/i);
+        return hl ? `alternate:${hl[1].toLowerCase()}` : null;
+      }
+      return null;
+    }
+    if (/^<meta\b/i.test(tag)) {
+      const m = tag.match(/\b(name|property)="([^"]*)"/i);
+      return m ? `meta:${m[1].toLowerCase()}:${m[2]}` : null;
+    }
+    return null;
+  };
+  const tags = head.match(/<(?:link|meta)\b[^>]*>/gi) ?? [];
+  const helmetKeys = new Set<string>();
+  for (const t of tags) {
+    if (/data-rh=/i.test(t)) {
+      const k = tagKey(t);
+      if (k) helmetKeys.add(k);
+    }
+  }
+  let newHead = head;
+  for (const t of tags) {
+    if (/data-rh=/i.test(t)) continue;
+    const k = tagKey(t);
+    if (k && helmetKeys.has(k)) newHead = newHead.replace(t, '');
+  }
+  return html.replace(head, () => newHead);
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -89,6 +90,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           postProcess(renderedRoute) {
+            renderedRoute.html = dedupeHeadTags(renderedRoute.html);
             // Add prerendered marker for debugging
             renderedRoute.html = renderedRoute.html.replace(
               '</head>',

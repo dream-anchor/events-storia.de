@@ -14,7 +14,7 @@
 ## Angebot
 
 ### Eventlocation
-- Gesamte Location buchbar (bis 180 Gäste)
+- Gesamte Location buchbar (100 sitzend, 200 stehend)
 - Exklusiver Raum ab 40 Personen
 - Ideal für Firmenfeiern, Weihnachtsfeiern, Geburtstage, Hochzeiten
 

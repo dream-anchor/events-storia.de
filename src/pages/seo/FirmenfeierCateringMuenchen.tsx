@@ -128,7 +128,7 @@ const FirmenfeierCateringMuenchen = () => {
                     <p>
                       Sie möchten Ihre Firmenfeier direkt in unserem Restaurant in der Maxvorstadt feiern? Unser{" "}
                       <LocalizedLink to="events" className="underline hover:text-foreground transition-colors">Ristorante STORIA</LocalizedLink>{" "}
-                      bietet Platz für bis zu 70 Gäste im Innenbereich und bis zu 180 mit Terrasse – perfekt
+                      bietet Platz für bis zu 100 Gäste sitzend oder 200 stehend – perfekt
                       für exklusive Firmenevents mit individuellem Menü.
                     </p>
 
@@ -185,7 +185,7 @@ const FirmenfeierCateringMuenchen = () => {
                     <p>
                       Host your corporate event at our{" "}
                       <LocalizedLink to="events" className="underline hover:text-foreground transition-colors">Ristorante STORIA</LocalizedLink>{" "}
-                      in Maxvorstadt – up to 70 guests indoors, 180 with terrace.
+                      in Maxvorstadt – up to 100 seated or 200 standing guests.
                     </p>
 
                     <p>
@@ -211,7 +211,7 @@ const FirmenfeierCateringMuenchen = () => {
                   { icon: ChefHat, title: language === "de" ? "Individuelle Menüs" : "Custom menus", desc: language === "de" ? "Persönliche Beratung und maßgeschneiderte Angebote." : "Personal consultation and tailored offers." },
                   { icon: ClipboardCheck, title: language === "de" ? "Komplett-Service" : "Full service", desc: language === "de" ? "Aufbau, Betreuung und Abbau — alles aus einer Hand." : "Setup, service and cleanup — all from one source." },
                   { icon: Truck, title: language === "de" ? "Lieferung überall hin" : "Delivery anywhere", desc: language === "de" ? "Ganz München und Umgebung — auch zu Ihrem Veranstaltungsort." : "Throughout Munich — including your event venue." },
-                  { icon: Building2, title: language === "de" ? "Auch im Restaurant" : "Also at the restaurant", desc: language === "de" ? "Exklusive Events im Ristorante STORIA für bis zu 180 Gäste." : "Exclusive events at Ristorante STORIA for up to 180 guests." },
+                  { icon: Building2, title: language === "de" ? "Auch im Restaurant" : "Also at the restaurant", desc: language === "de" ? "Exklusive Events im Ristorante STORIA für 100 Gäste sitzend oder 200 stehend." : "Exclusive events at Ristorante STORIA for 100 seated or 200 standing guests." },
                 ].map((usp, i) => (
                   <div key={i} className="text-center p-6">
                     <usp.icon className="h-8 w-8 mx-auto mb-4 text-primary" />
@@ -269,8 +269,8 @@ const FirmenfeierCateringMuenchen = () => {
             </h2>
             <p className="text-muted-foreground mb-4">
               {language === "de"
-                ? "Das Ristorante STORIA in München Maxvorstadt bietet Firmenfeiern direkt im Restaurant – für 10 bis 180 Gäste, mit persönlichem Service der Familie Speranza."
-                : "Ristorante STORIA in Munich Maxvorstadt offers corporate events at the restaurant – for 10 to 180 guests, with personal service."}
+                ? "Das Ristorante STORIA in München Maxvorstadt bietet Firmenfeiern direkt im Restaurant – für 10 bis 200 Gäste, mit persönlichem Service der Familie Speranza."
+                : "Ristorante STORIA in Munich Maxvorstadt offers corporate events at the restaurant – for 10 to 200 guests, with personal service."}
             </p>
             <a
               href="https://www.ristorantestoria.de/firmenfeier-muenchen/"
