@@ -65,8 +65,8 @@ const eventTypes = [
 
 // Included Services
 const includedServices = [
-  { icon: Building2, titleDe: "Location", titleEn: "Venue", descDe: "100 sitzend, 200 stehend", descEn: "100 seated, 200 standing" },
-  { icon: Umbrella, titleDe: "Überdachte Terrasse", titleEn: "Covered Terrace", descDe: "Bis zu 100 Gäste", descEn: "Up to 100 guests" },
+  { icon: Building2, titleDe: "Location", titleEn: "Venue", descDe: "100 sitzend oder 200 stehend, innen und Terrasse zusammen", descEn: "100 seated or 200 standing, indoors and terrace combined" },
+  { icon: Umbrella, titleDe: "Überdachte Terrasse", titleEn: "Covered Terrace", descDe: "Ganzjährig geöffnet, Teil der 100/200 Plätze", descEn: "Open all year, part of the 100/200 capacity" },
   { icon: Users, titleDe: "Service-Personal", titleEn: "Service Staff", descDe: "Professionell & aufmerksam", descEn: "Professional & attentive" },
   { icon: Wine, titleDe: "Getränke & Weine", titleEn: "Drinks & Wines", descDe: "Passend zu jedem Gang", descEn: "Paired with every course" },
   { icon: MapPin, titleDe: "Zentrale Lage", titleEn: "Central Location", descDe: "Nähe Königsplatz", descEn: "Near Königsplatz" },
