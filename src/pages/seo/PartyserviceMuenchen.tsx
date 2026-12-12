@@ -368,8 +368,8 @@ const PartyserviceMuenchen = () => {
             </h2>
             <p className="text-muted-foreground mb-4">
               {language === "de"
-                ? "Das Ristorante STORIA in München Maxvorstadt bietet das Premium-Erlebnis: Location, Küche, Service und Atmosphäre — alles aus einer Hand, für bis zu 180 Gäste."
-                : "Ristorante STORIA in Munich Maxvorstadt offers the premium experience: venue, kitchen, service and atmosphere — all from one source, for up to 180 guests."}
+                ? "Das Ristorante STORIA in München Maxvorstadt bietet das Premium-Erlebnis: Location, Küche, Service und Atmosphäre — alles aus einer Hand, für 100 Gäste sitzend oder 200 stehend."
+                : "Ristorante STORIA in Munich Maxvorstadt offers the premium experience: venue, kitchen, service and atmosphere — all from one source, for 100 seated or 200 standing guests."}
             </p>
             <a
               href="https://www.ristorantestoria.de/eventlocation-muenchen-maxvorstadt/"

@@ -299,7 +299,7 @@ export const de = {
         { question: 'Kann ich das Menü für unsere Firmenfeier individuell zusammenstellen?', answer: 'Selbstverständlich! Wir beraten Sie persönlich und stellen ein Menü zusammen, das perfekt zu Ihrem Event, Ihren Gästen und Ihrem Budget passt.' },
         { question: 'Wie kurzfristig kann ich Firmen-Catering bestellen?', answer: 'Für kleinere Team-Events reichen oft 3–5 Werktage Vorlauf. Für große Firmenfeiern mit 50+ Gästen empfehlen wir mindestens 2 Wochen Vorlaufzeit.' },
         { question: 'Gibt es Sonderkonditionen für regelmäßige Firmenbestellungen?', answer: 'Ja, für Stammkunden und regelmäßige Bestellungen bieten wir attraktive Sonderkonditionen. Sprechen Sie uns an — wir erstellen Ihnen ein individuelles Angebot.' },
-        { question: 'Kann die Firmenfeier auch im Restaurant stattfinden?', answer: 'Ja, unser Ristorante STORIA in der Maxvorstadt bietet Platz für bis zu 70 Gäste im Restaurant und bis zu 180 Gäste mit Terrasse — perfekt für exklusive Firmenevents.' },
+        { question: 'Kann die Firmenfeier auch im Restaurant stattfinden?', answer: 'Ja, unser Ristorante STORIA in der Maxvorstadt bietet Platz für bis zu 100 Gäste sitzend oder 200 stehend — perfekt für exklusive Firmenevents.' },
       ],
     },
     weihnachtsfeier: {

@@ -9,6 +9,7 @@
     "build": "npm run sitemap && npm run prebuild && vite build && npx tsx scripts/generate-admin-html.ts",
     "build:dev": "vite build --mode development",
     "sitemap": "npx tsx scripts/generate-sitemap.ts",
+    "verify:prerender": "npx tsx scripts/verify-prerender.ts",
     "fetch-menus": "npx tsx scripts/fetch-menu-data.ts",
     "index:knowledge": "npx tsx scripts/index-knowledge-from-repo.ts",
     "lint": "eslint .",

@@ -241,8 +241,8 @@ const WeihnachtsfeierCateringMuenchen = () => {
             </h2>
             <p className="text-muted-foreground mb-4">
               {language === "de"
-                ? "Das Ristorante STORIA in München Maxvorstadt bietet Weihnachtsfeiern direkt im Restaurant – stimmungsvolles Ambiente, italienische Küche und persönlicher Service für bis zu 180 Gäste."
-                : "Ristorante STORIA in Munich Maxvorstadt offers Christmas parties at the restaurant – atmospheric ambience, Italian cuisine and personal service for up to 180 guests."}
+                ? "Das Ristorante STORIA in München Maxvorstadt bietet Weihnachtsfeiern direkt im Restaurant – stimmungsvolles Ambiente, italienische Küche und persönlicher Service für 100 Gäste sitzend oder 200 stehend."
+                : "Ristorante STORIA in Munich Maxvorstadt offers Christmas parties at the restaurant – atmospheric ambience, Italian cuisine and personal service for 100 seated or 200 standing guests."}
             </p>
             <a
               href="https://www.ristorantestoria.de/weihnachtsfeier-muenchen/"

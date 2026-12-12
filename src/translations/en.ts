@@ -299,7 +299,7 @@ export const en = {
         { question: 'Can I customise the menu for our corporate event?', answer: 'Of course! We consult with you personally and put together a menu that perfectly suits your event, your guests and your budget.' },
         { question: 'How last-minute can I order corporate catering?', answer: 'For smaller team events, 3–5 working days\' notice is often sufficient. For large corporate events with 50+ guests, we recommend at least 2 weeks\' lead time.' },
         { question: 'Are there special rates for regular corporate orders?', answer: 'Yes, we offer attractive special rates for regular customers and recurring orders. Contact us — we\'ll create a customised offer for you.' },
-        { question: 'Can the corporate event take place at the restaurant?', answer: 'Yes, our Ristorante STORIA in Maxvorstadt accommodates up to 70 guests indoors and up to 180 with the terrace — perfect for exclusive corporate events.' },
+        { question: 'Can the corporate event take place at the restaurant?', answer: 'Yes, our Ristorante STORIA in Maxvorstadt accommodates up to 100 seated or 200 standing guests — perfect for exclusive corporate events.' },
       ],
     },
     weihnachtsfeier: {

@@ -304,7 +304,7 @@ const CateringPreiseMuenchen = () => {
                   { icon: FileText, title: language === "de" ? "Individuelle Angebote" : "Custom quotes", desc: language === "de" ? "Jedes Event ist anders — wir erstellen Ihr maßgeschneidertes Angebot." : "Every event is different — we create your tailored quote." },
                   { icon: Truck, title: language === "de" ? "Lieferung & Aufbau" : "Delivery & setup", desc: language === "de" ? "Lieferung im Münchner Stadtgebiet, Aufbau und Abbau optional." : "Delivery within Munich, setup and cleanup optional." },
                   { icon: Calculator, title: language === "de" ? "Netto für Firmen" : "Net for businesses", desc: language === "de" ? "Netto-Rechnungen mit ausgewiesener USt für Geschäftskunden." : "Net invoices with separate VAT for business customers." },
-                  { icon: Building2, title: language === "de" ? "Im Restaurant feiern" : "Celebrate at the restaurant", desc: language === "de" ? "Alternativ: Event im Ristorante STORIA für bis zu 180 Gäste." : "Alternative: event at Ristorante STORIA for up to 180 guests." },
+                  { icon: Building2, title: language === "de" ? "Im Restaurant feiern" : "Celebrate at the restaurant", desc: language === "de" ? "Alternativ: Event im Ristorante STORIA für 100 Gäste sitzend oder 200 stehend." : "Alternative: event at Ristorante STORIA for 100 seated or 200 standing guests." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung möglich" : "Self-pickup available", desc: language === "de" ? "Abholen in der Karlstraße 47a — ohne Lieferkosten." : "Pick up at Karlstraße 47a — no delivery costs." },
                 ].map((usp, i) => (
                   <div key={i} className="text-center p-6">
@@ -363,8 +363,8 @@ const CateringPreiseMuenchen = () => {
             </h2>
             <p className="text-muted-foreground mb-4">
               {language === "de"
-                ? "Das Ristorante STORIA in München Maxvorstadt bietet Events direkt im Restaurant — stimmungsvolles Ambiente, italienische Küche und persönlicher Service für bis zu 180 Gäste."
-                : "Ristorante STORIA in Munich Maxvorstadt offers events at the restaurant — atmospheric ambience, Italian cuisine and personal service for up to 180 guests."}
+                ? "Das Ristorante STORIA in München Maxvorstadt bietet Events direkt im Restaurant — stimmungsvolles Ambiente, italienische Küche und persönlicher Service für 100 Gäste sitzend oder 200 stehend."
+                : "Ristorante STORIA in Munich Maxvorstadt offers events at the restaurant — atmospheric ambience, Italian cuisine and personal service for 100 seated or 200 standing guests."}
             </p>
             <a
               href="https://www.ristorantestoria.de/italienisches-restaurant-muenchen/"

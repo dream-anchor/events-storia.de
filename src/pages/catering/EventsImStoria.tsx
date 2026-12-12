@@ -65,7 +65,7 @@ const eventTypes = [
 
 // Included Services
 const includedServices = [
-  { icon: Building2, titleDe: "Location", titleEn: "Venue", descDe: "Bis zu 180 Gäste", descEn: "Up to 180 guests" },
+  { icon: Building2, titleDe: "Location", titleEn: "Venue", descDe: "100 sitzend, 200 stehend", descEn: "100 seated, 200 standing" },
   { icon: Umbrella, titleDe: "Überdachte Terrasse", titleEn: "Covered Terrace", descDe: "Bis zu 100 Gäste", descEn: "Up to 100 guests" },
   { icon: Users, titleDe: "Service-Personal", titleEn: "Service Staff", descDe: "Professionell & aufmerksam", descEn: "Professional & attentive" },
   { icon: Wine, titleDe: "Getränke & Weine", titleEn: "Drinks & Wines", descDe: "Passend zu jedem Gang", descEn: "Paired with every course" },
@@ -204,7 +204,7 @@ const EventsImStoria = () => {
                 <p className="text-base text-primary-foreground/80">{language === 'de' ? 'Jahre Erfahrung' : 'Years Experience'}</p>
               </div>
               <div>
-                <span className="text-3xl md:text-4xl font-bold">180</span>
+                <span className="text-3xl md:text-4xl font-bold">200</span>
                 <p className="text-base text-primary-foreground/80">{language === 'de' ? 'Max. Gäste' : 'Max. Guests'}</p>
               </div>
               <div>
