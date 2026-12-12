@@ -78,6 +78,13 @@
       "when": 1796432616373,
       "tag": "0010_gift_pickup_11_to_22",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797091253988,
+      "tag": "0011_security_tighten_email_and_legacy_access",
+      "breakpoints": true
     }
   ]
 }
