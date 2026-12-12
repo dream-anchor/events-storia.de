@@ -31,7 +31,35 @@ for (const route of getPrerenderRoutes()) {
     (m) => m[0].match(/href="([^"]*)"/)?.[1],
   );
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]?.replace(/<[^>]+>/g, '').trim();
-  const ok = Boolean(title && h1) && canonicals.length === 1 && canonicals[0] === expected;
+  // FAQ: Jede Frage/Antwort aus dem FAQPage-JSON-LD muss auch als sichtbarer Text im HTML stehen.
+  const bodyText = (html.match(/<body[\s\S]*/)?.[0] ?? '')
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ');
+  const faqQuestions: string[] = [];
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)) {
+    try {
+      const walk = (o: unknown): void => {
+        if (Array.isArray(o)) o.forEach(walk);
+        else if (o && typeof o === 'object') {
+          const rec = o as Record<string, unknown>;
+          if (rec['@type'] === 'FAQPage' && Array.isArray(rec.mainEntity)) {
+            for (const q of rec.mainEntity as { name?: string }[]) if (q.name) faqQuestions.push(q.name);
+          }
+          Object.values(rec).forEach(walk);
+        }
+      };
+      walk(JSON.parse(m[1]));
+    } catch {
+      /* ignorieren */
+    }
+  }
+  const faqMissing = faqQuestions.filter((q) => !bodyText.includes(q.replace(/\s+/g, ' ').trim()));
+  if (faqMissing.length) console.log(`     FAQ-Fragen im Schema, aber nicht sichtbar im HTML: ${faqMissing.length}/${faqQuestions.length}`);
+  const ok = Boolean(title && h1) && canonicals.length === 1 && canonicals[0] === expected && faqMissing.length === 0;
   if (!ok) failures++;
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${route} | ${title} | ${canonicals.join(' + ')} | ${h1?.slice(0, 50)}`);
 }
