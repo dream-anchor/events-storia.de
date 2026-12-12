@@ -59,7 +59,7 @@ const faqPage = {
       name: "Wie viele Personen passen ins Storia?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Innen und auf der Terrasse bieten wir jeweils bis zu 100 Sitzplätze oder 200 Stehplätze. Für die Exklusivmiete des gesamten Restaurants empfehlen wir mindestens 40 Personen. Catering liefern wir für Gruppen ab 10 Personen.",
+        text: "Innenraum und Terrasse bieten zusammen bis zu 100 Sitzplätze oder 200 Stehplätze; Sitz- und Stehplätze lassen sich mischen, etwa 50 sitzend und 100 stehend. Für die Exklusivmiete des gesamten Restaurants empfehlen wir mindestens 40 Personen. Catering liefern wir für Gruppen ab 10 Personen.",
       },
     },
     {
