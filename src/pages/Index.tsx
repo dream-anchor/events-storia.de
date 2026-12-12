@@ -221,6 +221,23 @@ const Index = () => {
             </div>
           </section>
 
+          {/* FAQ — dieselben Fragen/Antworten wie im FAQPage-Schema (StructuredData oben); sichtbar im HTML */}
+          <section className="py-12 md:py-16">
+            <div className="container mx-auto px-4 max-w-4xl">
+              <h2 className="text-2xl md:text-3xl font-serif font-medium mb-8 text-center">
+                {language === "de" ? "Häufige Fragen zu STORIA Catering" : "Frequently Asked Questions about STORIA Catering"}
+              </h2>
+              <div className="space-y-6">
+                {faqItems.map((faq, i) => (
+                  <div key={i} className="border-b border-border pb-6">
+                    <h3 className="text-lg font-medium mb-2">{faq.question}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* Entdecken Sie mehr — Internal SEO Links Hub */}
           <section className="py-10 md:py-14 border-t border-border/50">
             <div className="container mx-auto px-4 text-center">
