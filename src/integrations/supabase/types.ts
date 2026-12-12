@@ -8475,6 +8475,10 @@ export type Database = {
       }
       get_public_offer: { Args: { offer_id: string }; Returns: Json }
       get_public_offer_by_slug: { Args: { slug: string }; Returns: Json }
+      get_public_offer_payments: {
+        Args: { p_inquiry_id: string }
+        Returns: Json
+      }
       gift_activate_deferred_holds: {
         Args: Record<PropertyKey, never>
         Returns: {

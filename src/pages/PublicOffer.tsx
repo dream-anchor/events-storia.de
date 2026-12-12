@@ -557,14 +557,17 @@ export default function PublicOffer() {
   // Load payments separately (anon access, only public fields)
   useEffect(() => {
     if (!data?.inquiry?.id || isArchive) return;
+    // Gäste haben keinen Direktzugriff auf die Zahlungstabelle → RPC liefert
+    // nur die öffentlichen Felder dieses einen Angebots.
     supabase
-      .from("event_payments")
-      .select("id, payment_type, amount_cents, status, due_date, due_days_before_event, paid_at, paid_via, stripe_payment_link_url")
-      .eq("inquiry_id", data.inquiry.id)
-      .not("status", "in", "(cancelled,refunded,draft)")
-      .order("created_at", { ascending: true })
-      .then(({ data: rows }) => {
-        if (rows?.length) setPayments(rows as PublicPayment[]);
+      .rpc("get_public_offer_payments" as never, { p_inquiry_id: data.inquiry.id } as never)
+      .then(({ data: rows, error: payErr }) => {
+        if (payErr) {
+          console.error("[PublicOffer] payments load failed:", payErr);
+          return;
+        }
+        const list = (rows ?? []) as unknown as PublicPayment[];
+        if (Array.isArray(list) && list.length) setPayments(list);
       });
   }, [data?.inquiry?.id]);
 

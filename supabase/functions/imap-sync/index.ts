@@ -889,7 +889,16 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 },
     );
   } catch (e) {
-    const msg = (e as Error).message ?? String(e);
+    // imapflow meldet nur "Command failed" — die eigentliche Ursache steht in
+    // responseText / authenticationFailed. Ohne die ist der Fehler nicht deutbar.
+    const ie = e as { message?: string; responseText?: string; authenticationFailed?: boolean; serverResponseCode?: string; code?: string };
+    const msg = [
+      ie.message ?? String(e),
+      ie.authenticationFailed ? "Anmeldung am Postfach abgelehnt" : null,
+      ie.responseText ? `Server: ${ie.responseText}` : null,
+      ie.serverResponseCode ? `[${ie.serverResponseCode}]` : null,
+      ie.code ? `(${ie.code})` : null,
+    ].filter(Boolean).join(" — ");
     console.error("imap-sync error:", msg);
     try {
       await setSyncError("INBOX", msg);

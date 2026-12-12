@@ -266,15 +266,15 @@ export const EventsList = () => {
   const bookingsQuery = useQuery({
     queryKey: ["events-list-bookings", showTestData],
     queryFn: async () => {
-      let query = supabase
+      const query = supabase
         .from("event_bookings")
         .select(
-          "id, booking_number, customer_name, company_name, customer_email, phone, guest_count, event_date, event_time, status, payment_status, total_amount, source_inquiry_id, menu_confirmed, created_at, updated_at, is_test"
+          "id, booking_number, customer_name, company_name, customer_email, phone, guest_count, event_date, event_time, status, payment_status, total_amount, source_inquiry_id, menu_confirmed, created_at, updated_at"
         )
         .is("source_inquiry_id", null)
         .not("status", "in", "(cancelled,refunded)")
         .limit(200);
-      if (!showTestData) query = query.or("is_test.is.null,is_test.eq.false");
+      // event_bookings hat kein is_test-Feld → kein Testdaten-Filter möglich.
       const { data, error } = await query;
       if (error) throw error;
       return (data || []) as any[];

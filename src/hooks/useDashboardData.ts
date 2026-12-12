@@ -82,7 +82,7 @@ export function useDashboardData() {
       // Inquiries (events): future & recent
       let inqQ = supabase
         .from("event_inquiries")
-        .select("id, contact_name, company_name, email, phone, guest_count, event_type, preferred_date, time_slot, status, offer_phase, offer_sent_at, created_at, archived_at, is_test, location_street, location_city, venue, location_name, total_amount" as never)
+        .select("id, contact_name, company_name, email, phone, guest_count, event_type, preferred_date, time_slot, status, offer_phase, offer_sent_at, created_at, archived_at, is_test, location_street, location_city, venue, location_name" as never)
         .is("archived_at", null);
       if (!showTestData) inqQ = inqQ.neq("is_test", true);
 
@@ -222,7 +222,7 @@ export function useDashboardData() {
           status: e.status,
           paymentStatus: null,
           menuConfirmed: null,
-          totalAmount: e.total_amount,
+          totalAmount: e.total_amount ?? null,
           navigateTo: `/admin/inquiries/${e.id}/edit`,
         });
       });
