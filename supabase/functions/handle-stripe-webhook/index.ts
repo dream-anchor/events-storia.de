@@ -2199,7 +2199,7 @@ async function handlePrepaymentPerPerson(
 }
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// VOUCHER PAYMENT: Code generieren, PDF bauen, E-Mails versenden, LexOffice-Rechnung anlegen
+// VOUCHER PAYMENT: Code generieren, PDF bauen, E-Mails versenden (keine Rechnung, siehe unten)
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2511,61 +2511,8 @@ async function handleVoucherPayment(
     }
   }
 
-  // LexOffice-Rechnung (best effort)
-  try {
-    const lexofficeKey = Deno.env.get('LEXOFFICE_API_KEY');
-    if (lexofficeKey) {
-      const invoiceBody = {
-        voucherDate: new Date().toISOString(),
-        address: {
-          name: existing.purchaser_name || existing.purchaser_email,
-          countryCode: 'DE',
-        },
-        lineItems: [{
-          type: 'custom',
-          name: `STORIA Restaurant-Gutschein Nr. ${finalCode}`,
-          quantity: 1,
-          unitName: 'Stück',
-          unitPrice: {
-            currency: 'EUR',
-            grossAmount: amountEuros,
-            taxRatePercentage: 19,
-          },
-          discountPercentage: 0,
-        }],
-        totalPrice: { currency: 'EUR' },
-        taxConditions: { taxType: 'gross' },
-        shippingConditions: {
-          shippingDate: new Date().toISOString(),
-          shippingType: 'service',
-        },
-        title: 'Rechnung',
-        introduction: `Vielen Dank für Ihren Kauf des STORIA-Gutscheins ${finalCode}.`,
-        remark: `Gutscheincode: ${finalCode} · Gültig bis ${existing.valid_until} · Einlösung vor Ort im STORIA München.`,
-      };
-      const lexResp = await fetch('https://api.lexoffice.io/v1/invoices?finalize=true', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${lexofficeKey}`,
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify(invoiceBody),
-      });
-      if (lexResp.ok) {
-        const lexData = await lexResp.json();
-        await supabase.from('vouchers').update({ lexoffice_invoice_id: lexData.id }).eq('id', voucherId);
-        logStep('LexOffice invoice created', { invoiceId: lexData.id });
-      } else {
-        const errText = await lexResp.text();
-        logStep('LexOffice failed', { status: lexResp.status, errText: errText.slice(0, 300) });
-      }
-    } else {
-      logStep('LEXOFFICE_API_KEY missing, skipping invoice');
-    }
-  } catch (e) {
-    logStep('LexOffice exception', { error: e instanceof Error ? e.message : String(e) });
-  }
+  // Keine Rechnung beim Verkauf: Der Gutschein ist ein Mehrzweck-Gutschein (§ 3 Abs. 15 UStG), die Umsatzsteuer
+  // entsteht erst bei der Einlösung. Bis 13.12.2026 entstand hier eine LexOffice-Rechnung mit 19 % (Antoine: abschalten).
 
   logStep('Voucher processing complete', { voucherId, code: finalCode });
 }
@@ -2593,10 +2540,6 @@ function buildVoucherEmailHtml(args: {
 
   const personalDE = message ? `<p style="font-style:italic;color:#555;border-left:3px solid #8B2020;padding:8px 14px;margin:16px 0;">„${esc(message)}"</p>` : '';
   const personalEN = personalDE;
-  const invoiceLineDE = isPurchaser
-    ? '<p style="color:#555;font-size:14px;">Die Rechnung erhalten Sie separat per E-Mail.</p>' : '';
-  const invoiceLineEN = isPurchaser
-    ? '<p style="color:#555;font-size:14px;">You will receive the invoice in a separate email.</p>' : '';
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"></head>
 <body style="margin:0;padding:0;background:#fafafa;font-family:Helvetica,Arial,sans-serif;color:#222;">
@@ -2618,7 +2561,6 @@ function buildVoucherEmailHtml(args: {
       <div style="font-size:12px;color:#888;margin-top:10px;">Gültig bis <strong>${esc(validDE)}</strong></div>
     </div>
     <p style="font-size:14px;color:#555;">Den Gutschein können Sie bequem ausgedruckt oder digital im Restaurant STORIA in der Karlstraße 47a, 80333 München, vorzeigen. Eine Einlösung ist ausschließlich vor Ort möglich.</p>
-    ${invoiceLineDE}
 
     <hr style="border:none;border-top:1px solid #eee;margin:32px 0;">
 
@@ -2634,7 +2576,6 @@ function buildVoucherEmailHtml(args: {
       <div style="font-size:12px;color:#888;margin-top:10px;">Valid until <strong>${esc(validEN)}</strong></div>
     </div>
     <p style="font-size:14px;color:#555;">Show the voucher (printed or on your phone) at STORIA, Karlstraße 47a, 80333 Munich. Redemption is only possible in person at the restaurant.</p>
-    ${invoiceLineEN}
 
     <div style="margin-top:32px;padding-top:16px;border-top:1px solid #eee;font-size:12px;color:#888;text-align:center;">
       STORIA · Karlstraße 47a · 80333 München · +49 163 6033912 · info@events-storia.de

@@ -47,8 +47,8 @@ const GutscheinDanke = () => {
           </h1>
           <p className="text-lg text-muted-foreground mb-8">
             {isDE
-              ? "Wir bereiten deinen Gutschein gerade vor. In wenigen Minuten findest du eine E-Mail mit dem PDF-Gutschein und der Rechnung in deinem Postfach."
-              : "We're preparing your voucher right now. Within a few minutes you'll find an email with the PDF voucher and the invoice in your inbox."}
+              ? "Wir bereiten deinen Gutschein gerade vor. In wenigen Minuten findest du eine E-Mail mit dem PDF-Gutschein in deinem Postfach."
+              : "We're preparing your voucher right now. Within a few minutes you'll find an email with the PDF voucher in your inbox."}
           </p>
 
           <div className="bg-secondary/40 rounded-xl p-6 border border-border mb-8 text-left">
