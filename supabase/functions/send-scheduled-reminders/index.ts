@@ -9,6 +9,11 @@ function asLang(v: unknown): CustomerLang {
   return (s === 'en' || s === 'it' || s === 'fr') ? s : 'de';
 }
 
+// ABGESCHALTET 14.12.2026 (Inhaber: "Alte Mails abschalten"): diese drei Gast-Erinnerungen uebernimmt MAESTRO.
+// Sie nannten eine falsche Adresse und Telefonnummer. Die Restzahlungs-Erinnerung (Abschnitt 4) bleibt an.
+// Rueckholen: Wert auf true setzen und die Funktion neu ausrollen.
+const AKTIV = { angebot: false, menue: false, morgen: false };
+
 const OFFER_REMINDER = {
   subject1: { de: 'Erinnerung: Ihr Angebot von STORIA wartet auf Sie', en: 'Reminder: your STORIA offer is waiting for you', it: 'Promemoria: la vostra offerta STORIA vi aspetta', fr: 'Rappel : votre offre STORIA vous attend' } as Record<CustomerLang,string>,
   subject2: { de: 'Letzte Erinnerung: Ihr STORIA Angebot läuft bald ab', en: 'Final reminder: your STORIA offer expires soon', it: 'Ultimo promemoria: la vostra offerta STORIA sta per scadere', fr: 'Dernier rappel : votre offre STORIA expire bientôt' } as Record<CustomerLang,string>,
@@ -216,7 +221,7 @@ serve(async (req) => {
 
     if (offersError) {
       console.error("Error fetching pending offers:", offersError);
-    } else if (pendingOffers) {
+    } else if (AKTIV.angebot && pendingOffers) {
       for (const inquiry of pendingOffers) {
         if (!inquiry.offer_sent_at || !inquiry.email) continue;
 
@@ -253,8 +258,8 @@ serve(async (req) => {
               <hr style="margin:30px 0;border:none;border-top:1px solid #eee;">
               <p style="font-size:12px;color:#666;">
                 STORIA Ristorante &amp; Events<br>
-                Buttermelcherstraße 9, 80469 München<br>
-                Tel: 089 20328484
+                Karlstraße 47a, 80333 München<br>
+                Tel: 089 51519696
               </p>
             </div>`;
 
@@ -309,7 +314,7 @@ serve(async (req) => {
 
     if (menusError) {
       console.error("Error fetching pending menus:", menusError);
-    } else if (pendingMenus) {
+    } else if (AKTIV.menue && pendingMenus) {
       for (const booking of pendingMenus) {
         if (!booking.customer_email) continue;
 
@@ -326,7 +331,7 @@ serve(async (req) => {
             <p style="font-size: 12px; color: #666;">
               Buchungsnummer: ${booking.booking_number}<br>
               STORIA Ristorante & Events<br>
-              Tel: 089 20328484
+              Tel: 089 51519696
             </p>
           </div>
         `;
@@ -370,7 +375,7 @@ serve(async (req) => {
 
     if (eventsError) {
       console.error("Error fetching tomorrow events:", eventsError);
-    } else if (tomorrowEvents) {
+    } else if (AKTIV.morgen && tomorrowEvents) {
       for (const booking of tomorrowEvents) {
         if (!booking.customer_email) continue;
 
@@ -391,9 +396,9 @@ serve(async (req) => {
             
             <h3>Wichtige Informationen</h3>
             <ul style="color: #555;">
-              <li>Adresse: Buttermelcherstraße 9, 80469 München</li>
+              <li>Adresse: Karlstraße 47a, 80333 München</li>
               <li>Bei Ankunft bitte an der Rezeption melden</li>
-              <li>Bei Fragen erreichen Sie uns unter 089 20328484</li>
+              <li>Bei Fragen erreichen Sie uns unter 089 51519696</li>
             </ul>
             
             <p style="margin-top: 20px;">Wir freuen uns auf Sie!</p>
