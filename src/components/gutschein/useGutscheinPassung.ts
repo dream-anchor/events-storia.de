@@ -67,18 +67,28 @@ export function passeGutscheinAn(wurzel: HTMLElement, o: PassungsOptionen): Pass
     return n;
   };
 
+  // Das Format ist fest (A4 bzw. 5:4) und wächst nie. Es passt, wenn (1) die letzte Zeile (Gültigkeitshinweis) noch innerhalb des Rahmens
+  // endet und (2) sich keine zwei Blöcke überlagern. Zu 1: wird der Inhalt zu hoch, schiebt er die letzte Zeile unter den Rahmen (Flex bzw.
+  // Grid läuft nach unten über). Zu 2: im 5:4-Raster reicht der Block mit QR-Code und Code über vier Zeilen; ist er höher als diese Zeilen,
+  // läuft er in die letzte Zeile, ohne dass das Raster wächst. Das sieht Punkt 1 nicht.
+  const kinder = Array.from(innen.children);
   const passt = (p: Passung): boolean => {
     setzeFaktoren(wurzel, p);
-    if (o.format === "screen") {
-      // Das Kartenformat wächst bei zu viel Text über 5:4 hinaus (min-height 80cqw): passt, solange es nicht wächst
-      return skala.getBoundingClientRect().height <= wurzel.getBoundingClientRect().width * 0.8 + toleranz;
-    }
     const letztes = innen.lastElementChild;
     if (!letztes) return true;
     const stil = getComputedStyle(innen);
     const untenFrei = innen.getBoundingClientRect().bottom - parseFloat(stil.paddingBottom) * massstab;
     const letztesUnten = letztes.getBoundingClientRect().bottom + parseFloat(getComputedStyle(letztes).marginBottom) * massstab;
-    return letztesUnten <= untenFrei + toleranz;
+    if (letztesUnten > untenFrei + toleranz) return false;
+    const r = kinder.map((k) => k.getBoundingClientRect());
+    for (let a = 0; a < r.length; a += 1) {
+      for (let b = a + 1; b < r.length; b += 1) {
+        const breite = Math.min(r[a].right, r[b].right) - Math.max(r[a].left, r[b].left);
+        const hoehe = Math.min(r[a].bottom, r[b].bottom) - Math.max(r[a].top, r[b].top);
+        if (breite > toleranz && hoehe > toleranz) return false;
+      }
+    }
+    return true;
   };
 
   const ergebnis = passeAn({ hatWidmung: o.hatWidmung, betragWunschU: o.betragWunschU, zeilen, passt });

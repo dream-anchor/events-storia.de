@@ -112,12 +112,12 @@
 
 /* Korrekturen des Mockups (unveränderte Reihenfolge). Die Mockup-Regeln für lange Eingaben (.gs-wlang, .gs-nlang, .gs-alang: feste
    kleinere Schrift ab 24/28/100 Zeichen) sind ersetzt durch die automatische Verkleinerung wie im PDF, siehe unten "Anpassung". */
-.gs-screen .gs-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
+/* Das Format ist FEST (Antoine 14.12.2026, "es wird in der Regel auf A4 ausgedruckt, das Layout darf nicht mitwachsen"): A4 bleibt 210:297,
+   E-Mail und Bildschirm bleibt 5:4. Die Mockup-Regel "Kartenformat wächst mit" ist aufgehoben; bei langem Text wird die Schrift kleiner
+   (useGutscheinPassung), nichts wächst, nichts wird abgeschnitten oder überlagert. Die Zeile der Widmung ist 1fr (mindestens ihr Inhalt):
+   würde der Inhalt trotzdem zu hoch, rutscht die letzte Zeile unter den Rahmen, und die Messung verkleinert weiter. */
+.gs-screen .gs-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto auto; }
 .gs-titel, .gs-anlass, .gs-von span { overflow-wrap: anywhere; max-width: 100%; }
-/* Kartenformat wächst bei langem Text mit (5:4 bleibt Mindesthöhe), statt Text abzuschneiden oder zu überlagern */
-.gs-screen .gs-skala { aspect-ratio: auto; min-height: 80cqw; }
-.gs-screen .gs-in { position: relative; inset: auto; margin: calc(var(--u) * 6.5) calc(var(--u) * 7) calc(var(--u) * 8.5); min-height: calc(80cqw - var(--u) * 15); grid-template-rows: auto auto auto 1fr auto auto; }
-.gs-screen .gs-deko { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gs-screen.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 3.8); }
 
 /* Ohne Name und/oder Widmung: Zeilen entfallen, Rest bekommt mehr Luft und Gewicht */
