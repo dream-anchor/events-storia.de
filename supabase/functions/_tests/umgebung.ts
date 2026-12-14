@@ -388,10 +388,10 @@ export function erstatte(paymentIntent: string, betrag: number): any {
   return charge;
 }
 
-export const rueckbuchung = (paymentIntent: string, betrag: number): any => {
+export const rueckbuchung = (paymentIntent: string, betrag: number, status = "needs_response"): any => {
   const charge = [...welt.stripe.charges.values()].find((c) => c.payment_intent === paymentIntent);
   // metadata gehört dem Streitfall und ist leer
-  return { id: `dp_${charge.id.slice(3)}`, object: "dispute", amount: betrag, currency: "eur", charge: charge.id, payment_intent: paymentIntent, reason: "fraudulent", status: "needs_response", metadata: {}, livemode: true };
+  return { id: `dp_${charge.id.slice(3)}`, object: "dispute", amount: betrag, currency: "eur", charge: charge.id, payment_intent: paymentIntent, reason: "fraudulent", status, metadata: {}, livemode: true };
 };
 
 /** Ereignis als Rohtext, wie Stripe es bei jeder Wiederholung gleich schickt. */

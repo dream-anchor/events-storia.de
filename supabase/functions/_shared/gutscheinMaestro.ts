@@ -416,14 +416,24 @@ export async function uebergebeGutscheinErstattung(
   await meldeGegenbuchung(db, kauf, ereignis, "refund", { id: erstattung.id, amount: erstattung.amount, currency: charge.currency });
 }
 
-/** Rückbuchung. Der Streitbetrag steht nur in der Transaktion, die Bestellsumme bleibt die des Kaufs. */
-export function uebergebeGutscheinRueckbuchung(
+/**
+ * Rückbuchung. Der Streitbetrag steht nur in der Transaktion, die Bestellsumme bleibt die des Kaufs.
+ * Voranfragen der Bank (Status warning_*) kommen als dasselbe Ereignis, ohne dass Geld abgezogen wird: sie werden nur gemeldet.
+ */
+export async function uebergebeGutscheinRueckbuchung(
   db: Datenbank,
   kauf: GutscheinKauf,
-  dispute: { id: string; amount: number; currency?: string | null },
+  dispute: { id: string; amount: number; currency?: string | null; status?: string | null },
   ereignis: Ereignis,
-): Promise<void> {
-  return meldeGegenbuchung(db, kauf, ereignis, "dispute", dispute);
+): Promise<{ hinweis?: string }> {
+  if (dispute.status?.startsWith("warning_")) {
+    return {
+      hinweis: `Gutschein ${kauf.orderNumber}: Voranfrage der Bank ${dispute.id} (${dispute.status}), kein Geld abgezogen, Gutschein bleibt gültig. ` +
+        "Wird daraus ein Streitfall, den Gutschein in MAESTRO von Hand sperren.",
+    };
+  }
+  await meldeGegenbuchung(db, kauf, ereignis, "dispute", dispute);
+  return {};
 }
 
 // ─── Zustellung ──────────────────────────────────────────────────────────

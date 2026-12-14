@@ -35,6 +35,10 @@ const logStep = (step: string, details?: Record<string, unknown>) => {
   console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
 };
 
+const meldeGutscheinHinweis = async (hinweis?: string) => {
+  if (hinweis) await reportEdgeError({ source: 'edge:handle-stripe-webhook:gutschein', severity: 'error', message: hinweis });
+};
+
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -99,7 +103,7 @@ serve(async (req) => {
       if (istMaestroGutschein(session.metadata)) {
         // ━━━ GUTSCHEIN ÜBER MAESTRO ━━━ kein Code, kein PDF, keine Mail aus dem Shop (gutscheinMaestro.ts)
         const { hinweis } = await uebergebeGutscheinKauf(supabase, session, event);
-        if (hinweis) await reportEdgeError({ source: 'edge:handle-stripe-webhook:gutschein', severity: 'error', message: hinweis });
+        await meldeGutscheinHinweis(hinweis);
         logStep("Voucher handed over to MAESTRO", { sessionId: session.id, paymentStatus: session.payment_status });
         return new Response(JSON.stringify({ received: true }), {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -137,7 +141,7 @@ serve(async (req) => {
       const dispute = event.data.object as Stripe.Dispute;
       // dispute.metadata gehört dem Streitfall und ist leer: der Kauf kommt vom PaymentIntent. Reihenfolge wie bei der Erstattung.
       const gutschein = await findeGutscheinKauf(stripe, { paymentIntent: dispute.payment_intent, charge: dispute.charge });
-      if (gutschein) await uebergebeGutscheinRueckbuchung(supabase, gutschein, dispute, event);
+      if (gutschein) await meldeGutscheinHinweis((await uebergebeGutscheinRueckbuchung(supabase, gutschein, dispute, event)).hinweis);
       await handleChargeDisputeCreated(supabase, dispute);
       if (!gutschein) await maestroEnqueueDispute(supabase, dispute, event.id);
     } else if (event.type === "checkout.session.expired") {

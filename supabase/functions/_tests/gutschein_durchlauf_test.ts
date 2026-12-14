@@ -230,6 +230,25 @@ durchlauf("(2) Erst unbezahlt, später bezahlt: zwei Meldungen, beide mit vouche
   assertEquals([gutschein().status, mails().length], ["paid", 0]);
 });
 
+for (const alt of [false, true]) {
+  durchlauf(`(2) M1: Voranfrage der Bank ohne Geldabzug (${alt ? "Altkauf" : "über MAESTRO"}): keine Rückbuchung, aber gemeldet`, async () => {
+    schalter("an");
+    const session = alt ? schliesseAb(altkauf().session, KUNDE) : await kaufUndBezahlung(NEUES_FORMULAR);
+    await stelleEreignisZu(ereignis("checkout.session.completed", session));
+    const vorher = mails().length;
+    for (const status of ["warning_needs_response", "warning_under_review", "warning_closed"]) {
+      assertEquals((await stelleEreignisZu(ereignis("charge.dispute.created", rueckbuchung(session.payment_intent, 5000, status)))).status, 200);
+    }
+    assertEquals(outbox().length, 1);
+    assertEquals(mails().length, vorher + 3); // Hinweis an den Betrieb wie bisher
+    assertEquals(welt.meldungen.length, 3);
+    for (const m of welt.meldungen) {
+      assertEquals([m.source, m.severity], ["edge:handle-stripe-webhook:gutschein", "error"]);
+      assert(m.message.includes(JSON.parse(outbox()[0].raw_body).orderNumber) && !m.message.includes(KUNDE.email), m.message);
+    }
+  });
+}
+
 // ─── (3) Wiederholung und Fehler mitten in der Verarbeitung ──────────────
 const ARTEN = ["vorher", "nachher", "abbruch"] as const;
 
