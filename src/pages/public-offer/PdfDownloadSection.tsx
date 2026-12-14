@@ -105,8 +105,8 @@ export function PdfDownloadGate({
                 Angebots-PDF nach Auswahl verfügbar
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-                Bitte wähle zuerst deine bevorzugte Option unten aus. Sobald du deine
-                Auswahl bestätigst, steht hier dein persönliches Angebots-PDF zum
+                Bitte wählen Sie zuerst Ihre bevorzugte Option unten aus. Sobald Sie Ihre
+                Auswahl bestätigen, steht hier Ihr persönliches Angebots-PDF zum
                 Download bereit.
               </p>
               {isPreviewMode && (

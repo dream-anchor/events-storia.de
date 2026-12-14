@@ -23,12 +23,12 @@ const Danke = () => {
           <CheckCircle2 className="mx-auto h-16 w-16 text-primary mb-6" aria-hidden="true" />
           <h1 className="text-3xl md:text-4xl font-serif font-bold mb-4">
             {isDE
-              ? `Vielen Dank für deine Anfrage${name ? `, ${name}` : ""}!`
+              ? "Vielen Dank für Ihre Anfrage!"
               : `Thank you for your inquiry${name ? `, ${name}` : ""}!`}
           </h1>
           <p className="text-lg text-muted-foreground mb-8">
             {isDE
-              ? "Unser Team meldet sich in Kürze bei dir — in der Regel innerhalb von 24 Stunden an Werktagen."
+              ? "Unser Team meldet sich in Kürze bei Ihnen — in der Regel innerhalb von 24 Stunden an Werktagen."
               : "Our team will get back to you shortly — usually within 24 hours on business days."}
           </p>
 
@@ -41,7 +41,7 @@ const Danke = () => {
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {isDE
-                    ? "Schreib uns jederzeit an "
+                    ? "Schreiben Sie uns jederzeit an "
                     : "Just write to us at "}
                   <a href="mailto:info@events-storia.de" className="underline text-primary">info@events-storia.de</a>.
                 </p>

@@ -69,7 +69,7 @@ const Speisekarte = () => {
                 <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 rounded-lg border border-border bg-secondary/40 px-4 py-5 text-center">
                   <p className="text-base sm:text-lg text-foreground font-medium">
                     {isDE
-                      ? "Gefällt dir, was du siehst?"
+                      ? "Gefällt Ihnen, was Sie sehen?"
                       : "Like what you see?"}
                   </p>
                   <Button
@@ -102,7 +102,7 @@ const Speisekarte = () => {
             </h2>
             <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
               {isDE
-                ? "Sichere dir deinen Tisch im STORIA – mitten in der Maxvorstadt."
+                ? "Sichern Sie sich Ihren Tisch im STORIA – mitten in der Maxvorstadt."
                 : "Reserve your table at STORIA – in the heart of Maxvorstadt."}
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">

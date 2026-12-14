@@ -414,7 +414,7 @@ export function CostAcceptanceSection({ inquiry, options, required, deadlineIso 
                   Kostenübernahme erfolgreich unterschrieben
                 </h3>
                 <p className="mt-1 text-sm text-neutral-700">
-                  Du erhältst eine Kopie des unterschriebenen Dokuments per
+                  Sie erhalten eine Kopie des unterschriebenen Dokuments per
                   E-Mail. Vielen Dank für Ihr Vertrauen.
                 </p>
                 {pendingPdf && (
