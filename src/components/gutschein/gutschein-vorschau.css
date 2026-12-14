@@ -1,15 +1,24 @@
 /* Gutschein-Vorschau (Kaufseite, MAESTRO-Modus). Wörtlich aus dem freigegebenen Mockup übernommen:
    docs/mockups/gutschein/gutschein.css (maestro-cloud, Branch feat/gutschein-mockups), Stand 14.12.2026.
-   Einzige Änderungen, alle freigegeben: Logo statt Schriftzug "Storia" (ohne Claim darunter), Ausstellerzeile unter dem
-   Rechtstext, Akzentfarbe als Variable --akzent (Mockup: #c2410c).
+   Änderungen gegenüber dem Mockup, alle freigegeben: Logo statt Schriftzug "Storia" (ohne Claim darunter), Ausstellerzeile unter
+   dem Rechtstext, Akzentfarbe als Variable --akzent, und (Antoine 14.12.2026, "wie das echte PDF") die Schriften des PDFs.
 
    Scoping: jede Regel beginnt mit einer Klasse mit Präfix gs- (nur im Markup von GutscheinVorschau.tsx vorhanden),
    nichts wirkt auf den Rest der Seite. Maße in der Einheit u (A4 = 1 % der Breite, Bildschirm = 1,25 %), skaliert mit der
-   Breite des Containers (Container-Query-Einheit cqw). Schriften wie im Mockup: Newsreader und Manrope nur, falls lokal
-   installiert, sonst Systemschrift; keine Webfonts. */
+   Breite des Containers (Container-Query-Einheit cqw).
+
+   Schriften: Newsreader (Serif) und Manrope (Sans) wie im PDF, lokal als woff2 (public/fonts/gutschein, Lizenz SIL OFL 1.1
+   liegt daneben), keine Google Fonts. Die Familiennamen "GS Newsreader" und "GS Manrope" sind absichtlich eigene Namen und stehen
+   nur in den Schriftlisten von .gs: das Formular daneben (.gsf) behält die Systemschrift des Mockups. Der Browser lädt eine
+   Schriftdatei erst, wenn Text sie verwendet, also nur auf der Gutschein-Seite (dieses CSS gehört zum nachgeladenen Gutschein-Chunk). */
+
+@font-face { font-family: "GS Newsreader"; src: url("/fonts/gutschein/Newsreader-Regular.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "GS Newsreader"; src: url("/fonts/gutschein/Newsreader-Italic.woff2") format("woff2"); font-weight: 400 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "GS Manrope"; src: url("/fonts/gutschein/Manrope-Medium.woff2") format("woff2"); font-weight: 400 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "GS Manrope"; src: url("/fonts/gutschein/Manrope-Bold.woff2") format("woff2"); font-weight: 600 800; font-style: normal; font-display: swap; }
 
 /* ---------- Gutschein ---------- */
-.gs { container-type: inline-size; width: 100%; --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: Manrope, "Segoe UI", system-ui, -apple-system, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.gs { container-type: inline-size; width: 100%; --serif: "GS Newsreader", Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: "GS Manrope", Manrope, "Segoe UI", system-ui, -apple-system, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .gs-skala { position: relative; overflow: hidden; width: 100%; font-family: var(--sans); }
 .gs-a4 .gs-skala { --u: 1cqw; aspect-ratio: 210 / 297; }
 .gs-screen .gs-skala { --u: 1.25cqw; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 1.5); }
