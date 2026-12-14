@@ -73,14 +73,14 @@ const Haken = () => (
   </svg>
 );
 
-/** Pfeiltasten in einer Radiogruppe: wählt den Nachbarn und setzt den Fokus dorthin (Gruppe = alle Geschwister des Knopfs). */
+/** Pfeiltasten in einer Radiogruppe: wählt den Nachbarn und setzt den Fokus dorthin (Gruppe = alle Radios in der umgebenden radiogroup). */
 function pfeiltasten(e: KeyboardEvent<HTMLButtonElement>, index: number, anzahl: number, waehle: (i: number) => void) {
   const schritt = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
   if (!schritt) return;
   e.preventDefault();
   const i = (index + schritt + anzahl) % anzahl;
   waehle(i);
-  (e.currentTarget.parentElement?.children[i] as HTMLElement | undefined)?.focus();
+  (e.currentTarget.closest('[role="radiogroup"]')?.querySelectorAll<HTMLElement>('[role="radio"]')[i])?.focus();
 }
 
 const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
@@ -157,31 +157,35 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
                 {GUTSCHEIN_MOTIVE.map((m, i) => {
                   const on = m === motiv;
                   return (
-                    <button
-                      key={m}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      tabIndex={on ? 0 : -1}
-                      className={`wahl${on ? " on" : ""}`}
-                      onClick={() => waehleMotiv(m)}
-                      onKeyDown={(e) => pfeiltasten(e, i, GUTSCHEIN_MOTIVE.length, (n) => waehleMotiv(GUTSCHEIN_MOTIVE[n]))}
-                    >
-                      <span className="haken"><Haken /></span>
-                      <span className="mini" aria-hidden="true">
-                        <GutscheinKachel
-                          motiv={m}
-                          betragCents={vorschauCents}
-                          anlass={m === motiv ? anlass : gedruckterAnlass(m, wahlNachMotivwechsel(m, wahl), eigen)}
-                          name={name}
-                          von={von}
-                          widmung={widmung}
-                          ausgestelltAm={ausgestelltAm}
-                          gueltigBis={gueltigBis}
-                        />
-                      </span>
-                      <span className="t">{x.motive[m]}</span>
-                    </button>
+                    // Die Überschrift der Variante steht ÜBER dem Kasten; der Kasten enthält nur den verkleinerten A4-Gutschein (plus Rahmen und Haken)
+                    <div key={m} className="kachel">
+                      <label id={`gsf-motiv-${m}`} htmlFor={`gsf-motiv-wahl-${m}`} className="kachel-titel">{x.motive[m]}</label>
+                      <button
+                        id={`gsf-motiv-wahl-${m}`}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-labelledby={`gsf-motiv-${m}`}
+                        tabIndex={on ? 0 : -1}
+                        className={`wahl${on ? " on" : ""}`}
+                        onClick={() => waehleMotiv(m)}
+                        onKeyDown={(e) => pfeiltasten(e, i, GUTSCHEIN_MOTIVE.length, (n) => waehleMotiv(GUTSCHEIN_MOTIVE[n]))}
+                      >
+                        <span className="haken"><Haken /></span>
+                        <span className="mini" aria-hidden="true">
+                          <GutscheinKachel
+                            motiv={m}
+                            betragCents={vorschauCents}
+                            anlass={m === motiv ? anlass : gedruckterAnlass(m, wahlNachMotivwechsel(m, wahl), eigen)}
+                            name={name}
+                            von={von}
+                            widmung={widmung}
+                            ausgestelltAm={ausgestelltAm}
+                            gueltigBis={gueltigBis}
+                          />
+                        </span>
+                      </button>
+                    </div>
                   );
                 })}
               </div>

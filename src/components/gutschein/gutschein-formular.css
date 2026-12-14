@@ -44,7 +44,8 @@
 /* Kachel = die große A4-Vorschau (Hochformat, 420 px breit gezeichnet), per transform: scale auf die Kachelbreite verkleinert; siehe GutscheinKachel.tsx */
 .gsf .wahl .mini-rahmen { display: block; position: relative; aspect-ratio: 210 / 297; overflow: hidden; }
 .gsf .wahl .mini-innen { display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.gsf .wahl .t { font-weight: 700; padding: 0 4px 4px; display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.gsf .kachel { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; min-width: 0; }
+.gsf .kachel-titel { font-weight: 700; font-size: 15px; line-height: 1.25; padding: 0 4px; cursor: pointer; overflow-wrap: anywhere; }
 .gsf .wahl .haken { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--gsf-primary); color: #fff; display: none; place-items: center; }
 .gsf .wahl.on .haken { display: grid; }
 .gsf .chips { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -85,7 +86,8 @@
 @media (max-width: 600px) {
   .gsf .shop-layout { grid-template-columns: minmax(0, 1fr); }
   .gsf .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .gsf .wahl .t { font-size: 11px; padding: 0 2px 2px; hyphens: auto; overflow-wrap: anywhere; }
+  .gsf .kachel { gap: 6px; }
+  .gsf .kachel-titel { font-size: 11px; padding: 0 2px; hyphens: auto; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gsf *, .gsf *::before, .gsf *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
