@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Search, CheckCircle2, RotateCcw, Loader2, Ticket } from "lucide-react";
+import { istMaestroGutscheinCode } from "@/lib/gutscheinMaestro";
 
 interface Voucher {
   id: string;
@@ -40,7 +41,11 @@ const formatDate = (iso: string) =>
 
 const normalizeCode = (s: string) => s.trim().toUpperCase().replace(/\s+/g, "");
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status, code }: { status: string; code?: string }) {
+  // Über MAESTRO ausgestellt: Status und Einlösung liegen dort, der Shop-Status wäre irreführend.
+  if (istMaestroGutscheinCode(code)) {
+    return <Badge variant="outline" className="rounded-full px-3 py-0.5 text-xs font-medium bg-neutral-100 text-neutral-700 border-neutral-200">In MAESTRO verwaltet</Badge>;
+  }
   const map: Record<string, { label: string; className: string }> = {
     pending: { label: "Ausstehend", className: "bg-neutral-100 text-neutral-700 border-neutral-200" },
     paid: { label: "Bezahlt · aktiv", className: "bg-neutral-900 text-white border-neutral-900" },
@@ -103,6 +108,7 @@ function VoucherDetail({
   };
 
   const expired = new Date(voucher.valid_until) < new Date();
+  const inMaestro = istMaestroGutscheinCode(voucher.code);
 
   return (
     <Card className="rounded-2xl border-neutral-200 shadow-sm">
@@ -113,7 +119,7 @@ function VoucherDetail({
             <div className="font-mono text-2xl font-bold tracking-wide text-neutral-900">{voucher.code}</div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            <StatusBadge status={voucher.status} />
+            <StatusBadge status={voucher.status} code={voucher.code} />
             {expired && voucher.status !== "redeemed" && (
               <Badge variant="outline" className="rounded-full bg-neutral-100 text-neutral-500 border-neutral-200">
                 Abgelaufen
@@ -160,19 +166,22 @@ function VoucherDetail({
         )}
 
         <div className="flex flex-wrap items-center gap-2 pt-2">
-          {voucher.status === "paid" && !expired && (
+          {inMaestro && (
+            <div className="text-xs text-neutral-500">In MAESTRO verwaltet — Einlösung und Status dort.</div>
+          )}
+          {!inMaestro && voucher.status === "paid" && !expired && (
             <Button onClick={markRedeemed} disabled={busy} className="rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white">
               {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
               Als eingelöst markieren
             </Button>
           )}
-          {voucher.status === "paid" && expired && (
+          {!inMaestro && voucher.status === "paid" && expired && (
             <Button onClick={markRedeemed} disabled={busy} variant="outline" className="rounded-xl border-neutral-300">
               {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <CheckCircle2 className="h-4 w-4 mr-2" />}
               Trotz Ablauf einlösen
             </Button>
           )}
-          {voucher.status === "redeemed" && (
+          {!inMaestro && voucher.status === "redeemed" && (
             <Button onClick={undoRedeem} disabled={busy} variant="outline" className="rounded-xl border-neutral-300">
               {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <RotateCcw className="h-4 w-4 mr-2" />}
               Einlösung rückgängig
@@ -323,7 +332,7 @@ export function VouchersList() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-sm font-semibold text-neutral-900 tabular-nums">{formatEuro(v.amount_cents)}</div>
-                    <StatusBadge status={v.status} />
+                    <StatusBadge status={v.status} code={v.code} />
                   </div>
                 </button>
               ))}
