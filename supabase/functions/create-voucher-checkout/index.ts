@@ -6,7 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { handoffEnabled } from "../_shared/maestroHandoff.ts";
 import { reportEdgeError } from "../_shared/reportError.ts";
-import { begrenzeText, bestimmeGutscheinWeg, GUTSCHEIN_GRENZEN, gutscheinMetadaten, leseMotivwahl } from "../_shared/gutscheinMaestro.ts";
+import { begrenzeText, bestimmeGutscheinWeg, GUTSCHEIN_GRENZEN, gutscheinMetadaten, leseMotivwahl, nimmtMaestroAdresse } from "../_shared/gutscheinMaestro.ts";
 
 const log = (s: string, d?: unknown) =>
   console.log(`[CREATE-VOUCHER-CHECKOUT] ${s}${d ? " " + JSON.stringify(d) : ""}`);
@@ -78,6 +78,15 @@ serve(async (req) => {
       });
     }
     const ueberMaestro = weg === "maestro";
+    // MAESTRO nimmt weniger Adressen an als dieser Shop. Nach der Bezahlung wäre es zu spät.
+    if (ueberMaestro && !nimmtMaestroAdresse(purchaserEmail)) {
+      const message = language === "en"
+        ? "We can't deliver to this email address. Please use one without umlauts or special characters such as &."
+        : "Diese E-Mail-Adresse können wir nicht beliefern. Bitte eine Adresse ohne Umlaute und Sonderzeichen wie & verwenden.";
+      return new Response(JSON.stringify({ error: "kaeufer_email_nicht_unterstuetzt", message }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY missing");

@@ -31,12 +31,31 @@ export const GUTSCHEIN_MOTIVE = ["festlich", "schlicht", "geburtstag"] as const;
 /** Höchstlängen in Zeichen (§ 1), ein Emoji zählt als eines. */
 export const GUTSCHEIN_GRENZEN = { anlass: 40, name: 80, widmung: 300 } as const;
 
+/**
+ * Adressregel von MAESTRO (checkout-order.ts, `z.string().email()` aus zod 3.25). Was sie ablehnt, führt nach der Bezahlung zu 422 und
+ * keinem Gutschein; deshalb wird sie vor der Bezahlung geprüft. Enger als die des Shops: kein &, keine Umlaute, keine zwei Punkte
+ * hintereinander. Beim Anheben von zod in MAESTRO mitziehen.
+ */
+export function nimmtMaestroAdresse(email: string): boolean {
+  return email.length <= 320 && /^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(email);
+}
+
+/** Text von der Bezahlseite für ein Feld, dessen Grenze MAESTRO in UTF-16-Einheiten zählt (Emoji = 2). */
+function kuerzeFeld(wert: string | null | undefined, max: number): string {
+  const zeichen = Array.from(begrenzeText(wert, max) ?? "");
+  while (zeichen.join("").length > max) zeichen.pop();
+  return zeichen.join("").trim();
+}
+const NAME_MAX = 200;
+const TELEFON_MAX = 60;
+
 /** Steuerzeichen und halbe Emojis entfernen, Ränder kürzen, auf `max` Zeichen begrenzen. Leer -> undefined. */
 export function begrenzeText(wert: unknown, max: number, mehrzeilig = false): string | undefined {
   if (typeof wert !== "string") return undefined;
   const sauber = wert
     .replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, "")
-    .replace(/\r\n?/g, "\n")
+    .normalize("NFC") // wie MAESTRO, sonst zählt ein zerlegtes ü doppelt
+    .replace(/\r\n?|\u2028|\u2029/g, "\n")
     .replace(mehrzeilig ? /\t/g : /[\t\n]/g, " ")
     // deno-lint-ignore no-control-regex
     .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, "")
@@ -195,6 +214,8 @@ export async function uebergebeGutscheinKauf(db: Datenbank, session: GutscheinSe
     if (!zeile) hinweis = `Gutschein ${bestellnummer}: Vormerkung fehlt, ohne Namen und Widmung übergeben`;
 
     const betrag = session.amount_total ?? 0;
+    // Normalerweise dieselbe, vor der Bezahlung geprüfte Adresse. Weicht die von Stripe ab, gilt sie nur, wenn MAESTRO sie annimmt.
+    const adressen = [session.customer_details?.email, session.customer_email, md.purchaser_email].filter((a): a is string => Boolean(a));
     const transaction: MaestroTransaction | undefined = bezahlt
       ? {
         provider: "stripe",
@@ -213,9 +234,9 @@ export async function uebergebeGutscheinKauf(db: Datenbank, session: GutscheinSe
       deliveryEventId: bezahlt ? bezahltId : `unpaid_${bestellnummer}_${session.id}`,
       sourceOrderId: bestellnummer,
       orderNumber: bestellnummer,
-      customerName: session.customer_details?.name ?? "",
-      customerEmail: session.customer_details?.email || session.customer_email || md.purchaser_email || "",
-      phone: session.customer_details?.phone,
+      customerName: kuerzeFeld(session.customer_details?.name, NAME_MAX),
+      customerEmail: adressen.find(nimmtMaestroAdresse) ?? adressen[0] ?? "",
+      phone: kuerzeFeld(session.customer_details?.phone, TELEFON_MAX),
       amountTotalCents: betrag,
       transaction,
       shop: shopFieldsFromVoucher(zeile ?? { amount_cents: betrag }, paymentStatusFromSession(session.payment_status)),
@@ -353,7 +374,7 @@ async function meldeGegenbuchung(
     deliveryEventId: `${art}_${ereignis.id}`,
     sourceOrderId: kauf.sourceOrderId,
     orderNumber: kauf.orderNumber,
-    customerName: kauf.customerName,
+    customerName: kuerzeFeld(kauf.customerName, NAME_MAX),
     customerEmail: kauf.customerEmail,
     amountTotalCents: kauf.amountTotalCents,
     transaction: {

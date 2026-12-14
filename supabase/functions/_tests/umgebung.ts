@@ -418,7 +418,11 @@ export function vertragsverstoesse(p: any): string[] {
   soll(p.orderKind === "voucher", "orderKind ist nicht voucher");
   soll(Number.isInteger(p.amountTotalCents) && p.amountTotalCents >= 1000 && p.amountTotalCents <= 50000, "amountTotalCents");
   for (const f of ["deliveryEventId", "sourceSystem", "sourceOrderId", "orderNumber", "customerEmail"]) soll(typeof p[f] === "string" && p[f] !== "", f);
-  soll(typeof p.customerName === "string", "customerName");
+  // Regeln aus checkoutOrderSchema (checkout-order.ts); die Adressregel ist die von zod 3.25.
+  soll(/^(?!\.)(?!.*\.\.)([A-Z0-9_'+\-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i.test(p.customerEmail) && p.customerEmail.length <= 320, "customerEmail nach zod");
+  soll(typeof p.customerName === "string" && p.customerName.length <= 200, "customerName");
+  soll(p.phone === undefined || p.phone.length <= 60, "phone");
+  soll(p.deliveryEventId.length <= 200 && p.sourceOrderId.length <= 200 && p.orderNumber.length <= 120, "Länge der Kennungen");
   soll(p.livemode === undefined || typeof p.livemode === "boolean", "livemode kein Wahrheitswert");
   const t = p.transaction;
   if (t) {

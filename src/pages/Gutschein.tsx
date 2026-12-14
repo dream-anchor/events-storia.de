@@ -31,13 +31,13 @@ const DESIGNS = [
 ] as const;
 type Design = (typeof DESIGNS)[number]["value"];
 
-/** Fehlercode einer Edge Function lesen (FunctionsHttpError trägt die Response in error.context). */
-async function readErrorCode(error: unknown): Promise<string | undefined> {
+/** Fehlerantwort einer Edge Function lesen (FunctionsHttpError trägt die Response in error.context). */
+async function readErrorBody(error: unknown): Promise<{ error?: string; message?: string }> {
   const ctx = (error as { context?: Response } | null)?.context;
   try {
-    return ((await ctx?.json()) as { error?: string } | undefined)?.error;
+    return ((await ctx?.json()) as { error?: string; message?: string } | undefined) ?? {};
   } catch {
-    return undefined;
+    return {};
   }
 }
 
@@ -122,7 +122,13 @@ const Gutschein = () => {
       });
 
       if (error) {
-        if (designAvailable && (await readErrorCode(error)) === "motivwahl_nicht_verfuegbar") {
+        const reason = await readErrorBody(error);
+        if (reason.error === "kaeufer_email_nicht_unterstuetzt" && reason.message) {
+          toast.error(reason.message);
+          setLoading(false);
+          return;
+        }
+        if (designAvailable && reason.error === "motivwahl_nicht_verfuegbar") {
           setDesignAvailable(false);
           toast.error(base.maestro.errDesignUnavailable);
           setLoading(false);

@@ -153,6 +153,38 @@ durchlauf("(2) Schalter an: Grenzlängen mit Emojis passen durch Stripe, Tabelle
   assertEquals([laenge(voucher.occasion), laenge(voucher.recipientName), laenge(voucher.fromName), laenge(voucher.dedication)], [40, 80, 80, 300]);
 });
 
+durchlauf("(2) H2: Käuferadressen, die MAESTRO ablehnt, werden vor der Bezahlung abgewiesen; bei Schalter aus bleibt alles wie bisher", async () => {
+  const abgelehnt = ["a&b@firma.de", "müller@web.de", "info@bäckerei-huber.de", "a..b@example.com", "a.@example.com", "karin@example.c1", "karin@firma_x.de"];
+  for (const purchaser_email of abgelehnt) {
+    setzeZurueck();
+    schalter("an");
+    for (const [language, text] of [["de", /^Diese E-Mail-Adresse/], ["en", /^We can't/]] as const) {
+      const { status, body } = await kaufe({ ...NEUES_FORMULAR, purchaser_email, language });
+      assertEquals([status, body.error], [400, "kaeufer_email_nicht_unterstuetzt"], purchaser_email);
+      assertMatch(body.message, text);
+    }
+    assertEquals([welt.tabellen.vouchers.length, welt.stripe.sessions.size], [0, 0]);
+    schalter("aus");
+    assertEquals((await kaufe({ ...ALTES_FORMULAR, purchaser_email })).status, 200);
+  }
+  setzeZurueck();
+  schalter("an");
+  for (const purchaser_email of ["karin.o'neill+fest@post.example.com", "K_1-x@a-b.example.com"]) {
+    assertEquals((await kaufe({ ...NEUES_FORMULAR, purchaser_email })).status, 200, purchaser_email);
+  }
+});
+
+durchlauf("(2) H2: Name und Telefon von der Bezahlseite passen in die Grenzen von MAESTRO, eine dort abweichende Adresse verdrängt die geprüfte nicht", async () => {
+  schalter("an");
+  const { id } = await kaufUndBezahlung(NEUES_FORMULAR, false);
+  const session = schliesseAb(id, KUNDE);
+  session.customer_details = { name: `Karin\u0000 ${"🎁".repeat(150)}`, email: "karin@bäckerei.example.com", phone: "1".repeat(80) };
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  await stelleAnMaestroZu();
+  const p = JSON.parse(anZiel("maestro")[0].koerper);
+  assertEquals([p.customerEmail, p.customerName, p.phone], [KUNDE.email, `Karin ${"🎁".repeat(97)}`, "1".repeat(60)]);
+});
+
 durchlauf("(2) Erstattung in zwei Teilen und Rückbuchung: Nummer, Käufer und Bestellsumme des Kaufs", async () => {
   schalter("an");
   const session = await kaufUndBezahlung(NEUES_FORMULAR);
