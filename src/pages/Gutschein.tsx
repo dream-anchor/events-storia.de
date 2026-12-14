@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { trackEvent } from "@/lib/analytics";
 import { savePendingPurchase } from "@/lib/purchaseTracking";
 import { Gift, Mail, ShieldCheck, MapPin } from "lucide-react";
@@ -17,11 +18,39 @@ const PRESETS = [2500, 5000, 7500, 10000]; // cents
 const MIN_CENTS = 1000;
 const MAX_CENTS = 50000;
 
+// Motiv und Anlass gibt es nur, wenn MAESTRO den Gutschein ausstellt. Das neue Formular erscheint erst mit dem Build-Schalter,
+// für den Testkauf davor über /gutschein?vorschau=maestro. Das letzte Wort hat der Server (Secret GUTSCHEIN_MAESTRO):
+// Stellt doch der Shop aus, lehnt er die Motivwahl ab und die Seite wechselt auf das alte Formular.
+const FORM_ENABLED = import.meta.env.VITE_GUTSCHEIN_MAESTRO === "an";
+
+// Werte und Vorgabetexte wie in MAESTRO (gutschein-druck-modell.ts): der Vorgabetext steht auf dem Gutschein, wenn kein Anlass angegeben ist.
+const DESIGNS = [
+  { value: "festlich", defaultOccasion: "Frohe Weihnachten" },
+  { value: "schlicht", defaultOccasion: "Mit Dank und Freude" },
+  { value: "geburtstag", defaultOccasion: "Alles Gute zum Geburtstag" },
+] as const;
+type Design = (typeof DESIGNS)[number]["value"];
+
+/** Fehlercode einer Edge Function lesen (FunctionsHttpError trägt die Response in error.context). */
+async function readErrorCode(error: unknown): Promise<string | undefined> {
+  const ctx = (error as { context?: Response } | null)?.context;
+  try {
+    return ((await ctx?.json()) as { error?: string } | undefined)?.error;
+  } catch {
+    return undefined;
+  }
+}
+
 const Gutschein = () => {
   const { language } = useLanguage();
   const isDE = language === "de";
-  const t = isDE ? COPY.de : COPY.en;
+  const [params] = useSearchParams();
+  const [designAvailable, setDesignAvailable] = useState(FORM_ENABLED || params.get("vorschau") === "maestro");
+  const base = isDE ? COPY.de : COPY.en;
+  const t = designAvailable ? { ...base, ...base.maestro } : base;
 
+  const [design, setDesign] = useState<Design>("festlich");
+  const [occasion, setOccasion] = useState("");
   const [amountCents, setAmountCents] = useState<number>(5000);
   const [customAmount, setCustomAmount] = useState<string>("");
   const [purchaserEmail, setPurchaserEmail] = useState("");
@@ -31,6 +60,9 @@ const Gutschein = () => {
   const [message, setMessage] = useState("");
   const [agbOk, setAgbOk] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const defaultOccasion = DESIGNS.find((d) => d.value === design)?.defaultOccasion ?? "";
+  const nameMax = designAvailable ? 80 : 120;
 
   const effectiveAmount = useMemo(() => {
     if (customAmount) {
@@ -81,13 +113,23 @@ const Gutschein = () => {
           purchaser_email: purchaserEmail.trim(),
           purchaser_name: purchaserName.trim() || null,
           recipient_name: recipientName.trim() || null,
-          recipient_email: recipientEmail.trim() || null,
           message: message.trim() || null,
           language,
+          ...(designAvailable
+            ? { design, occasion: occasion.trim() || null }
+            : { recipient_email: recipientEmail.trim() || null }),
         },
       });
 
-      if (error) throw error;
+      if (error) {
+        if (designAvailable && (await readErrorCode(error)) === "motivwahl_nicht_verfuegbar") {
+          setDesignAvailable(false);
+          toast.error(base.maestro.errDesignUnavailable);
+          setLoading(false);
+          return;
+        }
+        throw error;
+      }
       if (!data?.url) throw new Error("Missing checkout URL");
 
       // Betrag für die Kaufmessung auf der Danke-Seite ablegen (Stripe liefert ihn nicht in der Rückkehr-URL)
@@ -178,14 +220,52 @@ const Gutschein = () => {
             {/* Empfänger / Nachricht */}
             <div>
               <h2 className="text-xl font-semibold mb-4">{t.stepRecipient}</h2>
+              {designAvailable && (
+                <div className="mb-6">
+                  <p id="designLabel" className="text-sm font-medium mb-2">{base.maestro.designLabel}</p>
+                  <RadioGroup
+                    value={design}
+                    onValueChange={(v) => setDesign(v as Design)}
+                    aria-labelledby="designLabel"
+                    className="grid gap-3 sm:grid-cols-3"
+                  >
+                    {DESIGNS.map((d) => (
+                      <Label
+                        key={d.value}
+                        htmlFor={`design-${d.value}`}
+                        className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-lg border-2 px-4 py-3 text-base transition-all ${
+                          design === d.value ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
+                        }`}
+                      >
+                        <RadioGroupItem value={d.value} id={`design-${d.value}`} className="shrink-0" />
+                        {base.maestro.designs[d.value]}
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                  <div className="mt-4">
+                    <Label htmlFor="occasion">{base.maestro.occasionLabel} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
+                    <Input
+                      id="occasion"
+                      value={occasion}
+                      onChange={(e) => setOccasion(e.target.value)}
+                      maxLength={40}
+                      aria-describedby="occasionHelp"
+                      className="min-h-[44px]"
+                    />
+                    <p id="occasionHelp" className="text-xs text-muted-foreground mt-1">
+                      {base.maestro.occasionHelp} {isDE ? `„${defaultOccasion}“` : `“${defaultOccasion}”`}.
+                    </p>
+                  </div>
+                </div>
+              )}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="recipientName">{t.recipientName} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
-                  <Input id="recipientName" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} maxLength={120} />
+                  <Input id="recipientName" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} maxLength={nameMax} />
                 </div>
                 <div>
                   <Label htmlFor="purchaserName">{t.purchaserName} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
-                  <Input id="purchaserName" value={purchaserName} onChange={(e) => setPurchaserName(e.target.value)} maxLength={120} />
+                  <Input id="purchaserName" value={purchaserName} onChange={(e) => setPurchaserName(e.target.value)} maxLength={nameMax} />
                 </div>
               </div>
               <div className="mt-4">
@@ -200,11 +280,13 @@ const Gutschein = () => {
                 />
                 <div className="text-right text-xs text-muted-foreground mt-1">{message.length}/300</div>
               </div>
-              <div className="mt-4">
-                <Label htmlFor="recipientEmail">{t.recipientEmail} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
-                <Input id="recipientEmail" type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} maxLength={254} />
-                <p className="text-xs text-muted-foreground mt-1">{t.recipientEmailHelp}</p>
-              </div>
+              {!designAvailable && (
+                <div className="mt-4">
+                  <Label htmlFor="recipientEmail">{t.recipientEmail} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
+                  <Input id="recipientEmail" type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} maxLength={254} />
+                  <p className="text-xs text-muted-foreground mt-1">{t.recipientEmailHelp}</p>
+                </div>
+              )}
             </div>
 
             {/* Käufer */}
@@ -273,7 +355,7 @@ const Gutschein = () => {
               {t.faq.map((q, i) => (
                 <details key={i} className="rounded-lg border border-border bg-card p-4">
                   <summary className="font-medium cursor-pointer">{q.q}</summary>
-                  <p className="mt-2 text-sm text-muted-foreground">{q.a}</p>
+                  <p className="mt-2 text-sm text-muted-foreground">{designAvailable && i === 0 ? base.maestro.arrivalAnswer : q.a}</p>
                 </details>
               ))}
             </div>
@@ -333,6 +415,22 @@ const COPY = {
       { q: "Erhalte ich eine Rechnung?", a: "Beim Kauf erhältst du den Gutschein per E-Mail, aber noch keine Rechnung. Den Beleg mit ausgewiesener Umsatzsteuer gibt es bei der Einlösung im Restaurant." },
       { q: "Gilt das Widerrufsrecht?", a: "Ja. Als Verbraucher kannst du den Gutscheinkauf innerhalb von 14 Tagen widerrufen — das Widerrufsrecht erlischt nicht mit der Erstellung des Gutscheins. Details: AGB Teil E (Gutscheine) und Widerrufsbelehrung." },
     ],
+    // Abweichende Texte, wenn MAESTRO ausstellt: eine Mail, nur an den Käufer, in der Regel nach wenigen Minuten
+    maestro: {
+      metaDescription: "Geschenkgutschein für das STORIA in München. Betrag und Motiv frei wählbar, per E-Mail als PDF, einlösbar im Restaurant. 3 Jahre gültig.",
+      heroSub: "Italienische Küche mitten in München. Wähle Betrag und Motiv, schreib eine persönliche Nachricht — der Gutschein kommt in wenigen Minuten per E-Mail.",
+      stepRecipient: "2. Motiv, Empfänger & Nachricht",
+      purchaserName: "Von (dein Name)",
+      purchaserEmailHelp: "An diese Adresse senden wir den Gutschein als PDF, zum Ausdrucken oder Weiterleiten. Die beschenkte Person erhält von uns keine E-Mail.",
+      trust1Title: "Per E-Mail",
+      trust1Text: "Du erhältst den Gutschein als PDF, in der Regel wenige Minuten nach der Zahlung.",
+      arrivalAnswer: "In der Regel wenige Minuten nach erfolgreicher Zahlung. Wir senden das PDF an deine E-Mail-Adresse; du druckst es aus oder leitest es an die beschenkte Person weiter.",
+      designLabel: "Motiv",
+      designs: { festlich: "Festlich", schlicht: "Schlicht", geburtstag: "Geburtstag" },
+      occasionLabel: "Anlass",
+      occasionHelp: "Steht auf dem Gutschein. Ohne Angabe drucken wir",
+      errDesignUnavailable: "Die Motivauswahl ist gerade nicht verfügbar. Der Gutschein kommt in unserer Standardgestaltung. Bitte prüfe deine Angaben und klicke noch einmal auf Bezahlen.",
+    },
   },
   en: {
     metaTitle: "STORIA Gift Voucher | Restaurant voucher Munich",
@@ -382,6 +480,21 @@ const COPY = {
       { q: "Do I get an invoice?", a: "You receive the voucher by email when you buy it, but no invoice yet. The receipt showing VAT is issued when the voucher is redeemed at the restaurant." },
       { q: "Does the right of withdrawal apply?", a: "Yes. As a consumer you can withdraw from the voucher purchase within 14 days — the right of withdrawal does not expire when the voucher is created. Details: terms and conditions Part E (vouchers) and cancellation policy." },
     ],
+    maestro: {
+      metaDescription: "Gift voucher for STORIA in Munich. Choose any amount and a design, delivered by email as a PDF, redeemable at the restaurant. Valid for 3 years.",
+      heroSub: "Italian cuisine in the heart of Munich. Pick an amount and a design, add a personal note — the voucher arrives by email within a few minutes.",
+      stepRecipient: "2. Design, recipient & message",
+      purchaserName: "From (your name)",
+      purchaserEmailHelp: "We'll send the voucher PDF to this address, ready to print or forward. The recipient won't get an email from us. The voucher and the email are in German.",
+      trust1Title: "By email",
+      trust1Text: "You'll receive the voucher as a PDF, usually within a few minutes of payment.",
+      arrivalAnswer: "Usually within a few minutes of successful payment. We send the PDF to your email address; you print it or forward it to the recipient.",
+      designLabel: "Design",
+      designs: { festlich: "Festive", schlicht: "Simple", geburtstag: "Birthday" },
+      occasionLabel: "Occasion",
+      occasionHelp: "Printed on the voucher. If left empty, we print",
+      errDesignUnavailable: "Choosing a design isn't available right now. The voucher will come in our standard design. Please check your details and click pay again.",
+    },
   },
 };
 
