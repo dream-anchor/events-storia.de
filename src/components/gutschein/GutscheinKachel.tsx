@@ -4,13 +4,19 @@
  * (420 px) gezeichnet und mit CSS `transform: scale` auf die Kachelbreite verkleinert (Antoine 14.12.2026). Dadurch brechen die Texte
  * in der Kachel genau wie in der großen Vorschau um, und die automatische Verkleinerung langer Texte gibt dasselbe Ergebnis.
  */
-import { useLayoutEffect, useRef } from "react";
+import { useDeferredValue, useLayoutEffect, useRef } from "react";
 import { GutscheinVorschau, type GutscheinVorschauProps } from "./GutscheinVorschau";
 
 /** Breite, in der die Kachel gezeichnet wird: die der großen A4-Vorschau (`.vorschau-a4`, höchstens 420 px). */
 export const KACHEL_BEZUGSBREITE = 420;
 
 export function GutscheinKachel(props: Omit<GutscheinVorschauProps, "format" | "muster">) {
+  // Die Kacheln dürfen dem Tippen um einen Takt hinterherlaufen: sonst misst jeder Tastendruck vier Vorschauen statt einer.
+  const betragCents = useDeferredValue(props.betragCents);
+  const anlass = useDeferredValue(props.anlass);
+  const name = useDeferredValue(props.name);
+  const von = useDeferredValue(props.von);
+  const widmung = useDeferredValue(props.widmung);
   const rahmen = useRef<HTMLSpanElement>(null);
   const innen = useRef<HTMLSpanElement>(null);
 
@@ -31,7 +37,7 @@ export function GutscheinKachel(props: Omit<GutscheinVorschauProps, "format" | "
   return (
     <span ref={rahmen} className="mini-rahmen">
       <span ref={innen} className="mini-innen" style={{ width: KACHEL_BEZUGSBREITE }}>
-        <GutscheinVorschau {...props} format="a4" muster />
+        <GutscheinVorschau {...props} betragCents={betragCents} anlass={anlass} name={name} von={von} widmung={widmung} format="a4" muster />
       </span>
     </span>
   );

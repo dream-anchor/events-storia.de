@@ -59,6 +59,40 @@ function aufgabe(opt: { name?: number; anlass?: number; von?: number; hatWidmung
   };
 }
 
+/** Das PDF verkleinert Schritt für Schritt: die Referenz, gegen die die Halbierung geprüft wird. */
+function schrittweise(minFaktor: number, maxZeilen: number, zeilenBei: (f: number) => number): number {
+  let f = 1;
+  for (;;) {
+    if (zeilenBei(f) <= maxZeilen || f <= minFaktor + 1e-9) return f;
+    f = Math.max(minFaktor, f * SCHRITT);
+  }
+}
+
+test("einpassen: gleiches Ergebnis wie schrittweises Verkleinern, mit weniger Messungen", () => {
+  let gemessenHalbiert = 0;
+  let gemessenSchritte = 0;
+  for (const min of [0.5, MIN_NAME_STUFE_0, MIN_NAME_AB_STUFE_1]) {
+    for (const maxZeilen of [1, 2]) {
+      // Text mit Breitenverhältnis b (Zeilen = aufgerundet b * Faktor), b von 0,3 bis 12
+      for (let b = 0.3; b <= 12; b += 0.07) {
+        const zeilen = (f: number) => Math.max(1, Math.ceil(b * f - 1e-9));
+        const zaehle = (zaehler: { n: number }) => (f: number) => {
+          zaehler.n += 1;
+          return zeilen(f);
+        };
+        const a = { n: 0 };
+        const c = { n: 0 };
+        const x = einpassen(min, maxZeilen, zaehle(a));
+        const y = schrittweise(min, maxZeilen, zaehle(c));
+        nah(x, y);
+        gemessenHalbiert += a.n;
+        gemessenSchritte += c.n;
+      }
+    }
+  }
+  assert.ok(gemessenHalbiert < gemessenSchritte, `${gemessenHalbiert} Messungen statt ${gemessenSchritte}`);
+});
+
 test("kurze Texte: Mockup-Maße, nur ein Versuch", () => {
   const { a, aufrufe } = aufgabe({});
   assert.deepEqual(passeAn(a), GRUNDMASS);

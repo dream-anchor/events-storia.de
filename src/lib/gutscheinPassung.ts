@@ -53,14 +53,24 @@ export type ZeilenElement = "anlass" | "name" | "von";
 /**
  * Verkleinert in Schritten von 0,92, bis der Text höchstens `maxZeilen` Zeilen braucht oder `minFaktor` erreicht ist; bleibt es dann
  * zu lang, gilt `minFaktor` und der Text umbricht weiter (wie PDF `einpassen`: "Groesse beibehalten und umbrechen").
- * `zeilenBei(faktor)` liefert die Zeilenzahl, die der Text bei diesem Faktor hat.
+ * `zeilenBei(faktor)` liefert die Zeilenzahl, die der Text bei diesem Faktor hat (im Browser eine Messung, daher teuer).
+ *
+ * Ergebnis wie schrittweises Verkleinern (0,92^n, erster Schritt n, der passt), gesucht aber mit Halbierung statt Schritt für Schritt:
+ * die Zeilenzahl wird mit kleinerer Schrift nie größer, also genügen ein paar Messungen statt bis zu zehn.
  */
 export function einpassen(minFaktor: number, maxZeilen: number, zeilenBei: (faktor: number) => number): number {
-  let faktor = 1;
-  for (;;) {
-    if (zeilenBei(faktor) <= maxZeilen || faktor <= minFaktor + 1e-9) return faktor;
-    faktor = Math.max(minFaktor, faktor * SCHRITT);
+  if (zeilenBei(1) <= maxZeilen) return 1;
+  const faktorBei = (n: number) => Math.max(minFaktor, Math.pow(SCHRITT, n));
+  let letzter = 1; // erster Schritt, bei dem die Untergrenze erreicht ist: dort gilt der Faktor, auch wenn er nicht passt
+  while (faktorBei(letzter) > minFaktor + 1e-9) letzter += 1;
+  let nein = 0; // bekannt: passt nicht
+  let ja = letzter; // gilt als passend
+  while (ja - nein > 1) {
+    const mitte = Math.floor((nein + ja) / 2);
+    if (zeilenBei(faktorBei(mitte)) <= maxZeilen) ja = mitte;
+    else nein = mitte;
   }
+  return faktorBei(ja);
 }
 
 export interface PassungsAufgabe {
