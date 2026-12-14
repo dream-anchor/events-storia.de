@@ -1,0 +1,436 @@
+// Gutscheinkauf von Anfang bis Ende durch die echten Handler create-voucher-checkout, handle-stripe-webhook und
+// deliver-maestro-handoff. Umgebung und ihre Grenzen: umgebung.ts. Aufruf:
+//   deno test -A --no-lock --node-modules-dir=none supabase/functions/_tests
+//
+// meldungen/*.json sind genau die Bytes, die in diesen Abläufen an MAESTRO gehen (erfundene Kunden), gedacht zur Prüfung gegen
+// die Annahme in maestro-cloud. Neu schreiben nach gewollter Änderung: DURCHLAUF_SCHREIBEN=1 vor den Aufruf.
+
+import { assert, assertEquals, assertMatch, assertNotEquals } from "https://deno.land/std@0.190.0/testing/asserts.ts";
+import {
+  anZiel, durchlauf, ereignis, erstatte, kaufe, lexoffice, mails, outbox, rueckbuchung, ruhe, schliesseAb, setzeZurueck, stelleAnMaestroZu,
+  stelleEreignisZu, uhr, vertragsverstoesse, welt, webhook,
+} from "./umgebung.ts";
+import { ABLAEUFE, altkauf, type Aufnahme, spiele } from "./bestand.ts";
+
+const KUNDE = { name: "Karin Muster", email: "karin.muster@example.com" };
+const ALTES_FORMULAR = {
+  amount_cents: 5000, purchaser_email: KUNDE.email, purchaser_name: KUNDE.name, recipient_name: "Paul Muster", recipient_email: null,
+  message: "Alles Gute", language: "de",
+};
+const { recipient_email: _, ...ohneEmpfaengerMail } = ALTES_FORMULAR;
+const NEUES_FORMULAR = { ...ohneEmpfaengerMail, message: "Alles Gute zum Fest 🎄\nDeine Karin", design: "festlich", occasion: "Weihnachten" };
+
+const schalter = (wert: "aus" | "an") => Deno.env.set("GUTSCHEIN_MAESTRO", wert);
+const gutschein = () => welt.tabellen.vouchers[0];
+const CODE = /^STORIA-/;
+
+/** Kauf im Shop bis zur abgeschlossenen Bezahlung. Liefert die Session. */
+async function kaufUndBezahlung(formular: Record<string, unknown>, bezahlt = true) {
+  const { status, body } = await kaufe(formular);
+  assertEquals(status, 200, JSON.stringify(body));
+  assertMatch(body.url, /^https:\/\/checkout\.stripe\.com\//);
+  return schliesseAb([...welt.stripe.sessions.keys()].at(-1)!, KUNDE, bezahlt);
+}
+
+async function pruefeMeldung(datei: string, roh: string) {
+  const url = new URL(`./meldungen/${datei}.json`, import.meta.url);
+  if (Deno.env.get("DURCHLAUF_SCHREIBEN")) await Deno.writeTextFile(url, roh);
+  assertEquals(await Deno.readTextFile(url), roh, `${datei}.json entspricht nicht mehr den gesendeten Bytes`);
+}
+
+// ─── Die Umgebung selbst ─────────────────────────────────────────────────
+Deno.test("Umgebung: ein nicht nachgestellter Aufruf bleibt auffindbar, auch wenn der Aufrufer den Fehler schluckt", async () => {
+  setzeZurueck();
+  await fetch("https://api.lexoffice.io/v1/invoices").catch(() => {});
+  assertEquals(welt.unerwartet, ["GET https://api.lexoffice.io/v1/invoices"]);
+  setzeZurueck();
+});
+
+durchlauf("Webhook: falsche Signatur wird abgewiesen, nichts geschieht", async () => {
+  const session = await kaufUndBezahlung(ALTES_FORMULAR);
+  const vorher = welt.aufrufe.length;
+  const antwort = await webhook(new Request("https://shop.test/", {
+    method: "POST", headers: { "stripe-signature": `t=${uhr.jetzt() / 1000},v1=${"0".repeat(64)}` }, body: ereignis("checkout.session.completed", session),
+  }));
+  assertEquals(antwort.status, 400);
+  assertEquals(welt.aufrufe.length, vorher);
+});
+
+// ─── (1) Schalter aus ────────────────────────────────────────────────────
+durchlauf("(1) Schalter aus: ein Code, eine Käufermail mit PDF, keine Rechnung, keine Gutscheinausstellung bei MAESTRO", async () => {
+  const session = await kaufUndBezahlung(ALTES_FORMULAR);
+  assertEquals(session.metadata.voucher_route, "shop");
+  const roh = ereignis("checkout.session.completed", session);
+  assertEquals((await stelleEreignisZu(roh)).status, 200);
+
+  assertEquals(welt.tabellen.vouchers.length, 1);
+  assertEquals(gutschein().status, "paid");
+  assertMatch(gutschein().code, CODE);
+  assertEquals(mails().map((m) => [m.to, m.bcc]), [[[KUNDE.email], ["info@events-storia.de"]]]);
+  assertEquals(mails()[0].attachments.map((a: { filename: string }) => a.filename), [`STORIA-Gutschein-${gutschein().code}.pdf`]);
+  assertEquals(atob(mails()[0].attachments[0].content.slice(0, 8)).slice(0, 5), "%PDF-");
+  assertEquals(anZiel("function"), []);
+
+  // Die Bestellmeldung läuft wie bisher, ohne `voucher`: MAESTRO stellt daraus nichts aus. Der Code steht nicht darin.
+  assertEquals(outbox().length, 1);
+  const p = JSON.parse(outbox()[0].raw_body);
+  assertEquals([p.voucher, p.livemode, p.orderKind], [undefined, undefined, "voucher"]);
+  assert(!outbox()[0].raw_body.includes(gutschein().code));
+
+  const code = gutschein().code;
+  assertEquals((await stelleEreignisZu(roh)).status, 200);
+  assertEquals([gutschein().code, mails().length], [code, 1]);
+  // Wie seit jeher bei allen Bestellarten des Altwegs: die Wiederholung reiht eine eigene Zahlungsmeldung zur selben Stripe-Zahlung
+  // ein. MAESTRO erkennt sie an providerTransactionId und verbucht nichts doppelt.
+  const zahlungen = outbox().map((z) => JSON.parse(z.raw_body).transaction);
+  assertEquals(zahlungen.map((t) => [t.txnKind, t.providerTransactionId]), [["charge", session.payment_intent], ["charge", session.payment_intent]]);
+});
+
+durchlauf("(1) Schalter fehlt ganz und Übergabe an MAESTRO aus: Verkauf läuft, Outbox bleibt leer", async () => {
+  Deno.env.set("MAESTRO_HANDOFF_ENABLED", "false");
+  await stelleEreignisZu(ereignis("checkout.session.completed", await kaufUndBezahlung(ALTES_FORMULAR)));
+  assertEquals([gutschein().status, mails().length, outbox().length, lexoffice().length], ["paid", 1, 0, 0]);
+});
+
+durchlauf("(1) Schalter aus, neues Formular: 409, keine Vormerkung, keine Session", async () => {
+  assertEquals(await kaufe(NEUES_FORMULAR), { status: 409, body: { error: "motivwahl_nicht_verfuegbar" } });
+  assertEquals([welt.tabellen.vouchers.length, welt.stripe.sessions.size], [0, 0]);
+});
+
+// ─── (2) Schalter an ─────────────────────────────────────────────────────
+durchlauf("(2) Schalter an: Kauf, Webhook, Zustellung; kein Code, kein PDF, keine Mail, eine Meldung nach Vertrag", async () => {
+  schalter("an");
+  const session = await kaufUndBezahlung(NEUES_FORMULAR);
+  assertEquals((await stelleEreignisZu(ereignis("checkout.session.completed", session))).status, 200);
+
+  assertEquals(outbox().length, 1);
+  assertEquals(gutschein().status, "paid");
+  assertMatch(gutschein().code, /^MAESTRO-/);
+  assertEquals([mails(), anZiel("function")], [[], []]);
+
+  const eingefroren = outbox()[0].raw_body;
+  assertEquals(await stelleAnMaestroZu(), { status: 200, body: { ok: true, claimed: 1, sent: 1, retried: 0, failed: 0, conflicts: 0 } });
+  // Signatur, Größe und Feldregeln prüft die Gegenstelle in umgebung.ts bei jeder Zustellung.
+  const gesendet = anZiel("maestro").map((a) => a.koerper);
+  assertEquals(gesendet, [eingefroren]);
+  assertEquals(outbox()[0].status, "sent");
+
+  const nummer = `GS-${gutschein().id.replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+  assertEquals(JSON.parse(eingefroren), {
+    deliveryEventId: `order_${nummer}_${session.id}`,
+    sourceSystem: "events-storia-v1",
+    sourceOrderId: nummer,
+    orderNumber: nummer,
+    customerName: KUNDE.name,
+    customerEmail: KUNDE.email,
+    amountTotalCents: 5000,
+    livemode: true,
+    transaction: {
+      provider: "stripe", providerTransactionId: session.payment_intent, providerEventId: "evt_000002", txnKind: "charge", status: "succeeded",
+      amountCents: 5000, currency: "eur", paymentType: "full", occurredAt: "2026-12-14T10:00:00.000Z",
+    },
+    orderKind: "voucher",
+    lines: [{ name: "Gutschein 50,00 EUR", qty: 1, unitCents: 5000 }],
+    paymentStatus: "paid",
+    voucher: { design: "festlich", occasion: "Weihnachten", recipientName: "Paul Muster", dedication: "Alles Gute zum Fest 🎄\nDeine Karin", fromName: KUNDE.name },
+  });
+  assert(!eingefroren.includes(gutschein().code));
+  await pruefeMeldung("gutschein-kauf", eingefroren);
+
+  // Kein zweiter Versand im nächsten Lauf.
+  uhr.vor(3600);
+  assertEquals((await stelleAnMaestroZu()).body.claimed, 0);
+});
+
+durchlauf("(2) Erstattung in zwei Teilen und Rückbuchung: Nummer, Käufer und Bestellsumme des Kaufs", async () => {
+  schalter("an");
+  const session = await kaufUndBezahlung(NEUES_FORMULAR);
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  const pi = session.payment_intent;
+  uhr.vor(86400);
+  assertEquals((await stelleEreignisZu(ereignis("charge.refunded", erstatte(pi, 2000)))).status, 200);
+  uhr.vor(86400);
+  assertEquals((await stelleEreignisZu(ereignis("charge.refunded", erstatte(pi, 3000)))).status, 200);
+  uhr.vor(86400);
+  assertEquals((await stelleEreignisZu(ereignis("charge.dispute.created", rueckbuchung(pi, 3000)))).status, 200);
+  await stelleAnMaestroZu();
+
+  const gesendet = anZiel("maestro").map((a) => a.koerper);
+  const p = gesendet.map((r) => JSON.parse(r));
+  assertEquals(p.map((x) => [x.transaction.txnKind, x.transaction.providerTransactionId, x.transaction.amountCents]), [
+    ["charge", pi, 5000], ["refund", "re_000001", 2000], ["refund", "re_000002", 3000], ["chargeback", "dp_000001", 3000],
+  ]);
+  for (const x of p) {
+    assertEquals([x.sourceOrderId, x.orderNumber, x.customerEmail, x.amountTotalCents, x.livemode, x.orderKind],
+      [p[0].sourceOrderId, p[0].orderNumber, KUNDE.email, 5000, true, "voucher"]);
+  }
+  // Nur die Kaufmeldung stellt aus.
+  assertEquals(p.map((x) => "voucher" in x), [true, false, false, false]);
+  // Der Betrieb bekommt seine Hinweise wie bisher, der Käufer nichts.
+  assertEquals(mails().map((m) => m.to), [["info@events-storia.de"], ["info@events-storia.de"], ["info@events-storia.de"]]);
+
+  await pruefeMeldung("gutschein-teilerstattung", gesendet[1]);
+  await pruefeMeldung("gutschein-resterstattung", gesendet[2]);
+  await pruefeMeldung("gutschein-rueckbuchung", gesendet[3]);
+});
+
+durchlauf("(2) Erst unbezahlt, später bezahlt: zwei Meldungen, beide mit voucher, eine Zahlung", async () => {
+  schalter("an");
+  const session = await kaufUndBezahlung(NEUES_FORMULAR, false);
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  assertEquals(gutschein().status, "pending");
+  uhr.vor(86400);
+  await stelleEreignisZu(ereignis("checkout.session.async_payment_succeeded", schliesseAb(session.id, KUNDE)));
+  await stelleAnMaestroZu();
+  const p = anZiel("maestro").map((a) => JSON.parse(a.koerper));
+  assertEquals(p.map((x) => [x.paymentStatus, x.transaction?.txnKind, x.voucher?.design]), [["unpaid", undefined, "festlich"], ["paid", "charge", "festlich"]]);
+  assertEquals([gutschein().status, mails().length], ["paid", 0]);
+});
+
+// ─── (3) Wiederholung und Fehler mitten in der Verarbeitung ──────────────
+const ARTEN = ["vorher", "nachher", "abbruch"] as const;
+
+/**
+ * Lässt bei jedem einzelnen Aufruf nach außen einmal etwas schiefgehen: Anfrage kommt nicht an, Antwort geht verloren, ab hier
+ * scheitert alles (Absturz). Danach wiederholt der Auslöser, bis er 200 bekommt. `fertig` prüft den Endstand; eine 200 schon beim
+ * gestörten Lauf muss ebenfalls fertig sein, denn danach wiederholt niemand mehr.
+ */
+async function jedeStoerung(vorbereiten: () => Promise<() => Promise<{ status: number }>>, fertig: (wo: string) => void): Promise<number> {
+  setzeZurueck();
+  let start = await vorbereiten();
+  let basis = welt.aufrufe.length;
+  assertEquals((await start()).status, 200);
+  fertig("ohne Störung");
+  const anzahl = welt.aufrufe.length - basis;
+
+  for (let i = 1; i <= anzahl; i++) {
+    for (const art of ARTEN) {
+      setzeZurueck();
+      start = await vorbereiten();
+      basis = welt.aufrufe.length;
+      let wo = "";
+      welt.stoerung = (a, nr) => {
+        if (nr === basis + i) wo = `${art} bei ${i}/${anzahl}: ${a.methode} ${a.url}`;
+        if (art === "abbruch") return nr >= basis + i ? "vorher" : undefined;
+        return nr === basis + i ? art : undefined;
+      };
+      let { status } = await start();
+      welt.stoerung = null;
+      assertNotEquals(wo, "", "Störung nicht ausgelöst");
+      if (status === 200) fertig(wo);
+      for (let n = 0; status !== 200; n++) {
+        assert(n < 3, `${wo}: kommt nicht zu Ende`);
+        uhr.vor(3600);
+        ({ status } = await start());
+      }
+      // und noch einmal dasselbe Ereignis
+      uhr.vor(3600);
+      assertEquals((await start()).status, 200, wo);
+      fertig(wo);
+      assertEquals(welt.unerwartet, [], wo);
+    }
+  }
+  return anzahl * ARTEN.length;
+}
+
+const arten = () => outbox().map((z) => JSON.parse(z.raw_body).transaction?.txnKind ?? "order");
+
+durchlauf("(3) Kauf über MAESTRO: jede Störung an jeder Stelle endet mit genau einer Meldung", async () => {
+  const faelle = await jedeStoerung(async () => {
+    schalter("an");
+    const roh = ereignis("checkout.session.completed", await kaufUndBezahlung(NEUES_FORMULAR));
+    return () => stelleEreignisZu(roh);
+  }, (wo) => {
+    assertEquals([arten(), gutschein().status, mails().length], [["charge"], "paid", 0], wo);
+    assertEquals(outbox()[0].status, "pending", wo);
+    assertEquals(vertragsverstoesse(JSON.parse(outbox()[0].raw_body)), [], wo);
+    assertEquals(JSON.parse(outbox()[0].raw_body).voucher.recipientName, "Paul Muster", wo);
+  });
+  assert(faelle >= 12);
+});
+
+durchlauf("(3) Späte Zahlung über MAESTRO: jede Störung endet mit einer Bestell- und einer Zahlungsmeldung", async () => {
+  await jedeStoerung(async () => {
+    schalter("an");
+    const session = await kaufUndBezahlung(NEUES_FORMULAR, false);
+    await stelleEreignisZu(ereignis("checkout.session.completed", session));
+    const roh = ereignis("checkout.session.async_payment_succeeded", schliesseAb(session.id, KUNDE));
+    return () => stelleEreignisZu(roh);
+  }, (wo) => assertEquals([arten(), gutschein().status], [["order", "charge"], "paid"], wo));
+});
+
+for (const alt of [false, true]) {
+  const woher = alt ? "Altkauf" : "Kauf über MAESTRO";
+  const bezahlterKauf = async () => {
+    schalter("an");
+    const session = alt ? schliesseAb(altkauf().session, KUNDE) : await kaufUndBezahlung(NEUES_FORMULAR);
+    await stelleEreignisZu(ereignis("checkout.session.completed", session));
+    uhr.vor(86400);
+    return session.payment_intent as string;
+  };
+  durchlauf(`(3) Erstattung, ${woher}: jede Störung endet mit genau einer Meldung`, async () => {
+    await jedeStoerung(async () => {
+      const roh = ereignis("charge.refunded", erstatte(await bezahlterKauf(), 5000));
+      return () => stelleEreignisZu(roh);
+    }, (wo) => assertEquals(arten(), ["charge", "refund"], wo));
+  });
+  durchlauf(`(3) Rückbuchung, ${woher}: jede Störung endet mit genau einer Meldung`, async () => {
+    await jedeStoerung(async () => {
+      const roh = ereignis("charge.dispute.created", rueckbuchung(await bezahlterKauf(), 5000));
+      return () => stelleEreignisZu(roh);
+    }, (wo) => assertEquals(arten(), ["charge", "chargeback"], wo));
+  });
+}
+
+durchlauf("(3) Dasselbe Ereignis zweimal gleichzeitig: eine Meldung, beide Antworten 200", async () => {
+  schalter("an");
+  const roh = ereignis("checkout.session.completed", await kaufUndBezahlung(NEUES_FORMULAR));
+  const antworten = await Promise.all([stelleEreignisZu(roh), stelleEreignisZu(roh)]);
+  await ruhe();
+  assertEquals(antworten.map((a) => a.status), [200, 200]);
+  assertEquals([arten(), outbox()[0].status], [["charge"], "pending"]);
+});
+
+durchlauf("(3) Zustellung: jede Störung an jeder Stelle, MAESTRO verbucht genau einmal dieselben Bytes", async () => {
+  // Der minütliche Aufruf: so lange, bis nichts mehr offen ist.
+  await jedeStoerung(async () => {
+    schalter("an");
+    await stelleEreignisZu(ereignis("checkout.session.completed", await kaufUndBezahlung(NEUES_FORMULAR)));
+    return async () => {
+      const { status } = await stelleAnMaestroZu();
+      return { status: status === 200 && outbox()[0].status === "sent" ? 200 : 500 };
+    };
+  }, (wo) => {
+    assertEquals([...welt.maestro.angenommen.values()], [outbox()[0].raw_body], wo);
+    assertEquals(new Set(anZiel("maestro").map((a) => a.koerper)).size, 1, wo);
+    assertEquals(welt.maestro.verstoesse, [], wo);
+  });
+});
+
+const ablehnung = (status: number, error: string) => () => new Response(JSON.stringify({ error }), { status });
+for (const [status, fehler, ende, gemeldet] of [
+  [503, "unavailable", "retry", 0],
+  [422, "invalid", "retry", 1],
+  [422, "testmodus_nicht_erlaubt", "failed", 1],
+  [409, "payload_conflict", "failed", 1],
+  [401, "invalid_signature", "failed", 1],
+] as const) {
+  durchlauf(`(3) MAESTRO antwortet ${status} ${fehler}: ${ende}, ${gemeldet ? "gemeldet" : "nicht gemeldet"}`, async () => {
+    schalter("an");
+    await stelleEreignisZu(ereignis("checkout.session.completed", await kaufUndBezahlung(NEUES_FORMULAR)));
+    welt.maestro.antwort = ablehnung(status, fehler);
+    await stelleAnMaestroZu();
+    assertEquals(outbox()[0].status, ende);
+    assertEquals(welt.meldungen.map((m) => [m.source, m.severity]), gemeldet ? [["edge:deliver-maestro-handoff:gutschein", "critical"]] : []);
+    if (gemeldet) assert(!JSON.stringify(welt.meldungen).includes(KUNDE.email));
+    if (ende === "retry") {
+      welt.maestro.antwort = null;
+      uhr.vor(86400);
+      await stelleAnMaestroZu();
+      assertEquals([outbox()[0].status, welt.maestro.angenommen.size], ["sent", 1]);
+    }
+  });
+}
+
+// ─── (4) Schalterwechsel zwischen Kauf und Webhook ───────────────────────
+durchlauf("(4) Kauf bei aus, Zahlung bei an: der Shop stellt aus, MAESTRO nicht", async () => {
+  schalter("aus");
+  const session = await kaufUndBezahlung(ALTES_FORMULAR);
+  schalter("an");
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  assertMatch(gutschein().code, CODE);
+  assertEquals([gutschein().status, mails().length, outbox().length], ["paid", 1, 1]);
+  assertEquals("voucher" in JSON.parse(outbox()[0].raw_body), false);
+});
+
+durchlauf("(4) Kauf bei an, Zahlung bei aus: MAESTRO stellt aus, der Shop nicht", async () => {
+  schalter("an");
+  const session = await kaufUndBezahlung(NEUES_FORMULAR);
+  schalter("aus");
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  assertMatch(gutschein().code, /^MAESTRO-/);
+  assertEquals([gutschein().status, mails().length, outbox().length], ["paid", 0, 1]);
+  assertEquals(JSON.parse(outbox()[0].raw_body).voucher.design, "festlich");
+});
+
+durchlauf("(4) Kauf bei an, danach Übergabe ganz abgeschaltet: 500 und Meldung, nach dem Einschalten kommt der Gutschein", async () => {
+  schalter("an");
+  const roh = ereignis("checkout.session.completed", await kaufUndBezahlung(NEUES_FORMULAR));
+  Deno.env.set("MAESTRO_HANDOFF_ENABLED", "false");
+  assertEquals((await stelleEreignisZu(roh)).status, 500);
+  assertEquals([welt.meldungen.length, outbox().length, mails().length, gutschein().status], [1, 0, 0, "pending"]);
+  Deno.env.set("MAESTRO_HANDOFF_ENABLED", "true");
+  assertEquals((await stelleEreignisZu(roh)).status, 200);
+  assertEquals([outbox().length, gutschein().status], [1, "paid"]);
+});
+
+// ─── (5) Altkauf ohne order_number und voucher_route ─────────────────────
+for (const wert of ["aus", "an"] as const) {
+  durchlauf(`(5) Altkauf bei Schalter ${wert}: Kauf wie früher, Erstattung und Rückbuchung mit der Nummer des Kaufs`, async () => {
+    schalter(wert);
+    const session = schliesseAb(altkauf().session, KUNDE);
+    const pi = session.payment_intent;
+    assertEquals((await stelleEreignisZu(ereignis("checkout.session.completed", session))).status, 200);
+    assertMatch(gutschein().code, CODE);
+    assertEquals([gutschein().status, mails().length, lexoffice().length], ["paid", 1, 0]);
+
+    uhr.vor(86400);
+    assertEquals((await stelleEreignisZu(ereignis("charge.refunded", erstatte(pi, 2000)))).status, 200);
+    uhr.vor(86400);
+    assertEquals((await stelleEreignisZu(ereignis("charge.dispute.created", rueckbuchung(pi, 3000)))).status, 200);
+    await stelleAnMaestroZu();
+    const gesendet = anZiel("maestro").map((a) => a.koerper);
+    const p = gesendet.map((r) => JSON.parse(r));
+    assertEquals(p.map((x) => x.transaction.txnKind), ["charge", "refund", "chargeback"]);
+    for (const x of p) {
+      assertEquals([x.sourceOrderId, x.orderNumber, x.customerEmail, x.amountTotalCents, x.orderKind, x.livemode, x.voucher],
+        [session.id, `session-${session.id}`, KUNDE.email, 5000, "voucher", undefined, undefined]);
+    }
+    await pruefeMeldung("altkauf-kauf", gesendet[0]);
+    await pruefeMeldung("altkauf-teilerstattung", gesendet[1]);
+    await pruefeMeldung("altkauf-rueckbuchung", gesendet[2]);
+  });
+}
+
+// ─── (6) Übrige Bestellarten unverändert ─────────────────────────────────
+const referenz: Record<string, Aufnahme> = JSON.parse(await Deno.readTextFile(new URL("./referenz/bestand.json", import.meta.url)));
+assertEquals(Object.keys(referenz), Object.keys(ABLAEUFE));
+for (const name of Object.keys(ABLAEUFE)) {
+  durchlauf(`(6) ${name}: Übergaben bytegleich und Nebenwirkungen gleich wie vor der Umstellung`, async () => {
+    const jetzt = await spiele(name);
+    assertEquals(jetzt.uebergaben, referenz[name].uebergaben);
+    assertEquals(jetzt.wirkungen, referenz[name].wirkungen);
+    assertEquals(jetzt.antworten, referenz[name].antworten);
+    // Die Referenz enthält, was sie soll.
+    const art = (r: string) => JSON.parse(r).transaction?.txnKind ?? "order";
+    const erwartet = name === "Gutschein-Altkauf" ? ["charge"] : ["charge", "refund", "refund", "chargeback"];
+    assertEquals(jetzt.uebergaben.map(art), name.includes("erst unbezahlt") ? ["order", ...erwartet] : erwartet);
+  });
+}
+
+// ─── (7) Stripe nicht erreichbar ─────────────────────────────────────────
+for (const ausfall of ["netz", "http500"] as const) {
+  for (const alt of [false, true]) {
+    for (const art of ["Rückbuchung", "Erstattung"] as const) {
+      durchlauf(`(7) ${art} (${alt ? "Altkauf" : "über MAESTRO"}), Stripe gestört (${ausfall}): 500 und Meldung, danach nachgeholt`, async () => {
+        schalter("an");
+        const session = alt ? schliesseAb(altkauf().session, KUNDE) : await kaufUndBezahlung(NEUES_FORMULAR);
+        await stelleEreignisZu(ereignis("checkout.session.completed", session));
+        const pi = session.payment_intent;
+        const roh = art === "Rückbuchung" ? ereignis("charge.dispute.created", rueckbuchung(pi, 5000)) : ereignis("charge.refunded", erstatte(pi, 5000));
+        const mailsVorher = mails().length;
+
+        welt.stripe.ausfall = ausfall;
+        assertEquals((await stelleEreignisZu(roh)).status, 500);
+        assertEquals([outbox().length, mails().length], [1, mailsVorher]);
+        assertEquals(welt.meldungen.map((m) => [m.source, m.severity]), [["edge:handle-stripe-webhook", "critical"]]);
+        assert(welt.meldungen[0].message.includes("bei Stripe nicht ladbar"), welt.meldungen[0].message);
+
+        welt.stripe.ausfall = null;
+        uhr.vor(3600);
+        assertEquals((await stelleEreignisZu(roh)).status, 200);
+        assertEquals(arten(), ["charge", art === "Rückbuchung" ? "chargeback" : "refund"]);
+      });
+    }
+  }
+}
