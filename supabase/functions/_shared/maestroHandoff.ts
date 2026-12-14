@@ -4,7 +4,6 @@
 // die Outbox (Cron: deliver-maestro-handoff).
 // Fail-closed über MAESTRO_HANDOFF_ENABLED=="true".
 
-import type { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { cateringItemVatPercent } from "./vatRules.ts";
 
 export type MaestroTxnKind = "charge" | "refund" | "chargeback";
@@ -48,6 +47,18 @@ export interface MaestroOrderPayload {
   paymentStatus?: string;
   giftMessage?: string;
   ageConfirmed?: boolean;
+  // Nur Gutschein-Bestellungen auf dem Weg über MAESTRO (gutscheinMaestro.ts). Andere Bestellarten tragen beides nie.
+  voucher?: MaestroVoucher;
+  livemode?: boolean;
+}
+
+/** Gestaltung des Gutscheins (Vertrag Shop -> MAESTRO § 1). Leere Angaben fehlen, das Objekt selbst darf leer sein. */
+export interface MaestroVoucher {
+  design?: string;
+  occasion?: string;
+  recipientName?: string;
+  dedication?: string;
+  fromName?: string;
 }
 
 export type MaestroOrderKind = "catering" | "voucher" | "gift_basket";
@@ -158,6 +169,9 @@ export function buildOrderPayload(input: {
   transaction?: MaestroTransaction;
   /** Optional: Shop-Felder (Positionen, Übergabe …). Fehlt es, entsteht exakt der Altpayload. */
   shop?: MaestroShopFields | null;
+  /** Nur mit shop.orderKind "voucher" wirksam, sonst ignoriert. */
+  voucher?: MaestroVoucher;
+  livemode?: boolean;
 }): MaestroOrderPayload {
   const out: MaestroOrderPayload = {
     deliveryEventId: input.deliveryEventId,
@@ -176,6 +190,10 @@ export function buildOrderPayload(input: {
   if (input.message) out.message = input.message;
   if (input.transaction) out.transaction = input.transaction;
   if (input.shop) applyShopFields(out, input.shop);
+  if (out.orderKind === "voucher") {
+    if (input.voucher) out.voucher = input.voucher;
+    if (typeof input.livemode === "boolean") out.livemode = input.livemode;
+  }
   return out;
 }
 
@@ -460,10 +478,12 @@ export type EnqueueResult =
   | { ok: false; status: "conflict"; existingId: string }
   | { ok: false; status: "disabled" };
 
-// deno-lint-ignore no-explicit-any
 export async function enqueueMaestroHandoff(
-  supabase: ReturnType<typeof createClient>,
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
   payload: MaestroOrderPayload,
+  /** "behalten": der vorhandene Eintrag gilt, auch wenn sein Inhalt abweicht. Nur, wo gleiche Id immer denselben Vorgang meint. */
+  beiAbweichung: "konflikt" | "behalten" = "konflikt",
 ): Promise<EnqueueResult> {
   if (!handoffEnabled()) return { ok: false, status: "disabled" };
 
@@ -492,7 +512,7 @@ export async function enqueueMaestroHandoff(
 
   if (!existing) throw new Error(`enqueue failed: ${insertErr.message}`);
 
-  if (existing.payload_hash === payloadHash) return { ok: true, status: "duplicate" };
+  if (existing.payload_hash === payloadHash || beiAbweichung === "behalten") return { ok: true, status: "duplicate" };
 
   // Conflict — anderer Payload für gleiche Delivery-ID. Nichts überschreiben.
   await supabase

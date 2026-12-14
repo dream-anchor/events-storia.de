@@ -4,6 +4,9 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { handoffEnabled } from "../_shared/maestroHandoff.ts";
+import { reportEdgeError } from "../_shared/reportError.ts";
+import { begrenzeText, bestimmeGutscheinWeg, GUTSCHEIN_GRENZEN, gutscheinMetadaten, leseMotivwahl, nimmtMaestroAdresse } from "../_shared/gutscheinMaestro.ts";
 
 const log = (s: string, d?: unknown) =>
   console.log(`[CREATE-VOUCHER-CHECKOUT] ${s}${d ? " " + JSON.stringify(d) : ""}`);
@@ -48,6 +51,43 @@ serve(async (req) => {
       });
     }
 
+    const motivwahl = leseMotivwahl(body);
+    if (!motivwahl.ok) {
+      return new Response(JSON.stringify({ error: motivwahl.error }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Wer stellt aus, Shop oder MAESTRO? Wird hier einmal entschieden und mit dem Kauf gespeichert.
+    const { weg, fehler } = bestimmeGutscheinWeg({
+      schalter: Deno.env.get("GUTSCHEIN_MAESTRO"),
+      testadresse: Deno.env.get("GUTSCHEIN_MAESTRO_TESTADRESSE"),
+      kaeuferEmail: purchaserEmail,
+      empfaengerEmail: recipientEmail,
+      handoffAktiv: handoffEnabled(),
+    });
+    if (fehler) {
+      log("Schalter", { fehler });
+      await reportEdgeError({ source: "edge:create-voucher-checkout:schalter", severity: "error", message: fehler });
+    }
+    // Der Shop druckt kein Motiv: nichts verkaufen, was der Käufer gewählt hat, aber nicht bekommt. Das Formular blendet die
+    // Auswahl daraufhin aus und lässt erneut bestätigen.
+    if (weg === "shop" && motivwahl.neuesFormular) {
+      return new Response(JSON.stringify({ error: "motivwahl_nicht_verfuegbar" }), {
+        status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const ueberMaestro = weg === "maestro";
+    // MAESTRO nimmt weniger Adressen an als dieser Shop. Nach der Bezahlung wäre es zu spät.
+    if (ueberMaestro && !nimmtMaestroAdresse(purchaserEmail)) {
+      const message = language === "en"
+        ? "We can't deliver to this email address. Please use one without umlauts or special characters such as &."
+        : "Diese E-Mail-Adresse können wir nicht beliefern. Bitte eine Adresse ohne Umlaute und Sonderzeichen wie & verwenden.";
+      return new Response(JSON.stringify({ error: "kaeufer_email_nicht_unterstuetzt", message }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     if (!stripeKey) throw new Error("STRIPE_SECRET_KEY missing");
     const stripe = new Stripe(stripeKey, { apiVersion: '2025-08-27.basil' });
@@ -68,7 +108,8 @@ serve(async (req) => {
     // um Codes vor erfolgreicher Zahlung nicht zu reservieren).
     // Wir brauchen aber einen UNIQUE-Code-Wert -> nutzen `PENDING-<random>` als Platzhalter
     // bis der Webhook den finalen Code setzt.
-    const placeholderCode = `PENDING-${crypto.randomUUID().slice(0, 12).toUpperCase()}`;
+    // Über MAESTRO bleibt der Platzhalter stehen: der Code entsteht dort, der Shop kennt ihn nie.
+    const placeholderCode = `${ueberMaestro ? "MAESTRO" : "PENDING"}-${crypto.randomUUID().slice(0, 12).toUpperCase()}`;
     const validUntil = computeValidUntil();
 
     const { data: pending, error: insertErr } = await supabase
@@ -78,10 +119,10 @@ serve(async (req) => {
         amount_cents: amountCents,
         currency: "eur",
         purchaser_email: purchaserEmail,
-        purchaser_name: purchaserName,
+        purchaser_name: ueberMaestro ? begrenzeText(body?.purchaser_name, GUTSCHEIN_GRENZEN.name) ?? null : purchaserName,
         recipient_email: recipientEmail,
-        recipient_name: recipientName,
-        message,
+        recipient_name: ueberMaestro ? begrenzeText(body?.recipient_name, GUTSCHEIN_GRENZEN.name) ?? null : recipientName,
+        message: ueberMaestro ? begrenzeText(body?.message, GUTSCHEIN_GRENZEN.widmung, true) ?? null : message,
         status: "pending",
         valid_until: validUntil,
       })
@@ -92,6 +133,15 @@ serve(async (req) => {
       log("Pending insert failed", { insertErr });
       throw new Error("Konnte Gutschein nicht vormerken.");
     }
+
+    const metadaten = gutscheinMetadaten({
+      voucherId: pending.id,
+      weg,
+      kaeuferEmail: purchaserEmail,
+      language,
+      design: motivwahl.design,
+      occasion: motivwahl.occasion,
+    });
 
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
@@ -116,12 +166,9 @@ serve(async (req) => {
       success_url: `${baseUrl}${successPath}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}${cancelPath}?cancelled=1`,
       locale: language === "en" ? "en" : "de",
-      metadata: {
-        order_type: "voucher",
-        voucher_id: pending.id,
-        purchaser_email: purchaserEmail,
-        language,
-      },
+      metadata: metadaten.session,
+      // Erstattung und Rückbuchung sehen nur den PaymentIntent, nicht die Session.
+      payment_intent_data: { metadata: metadaten.paymentIntent },
     });
 
     // Stripe-Session-ID zurückschreiben (für Reconciliation)

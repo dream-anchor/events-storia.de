@@ -21,11 +21,29 @@ import {
   type MaestroPaymentType,
   type MaestroTransaction,
 } from '../_shared/maestroHandoff.ts';
+import {
+  findeGutscheinKauf,
+  GutscheinUebergabeError,
+  istMaestroGutschein,
+  uebergebeGutscheinErstattung,
+  uebergebeGutscheinKauf,
+  uebergebeGutscheinRueckbuchung,
+} from '../_shared/gutscheinMaestro.ts';
 
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[STRIPE-WEBHOOK] ${step}${detailsStr}`);
 };
+
+const meldeGutscheinHinweis = async (hinweis?: string) => {
+  if (hinweis) await reportEdgeError({ source: 'edge:handle-stripe-webhook:gutschein', severity: 'error', message: hinweis });
+};
+
+/** Metadaten für Protokoll und Betreiber-Mail. Bei Gutscheinen ohne Anlass, Namen und Widmung: nur, was den Fall zuordnet. */
+const metadatenFuerProtokoll = (metadata: Record<string, string>) =>
+  metadata.order_type === 'voucher'
+    ? Object.fromEntries(Object.entries(metadata).filter(([feld]) => ['order_type', 'order_number', 'voucher_id', 'voucher_route'].includes(feld)))
+    : metadata;
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -88,6 +106,15 @@ serve(async (req) => {
       // sodass ein doppeltes bzw. nachgelagertes Event eine bereits bezahlte
       // Zahlung nicht erneut verarbeitet.
       const session = event.data.object as Stripe.Checkout.Session;
+      if (istMaestroGutschein(session.metadata)) {
+        // ━━━ GUTSCHEIN ÜBER MAESTRO ━━━ kein Code, kein PDF, keine Mail aus dem Shop (gutscheinMaestro.ts)
+        const { hinweis } = await uebergebeGutscheinKauf(supabase, session, event);
+        await meldeGutscheinHinweis(hinweis);
+        logStep("Voucher handed over to MAESTRO", { sessionId: session.id, paymentStatus: session.payment_status });
+        return new Response(JSON.stringify({ received: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const result = await processCheckoutPaid(supabase, stripe, session, event.type);
       if (result.skippedUnpaid) {
         // Billie in Mischsession: Korb-Hold bis zum asynchronen Ergebnis halten (nur bei gift_order_id, sonst unverändert)
@@ -110,13 +137,21 @@ serve(async (req) => {
     } else if (event.type === "charge.refunded") {
       // ━━━ RÜCKERSTATTUNG (voll oder teilweise) ━━━
       const charge = event.data.object as Stripe.Charge;
+      // Vor allen Nebenwirkungen: ist der Kauf nicht ladbar, wiederholt Stripe das ganze Ereignis (500).
+      const { kauf: gutschein, hinweis } = await findeGutscheinKauf(supabase, stripe, { paymentIntent: charge.payment_intent, charge: charge.id, metadaten: charge.metadata });
+      await meldeGutscheinHinweis(hinweis);
+      if (gutschein) await meldeGutscheinHinweis((await uebergebeGutscheinErstattung(supabase, stripe, gutschein, charge, event)).hinweis);
       await handleChargeRefunded(supabase, charge);
-      await maestroEnqueueRefund(supabase, charge, event.id);
+      if (!gutschein) await maestroEnqueueRefund(supabase, charge, event.id);
     } else if (event.type === "charge.dispute.created") {
       // ━━━ CHARGEBACK / DISPUTE eröffnet ━━━
       const dispute = event.data.object as Stripe.Dispute;
+      // dispute.metadata gehört dem Streitfall und ist leer: der Kauf kommt vom PaymentIntent. Reihenfolge wie bei der Erstattung.
+      const { kauf: gutschein, hinweis } = await findeGutscheinKauf(supabase, stripe, { paymentIntent: dispute.payment_intent, charge: dispute.charge });
+      await meldeGutscheinHinweis(hinweis);
+      if (gutschein) await meldeGutscheinHinweis((await uebergebeGutscheinRueckbuchung(supabase, gutschein, dispute, event)).hinweis);
       await handleChargeDisputeCreated(supabase, dispute);
-      await maestroEnqueueDispute(supabase, dispute, event.id);
+      if (!gutschein) await maestroEnqueueDispute(supabase, dispute, event.id);
     } else if (event.type === "checkout.session.expired") {
       const expiredSession = event.data.object as Stripe.Checkout.Session;
       logStep("Checkout session expired", { sessionId: expiredSession.id });
@@ -135,12 +170,14 @@ serve(async (req) => {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     logStep("FATAL ERROR", { message: msg });
-    reportEdgeError({ source: 'edge:handle-stripe-webhook', severity: 'critical', message: msg });
+    const meldung = reportEdgeError({ source: 'edge:handle-stripe-webhook', severity: 'critical', message: msg });
+    if (error instanceof GutscheinUebergabeError) await meldung;
     // P2: Bei transienten Fehlern (Timeouts, 5xx bei LexOffice/DB) → 500 zurück,
     // damit Stripe automatisch retryen kann. Bei permanenten/logischen Fehlern
     // → 200, damit keine Endlos-Retries entstehen.
     // Geschenkkorb-Verarbeitungsfehler (DB/RPC) immer 500: Stripe wiederholt, die Verarbeitung ist idempotent
-    const transient = error instanceof GiftRetryError || /timeout|timed out|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed|network|503|502|504|too many connections|deadlock/i.test(msg);
+    // Gutschein über MAESTRO ebenso: ohne Übergabe gäbe es zur Zahlung keinen Gutschein
+    const transient = error instanceof GiftRetryError || error instanceof GutscheinUebergabeError || /timeout|timed out|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed|network|503|502|504|too many connections|deadlock/i.test(msg);
     return new Response(JSON.stringify({ received: !transient, error: msg }), {
       status: transient ? 500 : 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -170,7 +207,7 @@ async function processCheckoutPaid(
     eventType,
     sessionId: session.id,
     paymentStatus: session.payment_status,
-    metadata,
+    metadata: metadatenFuerProtokoll(metadata),
   });
 
   // Only process if payment is actually received. Bei Kartenzahlung ist dies
@@ -219,7 +256,7 @@ async function processCheckoutPaid(
     // ━━━ GUTSCHEIN-KAUF ━━━
     await handleVoucherPayment(supabase, session, metadata);
   } else {
-    logStep("Unknown payment type, no matching metadata", { metadata });
+    logStep("Unknown payment type, no matching metadata", { metadata: metadatenFuerProtokoll(metadata) });
   }
 
   return { skippedUnpaid: false };
@@ -454,7 +491,7 @@ async function processCheckoutFailed(
   logStep("Async payment FAILED", {
     sessionId: sessId,
     paymentStatus: session.payment_status,
-    metadata,
+    metadata: metadatenFuerProtokoll(metadata),
   });
 
   const reflected: string[] = [];
@@ -522,7 +559,7 @@ async function processCheckoutFailed(
   if (reflected.length === 0) {
     // event_payments/maestro, event_bookings, vouchers: kein 'failed'-Status im
     // Schema → nur protokolliert. (Siehe Banner-Kommentar oben.)
-    logStep("Async fail: no 'failed'-capable status for this path, logged only", { metadata });
+    logStep("Async fail: no 'failed'-capable status for this path, logged only", { metadata: metadatenFuerProtokoll(metadata) });
   }
 
   // Operator-Benachrichtigung über bestehenden Resend-Mechanismus.
@@ -532,7 +569,7 @@ async function processCheckoutFailed(
      <ul>
        <li><strong>Session:</strong> ${esc(sessId)}</li>
        <li><strong>PaymentIntent:</strong> ${esc(piId ?? "—")}</li>
-       <li><strong>Metadata:</strong> ${esc(JSON.stringify(metadata))}</li>
+       <li><strong>Metadata:</strong> ${esc(JSON.stringify(metadatenFuerProtokoll(metadata)))}</li>
        <li><strong>Reflektiert in:</strong> ${esc(reflected.join(", ") || "nur Log")}</li>
      </ul>`,
   );
@@ -2514,7 +2551,7 @@ async function handleVoucherPayment(
   // Keine Rechnung beim Verkauf: Der Gutschein ist ein Mehrzweck-Gutschein (§ 3 Abs. 15 UStG), die Umsatzsteuer
   // entsteht erst bei der Einlösung. Bis 13.12.2026 entstand hier eine LexOffice-Rechnung mit 19 % (Antoine: abschalten).
 
-  logStep('Voucher processing complete', { voucherId, code: finalCode });
+  logStep('Voucher processing complete', { voucherId });
 }
 
 function buildVoucherEmailHtml(args: {

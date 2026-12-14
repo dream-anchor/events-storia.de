@@ -10,6 +10,8 @@ import {
   postToMaestro,
   timingSafeEqualStr,
 } from "../_shared/maestroHandoff.ts";
+import { gutscheinZustellMeldung } from "../_shared/gutscheinMaestro.ts";
+import { reportEdgeError } from "../_shared/reportError.ts";
 
 const BATCH = 20;
 
@@ -107,7 +109,19 @@ serve(async (req) => {
       continue;
     }
 
-    // Fehlerpfad
+    // Fehlerpfad. Gutscheine: Ablehnung und Aufgabe melden, sonst fiele ein bezahlter Gutschein still aus.
+    const testmodus = result.errorCode === "testmodus_nicht_erlaubt"; // nur Gutscheine tragen livemode
+    const aufgegeben = result.isAuth || result.isConflict || testmodus || (row.attempt_count ?? 0) >= MAX_ATTEMPTS;
+    const meldung = gutscheinZustellMeldung(row.raw_body, result, aufgegeben);
+    if (meldung) await reportEdgeError({ source: "edge:deliver-maestro-handoff:gutschein", severity: "critical", message: meldung });
+
+    if (testmodus) {
+      await supabase.from("maestro_handoff_outbox").update({ status: "failed", last_error: "testmodus_nicht_erlaubt" }).eq("id", row.id);
+      permanent++;
+      log("failed_testmode", { delivery: shortDelivery });
+      continue;
+    }
+
     if (result.isAuth) {
       await supabase.from("maestro_handoff_outbox").update({
         status: "failed",
