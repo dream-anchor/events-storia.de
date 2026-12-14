@@ -20,7 +20,7 @@ const ALTES_FORMULAR = {
 const { recipient_email: _, ...ohneEmpfaengerMail } = ALTES_FORMULAR;
 const NEUES_FORMULAR = { ...ohneEmpfaengerMail, message: "Alles Gute zum Fest 🎄\nDeine Karin", design: "festlich", occasion: "Weihnachten" };
 
-const schalter = (wert: "aus" | "an") => Deno.env.set("GUTSCHEIN_MAESTRO", wert);
+const schalter = (wert: "aus" | "test" | "an") => Deno.env.set("GUTSCHEIN_MAESTRO", wert);
 const gutschein = () => welt.tabellen.vouchers[0];
 const CODE = /^STORIA-/;
 
@@ -96,6 +96,66 @@ durchlauf("(1) Schalter aus, neues Formular: 409, keine Vormerkung, keine Sessio
   assertEquals(await kaufe(NEUES_FORMULAR), { status: 409, body: { error: "motivwahl_nicht_verfuegbar" } });
   assertEquals([welt.tabellen.vouchers.length, welt.stripe.sessions.size], [0, 0]);
 });
+
+// ─── Schalter test ───────────────────────────────────────────────────────
+for (const [testadresse, kaeufer] of [[KUNDE.email, KUNDE.email], [KUNDE.email, "Karin.MUSTER@Example.com"], [" Karin.Muster@EXAMPLE.com ", KUNDE.email]]) {
+  durchlauf(`Schalter test, Testadresse "${testadresse}", Käufer "${kaeufer}": über MAESTRO, eine Meldung, kein Code und keine Mail aus dem Shop`, async () => {
+    schalter("test");
+    Deno.env.set("GUTSCHEIN_MAESTRO_TESTADRESSE", testadresse);
+    const session = await kaufUndBezahlung({ ...NEUES_FORMULAR, purchaser_email: kaeufer });
+    assertEquals(session.metadata.voucher_route, "maestro");
+    assertEquals((await stelleEreignisZu(ereignis("checkout.session.completed", session))).status, 200);
+    assertEquals((await stelleAnMaestroZu()).body.sent, 1);
+
+    const gesendet = anZiel("maestro").map((a) => JSON.parse(a.koerper));
+    assertEquals(gesendet.map((p) => [p.orderNumber, p.transaction.txnKind, p.voucher.design]), [[session.metadata.order_number, "charge", "festlich"]]);
+    assertEquals([outbox().length, gutschein().status, mails(), anZiel("function"), welt.meldungen], [1, "paid", [], [], []]);
+    assertMatch(gutschein().code, /^MAESTRO-/);
+  });
+}
+
+durchlauf("Schalter test, fremde Adresse, altes Formular: Shop-Weg, jede Anfrage wie bei Schalter aus", async () => {
+  const ablauf = async (wert: "aus" | "test") => {
+    setzeZurueck();
+    schalter(wert);
+    Deno.env.set("GUTSCHEIN_MAESTRO_TESTADRESSE", "tester@example.com");
+    const session = await kaufUndBezahlung(ALTES_FORMULAR);
+    assertEquals((await stelleEreignisZu(ereignis("checkout.session.completed", session))).status, 200);
+    assertEquals([session.metadata.voucher_route, gutschein().status, mails().length, welt.meldungen.length], ["shop", "paid", 1, 0]);
+    assertMatch(gutschein().code, CODE);
+    assertEquals(welt.unerwartet, []);
+    // Zufällig sind nur der Platzhalter, der Code und was ihn enthält (Mail, PDF).
+    const zufaellig = new RegExp(`${gutschein().code}|PENDING-[0-9A-F-]+`, "g");
+    return {
+      outbox: outbox().map((z) => z.raw_body),
+      anfragen: welt.aufrufe.map((a) => [a.methode, a.url.replace(zufaellig, "#"), a.ziel === "mail" ? "" : a.koerper.replace(zufaellig, "#")]),
+    };
+  };
+  assertEquals(await ablauf("test"), await ablauf("aus"));
+});
+
+durchlauf("Schalter test, fremde Adresse, neues Formular: 409 vor der Bezahlung, keine Anfrage an Stripe oder Datenbank", async () => {
+  schalter("test");
+  Deno.env.set("GUTSCHEIN_MAESTRO_TESTADRESSE", "tester@example.com");
+  assertEquals(await kaufe(NEUES_FORMULAR), { status: 409, body: { error: "motivwahl_nicht_verfuegbar" } });
+  assertEquals([welt.aufrufe, welt.tabellen.vouchers], [[], []]);
+});
+
+for (const testadresse of [null, "  "]) {
+  durchlauf(`Schalter test, Testadresse ${testadresse === null ? "fehlt" : "leer"}: Shop-Weg und Meldung an den Betrieb`, async () => {
+    schalter("test");
+    if (testadresse !== null) Deno.env.set("GUTSCHEIN_MAESTRO_TESTADRESSE", testadresse);
+    const session = await kaufUndBezahlung(ALTES_FORMULAR);
+    assertEquals(welt.meldungen, [{
+      source: "edge:create-voucher-checkout:schalter", severity: "error",
+      message: "GUTSCHEIN_MAESTRO=test, aber GUTSCHEIN_MAESTRO_TESTADRESSE fehlt: Gutscheine laufen über den Shop",
+    }]);
+    assertEquals((await stelleEreignisZu(ereignis("checkout.session.completed", session))).status, 200);
+    assertEquals([session.metadata.voucher_route, gutschein().status, mails().length], ["shop", "paid", 1]);
+    assertMatch(gutschein().code, CODE);
+    assertEquals(JSON.parse(outbox()[0].raw_body).voucher, undefined);
+  });
+}
 
 // ─── (2) Schalter an ─────────────────────────────────────────────────────
 durchlauf("(2) Schalter an: Kauf, Webhook, Zustellung; kein Code, kein PDF, keine Mail, eine Meldung nach Vertrag", async () => {
@@ -559,6 +619,17 @@ for (const wert of ["aus", "an"] as const) {
 // ─── (6) Übrige Bestellarten unverändert ─────────────────────────────────
 const referenz: Record<string, Aufnahme> = JSON.parse(await Deno.readTextFile(new URL("./referenz/bestand.json", import.meta.url)));
 assertEquals(Object.keys(referenz), Object.keys(ABLAEUFE));
+/** Nur über den gemeinten Zahlungspfad im Webhook wird diese Function gerufen: sonst vergliche der Test einen leeren Ablauf. */
+const PFAD_BELEG: Record<string, string> = {
+  "Angebot über Zahlungslink": "create-lexoffice-invoice",
+  "Angebot, Anzahlung": "create-lexoffice-invoice",
+  "Angebot mit Optionen, Anzahlung": "create-lexoffice-downpayment-invoice",
+  "Angebot mit Optionen, voll bezahlt": "create-manual-invoice",
+  "Zahlungsplan, Anzahlung": "create-lexoffice-downpayment-invoice",
+  "Zahlungsplan, Restzahlung": "create-lexoffice-final-invoice",
+  "Zahlungslink pro Person": "create-lexoffice-final-invoice",
+  "Restzahlung über Zahlungslink": "create-lexoffice-final-invoice",
+};
 for (const name of Object.keys(ABLAEUFE)) {
   durchlauf(`(6) ${name}: Übergaben bytegleich und Nebenwirkungen gleich wie vor der Umstellung`, async () => {
     const jetzt = await spiele(name);
@@ -566,6 +637,7 @@ for (const name of Object.keys(ABLAEUFE)) {
     assertEquals(jetzt.wirkungen, referenz[name].wirkungen);
     assertEquals(jetzt.antworten, referenz[name].antworten);
     // Die Referenz enthält, was sie soll.
+    if (PFAD_BELEG[name]) assertEquals(anZiel("function").filter((a) => a.url.endsWith(`/${PFAD_BELEG[name]}`)).length, 1);
     const art = (r: string) => JSON.parse(r).transaction?.txnKind ?? "order";
     const erwartet = name === "Gutschein-Altkauf" ? ["charge"] : ["charge", "refund", "refund", "chargeback"];
     assertEquals(jetzt.uebergaben.map(art), name.includes("erst unbezahlt") ? ["order", ...erwartet] : erwartet);

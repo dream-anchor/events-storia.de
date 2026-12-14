@@ -1,4 +1,4 @@
-// Zahlungen der übrigen Bestellarten (Catering, Event, Geschenkkorb) und Altkäufe von Gutscheinen als feste Abläufe.
+// Zahlungen der übrigen Bestellarten (Catering, Event, Geschenkkorb, Angebot, Anzahlung, Restzahlung) und Altkäufe von Gutscheinen als feste Abläufe.
 // Verglichen wird mit referenz/bestand.json: dieselben Abläufe auf dem Stand d79f80e2 (origin/main vor der Gutscheinumstellung).
 //
 // Neu aufnehmen (nur gegen den alten Stand, nie gegen den eigenen Branch):
@@ -74,6 +74,77 @@ function eventbuchung(nummer: string): Bestellung {
   return { betrag: 39600, session: legeSession({ metadata: { order_number: nummer, customer_name: KUNDE.name, order_type: "event", payment_method_selected: "stripe" }, amount_total: 39600, customer_email: KUNDE.email }) };
 }
 
+// ─── Angebot, Anzahlung, Restzahlung ─────────────────────────────────────
+// Metadaten wie die Ersteller sie setzen (jeweils genannt). Keiner von ihnen schreibt etwas an den PaymentIntent.
+const AGB = { agb_accepted: "true", terms_version: "2026-10" };
+
+/** Anfrage mit Kunde und zwei Angebotsoptionen zu je 1.960 EUR. */
+function anfrage() {
+  const kunde = lege("v2_customers", { name: KUNDE.name, email: KUNDE.email, phone: KUNDE.phone, company: "Muster GmbH" });
+  const paket = lege("packages", { name: "Business Dinner", package_type: "event", price: 49 });
+  const ev = lege("v2_events", { customer_id: kunde.id, date: "2027-01-20", event_time: "19:00", status: "offer_sent", guest_count: 40 });
+  lege("event_inquiries", { id: ev.id, status: "offer_sent" });
+  const [a, b] = ["A", "B"].map((label) =>
+    lege("v2_offer_options", { event_id: ev.id, package_id: paket.id, label, guest_count: 40, amount_total: 1960, offer_mode: "paket", menu_selection: null, is_active: true })
+  );
+  return { id: ev.id as string, a: a.id as string, b: b.id as string };
+}
+
+const sitzung = (metadata: Record<string, string>, betrag: number, menge?: number): Bestellung => ({
+  betrag, session: legeSession({ metadata, amount_total: betrag, customer_email: KUNDE.email, menge }),
+});
+
+/** create-offer-payment-link: Stripe übernimmt die Metadaten des Links in die Session. */
+function angebotslink(): Bestellung {
+  const { id, a } = anfrage();
+  return sitzung({
+    inquiry_id: id, option_id: a, package_name: "Business Dinner", customer_email: KUNDE.email, customer_name: KUNDE.name, company_name: "Muster GmbH",
+    guest_count: "40", event_date: "2027-01-20",
+  }, 196000);
+}
+
+/** create-payment-session, eine Option. */
+function angebotAnzahlung(): Bestellung {
+  const { id, a } = anfrage();
+  return sitzung({ inquiry_id: id, option_id: a, payment_type: "deposit", total_amount: "1960", deposit_percent: "20", deposit_amount: "", ...AGB }, 39200);
+}
+
+/** create-payment-session, mehrere Optionen. */
+function angebotOptionen(art: "deposit" | "full"): Bestellung {
+  const { id, a, b } = anfrage();
+  return sitzung({
+    inquiry_id: id, payment_type: art, total_amount: "1470", deposit_percent: "20", deposit_amount: "",
+    option_quantities: JSON.stringify([{ optionId: a, quantity: 30 }, { optionId: b, quantity: 0 }]), ...AGB,
+  }, art === "deposit" ? 29400 : 147000);
+}
+
+/** create-event-payment-session: Anzahlung oder Restzahlung aus dem Zahlungsplan. */
+function zahlungsplan(art: "deposit" | "final"): Bestellung {
+  const { id } = anfrage();
+  const betrag = art === "deposit" ? 39200 : 156800;
+  const zahlung = lege("event_payments", { inquiry_id: id, amount_cents: betrag, payment_type: art, status: "sent" });
+  return sitzung({ payment_id: zahlung.id, inquiry_id: id, payment_type: art, source: "maestro" }, betrag);
+}
+
+/** create-prepayment-link: der Kunde stellt die Personenzahl bei Stripe ein (42 statt 40). */
+function vorauszahlungProPerson(): Bestellung {
+  const { id } = anfrage();
+  lege("v2_payments", { event_id: id, amount_cents: 196000, payment_type: "final", status: "sent", guests_charged: 40, notes: "Storia – Restzahlung pro Gast – ab 40 Gästen, 49.00 €/Person" });
+  return sitzung({ event_id: id, kind: "prepayment_per_person", min_guests: "40", max_guests: "60", price_per_person_cents: "4900" }, 42 * 4900, 42);
+}
+
+/** create-balance-checkout: Restzahlung über den öffentlichen Link, 38 statt 40 Gäste, 392 EUR angezahlt. */
+function restzahlungslink(): Bestellung {
+  const { id } = anfrage();
+  const link = lege("balance_payment_links", {
+    slug: "muster", event_id: id, customer_email: KUNDE.email, event_label: "Business Dinner", default_guests: 40, min_guests: 40, max_guests: 60,
+    price_per_person_cents: 4900, deposit_paid_cents: 39200, active: true,
+  });
+  const b = sitzung({ balance_link_slug: "muster", balance_link_id: link.id, guests: "38", price_per_person_cents: "4900", deposit_paid_cents: "39200", event_id: id }, 38 * 4900 - 39200);
+  lege("v2_payments", { event_id: id, amount_cents: b.betrag, payment_type: "final", status: "sent", guests_charged: 38, stripe_checkout_session_id: b.session });
+  return b;
+}
+
 /** Gutscheinkauf aus der Zeit vor der Umstellung: keine order_number, kein voucher_route, nichts am PaymentIntent. */
 export function altkauf(): Bestellung {
   const v = lege("vouchers", {
@@ -133,6 +204,14 @@ export const ABLAEUFE: Record<string, () => Promise<Aufnahme>> = {
   "Catering mit Geschenkkorb": () => lebenslauf(mischbestellung("CAT-BESTELLUNG-14-12-2026-100003"), { gegenbuchungen: true }),
   "Geschenkkorb": () => lebenslauf(geschenkkorb("GK-2026-0001"), { gegenbuchungen: true }),
   "Event-Buchung": () => lebenslauf(eventbuchung("EVT-2026-0001"), { gegenbuchungen: true }),
+  "Angebot über Zahlungslink": () => lebenslauf(angebotslink(), { gegenbuchungen: true }),
+  "Angebot, Anzahlung": () => lebenslauf(angebotAnzahlung(), { gegenbuchungen: true }),
+  "Angebot mit Optionen, Anzahlung": () => lebenslauf(angebotOptionen("deposit"), { gegenbuchungen: true }),
+  "Angebot mit Optionen, voll bezahlt": () => lebenslauf(angebotOptionen("full"), { gegenbuchungen: true }),
+  "Zahlungsplan, Anzahlung": () => lebenslauf(zahlungsplan("deposit"), { gegenbuchungen: true }),
+  "Zahlungsplan, Restzahlung": () => lebenslauf(zahlungsplan("final"), { gegenbuchungen: true }),
+  "Zahlungslink pro Person": () => lebenslauf(vorauszahlungProPerson(), { gegenbuchungen: true }),
+  "Restzahlung über Zahlungslink": () => lebenslauf(restzahlungslink(), { gegenbuchungen: true }),
   // Nur der Kauf: Erstattung und Rückbuchung von Altkäufen waren falsch und sind bewusst geändert. Der Gutschein-Code ist zufällig,
   // die Wirkungen sind deshalb nicht vergleichbar.
   "Gutschein-Altkauf": async () => ({ ...(await lebenslauf(altkauf(), { gegenbuchungen: false })), wirkungen: [] }),

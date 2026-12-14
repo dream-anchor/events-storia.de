@@ -118,13 +118,23 @@ const EINDEUTIG: Record<string, string[]> = {
   catering_orders: ["order_number"],
   event_bookings: ["booking_number"],
   v2_events: [],
-  v2_payments: ["stripe_checkout_session_id"],
+  v2_payments: ["stripe_checkout_session_id", "source_offer_option_id"],
   event_payments: [],
   gift_orders: ["order_number"],
   gift_order_items: [],
   gift_settings: [],
   activity_logs: [],
+  // Angebote, Anzahlungen, Restzahlungen. event_inquiries und event_payments sind in Wirklichkeit Sichten auf v2_*, hier eigene Tabellen.
+  event_inquiries: [],
+  v2_offer_options: [],
+  v2_customers: [],
+  v2_guest_adjustments: ["stripe_session_id"],
+  packages: [],
+  balance_payment_links: ["slug"],
 };
+
+/** Spalten, die ein Handler schreibt, die es laut types.ts und Migrationen aber nicht gibt. PostgREST lehnt ab, der Handler übergeht es. */
+const BEKANNT_FEHLEND = ["v2_offer_options.selected_quantity"];
 
 const spalten: Record<string, Set<string>> = {};
 function leseSpalten(): void {
@@ -174,6 +184,7 @@ function passt(wert: any, bedingung: string): boolean {
   if (op === "eq") return wert !== null && wert !== undefined && String(wert) === soll;
   if (op === "neq") return wert !== null && wert !== undefined && String(wert) !== soll;
   if (op === "is" && soll === "null") return wert === null || wert === undefined;
+  if (op === "ilike" && /^%[^%_]+%$/.test(soll)) return typeof wert === "string" && wert.toLowerCase().includes(soll.slice(1, -1).toLowerCase());
   if (op === "in") return soll.slice(1, -1).split(",").map((s) => s.replace(/^"|"$/g, "")).includes(String(wert));
   return unerwartet(`PostgREST-Filter ${bedingung}`);
 }
@@ -188,16 +199,26 @@ function datenbank(methode: string, url: URL, kopf: Headers, koerper: string): R
   const pruefeSpalte = (s: string) => {
     if (!spalten[pfad].has(s)) unerwartet(`Spalte ${pfad}.${s}`);
   };
-  const filter = [...url.searchParams].filter(([k]) => !["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k));
+  // or=(a.eq.1,b.eq.2)
+  const oder = url.searchParams.get("or")?.slice(1, -1).split(",").map((b) => [b.slice(0, b.indexOf(".")), b.slice(b.indexOf(".") + 1)]);
+  oder?.forEach(([k]) => pruefeSpalte(k));
+  const filter = [...url.searchParams].filter(([k]) => !["select", "order", "limit", "offset", "on_conflict", "columns", "or"].includes(k));
   filter.forEach(([k]) => pruefeSpalte(k.split("->")[0]));
   // jsonb-Pfad wie "payload->transaction->>id"
   const lies = (z: Zeile, k: string) => k.split(/->>?/).reduce((o: any, teil) => o?.[teil], z);
   const auswahl = (url.searchParams.get("select") ?? "*").split(",").map((s) => s.trim());
-  if (auswahl[0] !== "*") auswahl.forEach(pruefeSpalte);
-  const treffer = () => tabelle.filter((z) => filter.every(([k, v]) => passt(lies(z, k), v)));
+  // Eingebettet ist nur packages(package_type) am Angebot.
+  const eingebettet = (s: string) => pfad === "v2_offer_options" && s === "packages(package_type)";
+  if (auswahl[0] !== "*") auswahl.filter((s) => !eingebettet(s)).forEach(pruefeSpalte);
+  const treffer = () =>
+    tabelle.filter((z) => filter.every(([k, v]) => passt(lies(z, k), v)) && (!oder || oder.some(([k, v]) => passt(z[k], v))));
   const forme = (z: Zeile) => {
     if (auswahl[0] === "*") return Object.fromEntries([...spalten[pfad]].map((s) => [s, z[s] ?? null]));
-    return Object.fromEntries(auswahl.map((s) => [s, z[s] ?? null]));
+    return Object.fromEntries(auswahl.map((s) => {
+      if (!eingebettet(s)) return [s, z[s] ?? null];
+      const paket = welt.tabellen.packages.find((x) => x.id === z.package_id);
+      return ["packages", paket ? { package_type: paket.package_type } : null];
+    }));
   };
   const antwort = (zeilen: Zeile[], status: number) => {
     if (kopf.get("accept")?.includes("vnd.pgrst.object")) {
@@ -220,13 +241,13 @@ function datenbank(methode: string, url: URL, kopf: Headers, koerper: string): R
   };
 
   if (methode === "GET") {
-    const order = url.searchParams.get("order")?.split(",").map((o) => o.split(".")[0]) ?? [];
-    order.forEach(pruefeSpalte);
+    const order = url.searchParams.get("order")?.split(",").map((o) => o.split(".")) ?? [];
+    order.forEach(([s]) => pruefeSpalte(s));
     const zeilen = treffer().sort((a, b) => {
-      for (const s of order) if (a[s] !== b[s]) return a[s] < b[s] ? -1 : 1;
+      for (const [s, richtung] of order) if (a[s] !== b[s]) return (a[s] < b[s] ? -1 : 1) * (richtung === "desc" ? -1 : 1);
       return 0;
     });
-    return antwort(zeilen, 200);
+    return antwort(zeilen.slice(0, Number(url.searchParams.get("limit") ?? Infinity)), 200);
   }
   if (methode === "POST") {
     const eingabe = JSON.parse(koerper);
@@ -249,6 +270,8 @@ function datenbank(methode: string, url: URL, kopf: Headers, koerper: string): R
   }
   if (methode === "PATCH") {
     const aenderung = JSON.parse(koerper);
+    const fehlend = Object.keys(aenderung).find((s) => BEKANNT_FEHLEND.includes(`${pfad}.${s}`));
+    if (fehlend) return json({ code: "PGRST204", message: `Could not find the '${fehlend}' column of '${pfad}' in the schema cache` }, 400);
     Object.keys(aenderung).forEach(pruefeSpalte);
     if (filter.length === 0) unerwartet(`PATCH ${pfad} ohne Filter`);
     const zeilen = treffer();
@@ -279,6 +302,7 @@ function rpc(name: string, p: any): Response {
     return json(faellig.map(({ id, delivery_event_id, raw_body, attempt_count, kind }) => ({ id, delivery_event_id, raw_body, attempt_count, kind })));
   }
   if (name === "gift_consume_stock") return json({ oversold: false });
+  if (name === "get_next_order_number") return json(42);
   return unerwartet(`RPC ${name}`);
 }
 
@@ -342,6 +366,10 @@ function stripeApi(methode: string, url: URL, kopf: Headers, koerper: string): R
       const ch = s.charges.get(m[1]);
       return ch ? json(ch) : stripeFehler("No such charge", 404);
     }
+    if ((m = pfad.match(/^\/v1\/payment_methods\/pm_(\w+)$/))) return json({ id: `pm_${m[1]}`, object: "payment_method", type: "card" });
+    if ((m = pfad.match(/^\/v1\/checkout\/sessions\/(\w+)\/line_items$/))) {
+      return json({ object: "list", data: [{ id: "li_1", object: "item", quantity: s.sessions.get(m[1])._menge }], has_more: false });
+    }
     if (pfad === "/v1/checkout/sessions" && url.searchParams.get("payment_intent")) {
       const data = [...s.sessions.values()].filter((x) => x.payment_intent === url.searchParams.get("payment_intent"));
       return json({ object: "list", data, has_more: false });
@@ -355,12 +383,12 @@ function stripeApi(methode: string, url: URL, kopf: Headers, koerper: string): R
 }
 
 /** Eine Session, die nicht über create-voucher-checkout entsteht (andere Bestellarten, Altkäufe). */
-export function legeSession(s: { metadata: Record<string, string>; amount_total: number; customer_email?: string; piMetadata?: Record<string, string> }): string {
+export function legeSession(s: { metadata: Record<string, string>; amount_total: number; customer_email?: string; piMetadata?: Record<string, string>; menge?: number }): string {
   const id = `cs_live_${String(welt.stripe.sessions.size + 1).padStart(6, "0")}`;
   welt.stripe.sessions.set(id, {
     id, object: "checkout.session", livemode: true, status: "open", payment_status: "unpaid", payment_intent: null,
     amount_total: s.amount_total, currency: "eur", customer_email: s.customer_email ?? null, customer_details: null,
-    metadata: s.metadata, _piMetadata: s.piMetadata ?? {},
+    metadata: s.metadata, _piMetadata: s.piMetadata ?? {}, _menge: s.menge ?? 1,
   });
   return id;
 }
@@ -375,7 +403,7 @@ export function schliesseAb(sessionId: string, kunde: { name: string; email: str
     s.status = "complete";
     welt.stripe.zahlungen.set(s.payment_intent, {
       id: s.payment_intent, object: "payment_intent", amount: s.amount_total, currency: s.currency, livemode: s.livemode,
-      latest_charge: `ch_${nr}`, metadata: { ...s._piMetadata },
+      payment_method: `pm_${nr}`, latest_charge: `ch_${nr}`, metadata: { ...s._piMetadata },
     });
     welt.stripe.charges.set(`ch_${nr}`, {
       id: `ch_${nr}`, object: "charge", amount: s.amount_total, amount_refunded: 0, currency: s.currency, livemode: s.livemode,
@@ -405,7 +433,7 @@ export const rueckbuchung = (paymentIntent: string, betrag: number, status = "ne
 
 /** Ereignis als Rohtext, wie Stripe es bei jeder Wiederholung gleich schickt. */
 export function ereignis(typ: string, objekt: any): string {
-  const { _piMetadata: _, ...rest } = objekt;
+  const { _piMetadata: _, _menge: __, ...rest } = objekt;
   return JSON.stringify({
     id: `evt_${String(++welt.zaehler).padStart(6, "0")}`, object: "event", type: typ, created: Math.floor(jetzt / 1000), livemode: true,
     api_version: "2025-08-27.basil", data: { object: rest },
@@ -490,6 +518,10 @@ async function ersatzFetch(eingabe: RequestInfo | URL, init?: RequestInit): Prom
       "create-lexoffice-invoice": { success: true, documentId: "lex-1", documentType: "invoice" },
       "get-lexoffice-document-by-id": { pdf: "JVBERi0=", filename: "Rechnung.pdf" },
       "send-order-notification": { success: true },
+      "create-lexoffice-downpayment-invoice": { success: true },
+      "create-lexoffice-final-invoice": { success: true },
+      "create-manual-invoice": { success: true },
+      "send-payment-confirmation-v2": { success: true },
     };
     const name = url.pathname.slice("/functions/v1/".length);
     if (!(name in antworten)) unerwartet(`Function ${name}`);

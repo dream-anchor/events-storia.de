@@ -308,6 +308,473 @@
    "POST datenbank.test/rest/v1/maestro_handoff_outbox f95fb47a1777d4bd"
   ]
  },
+ "Angebot über Zahlungslink": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":196000,\"company\":\"Muster GmbH\",\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":196000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"full\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000007\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":196000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000010\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000010\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":196000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000013\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":196000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000013\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":196000,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000016\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":196000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000016\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/event_inquiries?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 798d006123d07e1d",
+   "POST datenbank.test/rest/v1/v2_payments?select=* 2b42ef4676016710",
+   "POST datenbank.test/rest/v1/rpc/get_next_order_number d4760c9968068b1c",
+   "PATCH datenbank.test/rest/v1/v2_events?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa b6d99ddc75ce72dd",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?id=eq.00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa ed156b5209d789a3",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?event_id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa&id=neq.00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa 9fb756951489b395",
+   "POST datenbank.test/functions/v1/create-lexoffice-invoice 5cf020da0fbc2b91",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 6250c369a088d69b",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa e214d2ae254957a8",
+   "POST datenbank.test/rest/v1/activity_logs bd8c8704842cdea3",
+   "POST api.resend.com/emails a3fd059887b8ebe2",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox fc1792f026aaba48",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 4cb745617bcc0fa5",
+   "POST datenbank.test/rest/v1/activity_logs 4647b1c4ac617dbc",
+   "POST api.resend.com/emails fcf4caf0de2bdfb1",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 66cb491ae16ce509",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa bb2a91cbc637693b",
+   "POST datenbank.test/rest/v1/activity_logs 3561a7d4b9ae9eb6",
+   "POST api.resend.com/emails a81d09887d46de0c",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox bcc35f6a461c52bd"
+  ]
+ },
+ "Angebot, Anzahlung": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":39200,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"deposit\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000007\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000010\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000010\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000013\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":39200,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000013\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000016\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":39200,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000016\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/event_inquiries?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 8c19806b563f7e70",
+   "POST datenbank.test/rest/v1/v2_payments?select=* 76f28a47a3cd9458",
+   "POST datenbank.test/rest/v1/rpc/get_next_order_number d4760c9968068b1c",
+   "PATCH datenbank.test/rest/v1/v2_events?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa e271e2335e1afac6",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?id=eq.00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa ed156b5209d789a3",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?event_id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa&id=neq.00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa 9fb756951489b395",
+   "POST datenbank.test/functions/v1/create-lexoffice-invoice 5cf020da0fbc2b91",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 33910e477eaf276d",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa eb59754301ab5dcc",
+   "POST datenbank.test/rest/v1/activity_logs af46bf13efbaed30",
+   "POST api.resend.com/emails 518a0a6a8758b0e1",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox a235ceb2a5112953",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa eaf225100b2cea54",
+   "POST datenbank.test/rest/v1/activity_logs 485baef288e1c8e0",
+   "POST api.resend.com/emails fa54876b20326829",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 2cea45aed83b5f8d",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 28b78946f9541856",
+   "POST datenbank.test/rest/v1/activity_logs b9fe3ac7de3e2bf5",
+   "POST api.resend.com/emails 35e09889aa36b603",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox a353dee21dc99479"
+  ]
+ },
+ "Angebot mit Optionen, Anzahlung": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":29400,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":29400,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"deposit\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000007\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":29400,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000011\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000011\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":29400,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000014\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":29400,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000014\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":29400,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000017\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":29400,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000017\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/event_inquiries?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 71edaf745f28f168",
+   "PATCH datenbank.test/rest/v1/event_inquiries?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 774fc58e873f2814",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?id=eq.00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa&event_id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 6de2280f5c0357bb",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?id=eq.00000006-aaaa-4aaa-8aaa-aaaaaaaaaaaa 9fb756951489b395",
+   "POST datenbank.test/rest/v1/v2_payments?select=id 56c747b0c128a661",
+   "POST datenbank.test/rest/v1/rpc/get_next_order_number d4760c9968068b1c",
+   "PATCH datenbank.test/rest/v1/v2_events?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 416c5868af150852",
+   "POST datenbank.test/functions/v1/create-lexoffice-downpayment-invoice a65d1ccd583878fe",
+   "POST datenbank.test/rest/v1/activity_logs 859c483bcf90fef6",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox ffa0cba680af7aea",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa a29fc03e82b5a690",
+   "POST datenbank.test/rest/v1/activity_logs 76f06e3499da6629",
+   "POST api.resend.com/emails cc74b2225c832d56",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 1f9e336a76b229a5",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa f9d8242799c9afd7",
+   "POST datenbank.test/rest/v1/activity_logs a7599f7e2c04c9ec",
+   "POST api.resend.com/emails eb2eb3be1420c958",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 4767ac1bb436b348",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 74b0d9206375860e",
+   "POST datenbank.test/rest/v1/activity_logs 7db10f7fa6b27eb9",
+   "POST api.resend.com/emails 195f53e5619ff09c",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 0a99127ad4d63ff4"
+  ]
+ },
+ "Angebot mit Optionen, voll bezahlt": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":147000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"full\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000007\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000011\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000011\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000014\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":147000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000014\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000017\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":147000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000017\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/event_inquiries?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 7a017f5931d01ce0",
+   "PATCH datenbank.test/rest/v1/event_inquiries?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 774fc58e873f2814",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?id=eq.00000005-aaaa-4aaa-8aaa-aaaaaaaaaaaa&event_id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 6de2280f5c0357bb",
+   "PATCH datenbank.test/rest/v1/v2_offer_options?id=eq.00000006-aaaa-4aaa-8aaa-aaaaaaaaaaaa 9fb756951489b395",
+   "POST datenbank.test/rest/v1/v2_payments?select=id 2e2e6aa41c1f9043",
+   "POST datenbank.test/rest/v1/rpc/get_next_order_number d4760c9968068b1c",
+   "PATCH datenbank.test/rest/v1/v2_events?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 416c5868af150852",
+   "POST datenbank.test/functions/v1/create-manual-invoice 2b979fbd46614237",
+   "POST datenbank.test/rest/v1/activity_logs 46ed1bda1cc0696f",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 20e253644f945992",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 87de0b4ad10e92bc",
+   "POST datenbank.test/rest/v1/activity_logs dc617ebc408d96e2",
+   "POST api.resend.com/emails 7c265c702fc2c41c",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 64db62e71a9ebf2e",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa b40e124c81cec27a",
+   "POST datenbank.test/rest/v1/activity_logs a66951c3e8742424",
+   "POST api.resend.com/emails 9fdee7c1ad091260",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 454bbf3900a9d23c",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 7959a745e57077af",
+   "POST datenbank.test/rest/v1/activity_logs 2924b3d9617dfcf7",
+   "POST api.resend.com/emails abcde8b4a60b390c",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 9549ab12743dd8a6"
+  ]
+ },
+ "Zahlungsplan, Anzahlung": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":39200,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"deposit\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000008\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000011\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000011\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000013\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":39200,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000013\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":39200,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000015\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":39200,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000015\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/event_payments?id=eq.00000007-aaaa-4aaa-8aaa-aaaaaaaaaaaa 2d791ca423b73c93",
+   "POST datenbank.test/rest/v1/activity_logs 2b9a6dd144ab3bdd",
+   "POST datenbank.test/functions/v1/create-lexoffice-downpayment-invoice d06db1018d4e5ef5",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 9ad6e3bbcb5fb521",
+   "POST api.resend.com/emails 525fdad034139dae",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox b3397119d39234d2",
+   "PATCH datenbank.test/rest/v1/event_payments?id=eq.00000007-aaaa-4aaa-8aaa-aaaaaaaaaaaa f7cfc8f12f9e164e",
+   "POST api.resend.com/emails 0ee8b7860e800ca6",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 2cea45aed83b5f8d",
+   "POST api.resend.com/emails 53eb38d6488545ac",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 73342a548c468ce0"
+  ]
+ },
+ "Zahlungsplan, Restzahlung": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":156800,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":156800,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"final\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000008\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":156800,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000011\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000011\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":156800,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000013\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":156800,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000013\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":156800,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000015\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":156800,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000015\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/event_payments?id=eq.00000007-aaaa-4aaa-8aaa-aaaaaaaaaaaa 2d791ca423b73c93",
+   "POST datenbank.test/rest/v1/activity_logs 61230b7150fa50c8",
+   "POST datenbank.test/functions/v1/create-lexoffice-final-invoice ccc0aecba6f7a5e1",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 6561ff3e61a29170",
+   "POST api.resend.com/emails 357676cc2da3d296",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 6f5712cde6a81d0d",
+   "PATCH datenbank.test/rest/v1/event_payments?id=eq.00000007-aaaa-4aaa-8aaa-aaaaaaaaaaaa f7cfc8f12f9e164e",
+   "POST api.resend.com/emails 7db3a5c2df71bc61",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 0943021fa45cbff8",
+   "POST api.resend.com/emails 5ab8409d737b2440",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 78fb0a6013765551"
+  ]
+ },
+ "Zahlungslink pro Person": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":205800,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_cs_live_000001_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"cs_live_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":205800,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"prepayment\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000008\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":205800,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000014\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000014\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":205800,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000017\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":205800,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000017\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":205800,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000020\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":205800,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000020\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "POST datenbank.test/rest/v1/v2_payments?select=id c4fb0e16f0f543d7",
+   "PATCH datenbank.test/rest/v1/v2_events?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa 889709fe1a119bef",
+   "POST datenbank.test/rest/v1/v2_guest_adjustments eab78a2f25448c84",
+   "POST datenbank.test/rest/v1/activity_logs b5fcfcc9317c9e29",
+   "POST datenbank.test/functions/v1/create-lexoffice-final-invoice ccc0aecba6f7a5e1",
+   "POST datenbank.test/rest/v1/activity_logs f88e980990a61729",
+   "POST datenbank.test/functions/v1/send-payment-confirmation-v2 ec1fc4a7deca7df5",
+   "POST api.resend.com/emails 1a2f4579af3930c2",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 473945cd98f775d3",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000009-aaaa-4aaa-8aaa-aaaaaaaaaaaa 35978187ee3dbf44",
+   "POST datenbank.test/rest/v1/activity_logs 80d91fe3a6392980",
+   "POST api.resend.com/emails 849344989bccbf19",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 06bf53f310421273",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000009-aaaa-4aaa-8aaa-aaaaaaaaaaaa 18819ce5bd8557ac",
+   "POST datenbank.test/rest/v1/activity_logs 90edb5a297b3c338",
+   "POST api.resend.com/emails f6e4f61a500a4dd0",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox a14f4c79f63c81e6",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000009-aaaa-4aaa-8aaa-aaaaaaaaaaaa 710b6d3df13bd55d",
+   "POST datenbank.test/rest/v1/activity_logs 9647bc8c85fccf35",
+   "POST api.resend.com/emails f8eb946d23c7573e",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 47050ecdf62adb85"
+  ]
+ },
+ "Restzahlung über Zahlungslink": {
+  "antworten": [
+   {
+    "ereignis": "bezahlt",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Teilerstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Resterstattung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   },
+   {
+    "ereignis": "Rückbuchung",
+    "status": 200,
+    "body": {
+     "received": true
+    }
+   }
+  ],
+  "uebergaben": [
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"order_cs_live_000001_cs_live_000001\",\"orderNumber\":\"session-cs_live_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"cs_live_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":147000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-14T10:00:00.000Z\",\"paymentType\":\"full\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000009\",\"providerTransactionId\":\"pi_000001\",\"status\":\"succeeded\",\"txnKind\":\"charge\"}}",
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000014\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":1000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-15T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000014\",\"providerTransactionId\":\"re_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"karin.muster@example.com\",\"customerName\":\"Karin Muster\",\"deliveryEventId\":\"refund_evt_000017\",\"orderNumber\":\"charge-ch_000001\",\"phone\":\"+49 89 000000\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":147000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-16T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000017\",\"providerTransactionId\":\"ch_000001\",\"status\":\"succeeded\",\"txnKind\":\"refund\"}}",
+   "{\"amountTotalCents\":147000,\"customerEmail\":\"\",\"customerName\":\"\",\"deliveryEventId\":\"dispute_evt_000020\",\"orderNumber\":\"dispute-dp_000001\",\"sourceOrderId\":\"pi_000001\",\"sourceSystem\":\"events-storia-v1\",\"transaction\":{\"amountCents\":147000,\"currency\":\"eur\",\"occurredAt\":\"2026-12-17T10:00:00.000Z\",\"provider\":\"stripe\",\"providerEventId\":\"evt_000020\",\"providerTransactionId\":\"dp_000001\",\"status\":\"succeeded\",\"txnKind\":\"chargeback\"}}"
+  ],
+  "wirkungen": [
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa b841ad48eb004167",
+   "PATCH datenbank.test/rest/v1/v2_events?id=eq.00000003-aaaa-4aaa-8aaa-aaaaaaaaaaaa d78cc74f4112d780",
+   "POST datenbank.test/rest/v1/v2_guest_adjustments 9bceb0aee32595bb",
+   "POST datenbank.test/rest/v1/activity_logs 99409ebbcc64fc25",
+   "POST datenbank.test/functions/v1/create-lexoffice-final-invoice ccc0aecba6f7a5e1",
+   "POST datenbank.test/functions/v1/send-payment-confirmation-v2 a65d1ccd583878fe",
+   "POST datenbank.test/rest/v1/activity_logs 956cf365c6899fe6",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 343b997d377be9d1",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 87de0b4ad10e92bc",
+   "POST datenbank.test/rest/v1/activity_logs dc617ebc408d96e2",
+   "POST api.resend.com/emails 7c265c702fc2c41c",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox c0aa84b5541c5d49",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa b40e124c81cec27a",
+   "POST datenbank.test/rest/v1/activity_logs a66951c3e8742424",
+   "POST api.resend.com/emails 9fdee7c1ad091260",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 4ebdb5f0286d86bd",
+   "PATCH datenbank.test/rest/v1/v2_payments?id=eq.00000008-aaaa-4aaa-8aaa-aaaaaaaaaaaa 7959a745e57077af",
+   "POST datenbank.test/rest/v1/activity_logs 2924b3d9617dfcf7",
+   "POST api.resend.com/emails abcde8b4a60b390c",
+   "POST datenbank.test/rest/v1/maestro_handoff_outbox 18b03fb5529d825f"
+  ]
+ },
  "Gutschein-Altkauf": {
   "antworten": [
    {
