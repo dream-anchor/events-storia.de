@@ -45,7 +45,6 @@ const COPY = {
     reference: "Bestellnummer oder Gutscheincode",
     referenceHint: "Zum Beispiel GK-26-00012 (Geschenkkorb) oder den Code auf Ihrem Gutschein. Haben Sie beides nicht zur Hand, beschreiben Sie den Vertrag kurz (z. B. Bestelldatum und Betrag).",
     email: "E-Mail-Adresse für die Eingangsbestätigung",
-    optional: "freiwillig",
     orderDate: "Bestelldatum",
     partial: "Nur einen Teil des Vertrags widerrufen?",
     partialHint: "Leer lassen, wenn Sie den ganzen Vertrag widerrufen. Sonst angeben, welchen Teil (z. B. einen von zwei Geschenkkörben).",
@@ -85,7 +84,6 @@ const COPY = {
     reference: "Order number or voucher code",
     referenceHint: "For example GK-26-00012 (gift basket) or the code on your voucher. If you have neither to hand, briefly describe the contract (e.g. order date and amount).",
     email: "Email address for the acknowledgement of receipt",
-    optional: "optional",
     orderDate: "Order date",
     partial: "Withdraw from only part of the contract?",
     partialHint: "Leave empty to withdraw from the whole contract. Otherwise state which part (e.g. one of two gift baskets).",
@@ -274,12 +272,12 @@ const VertragWiderrufen = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="wr-date">{t.orderDate} ({t.optional})</Label>
+                  <Label htmlFor="wr-date">{t.orderDate}</Label>
                   <Input id="wr-date" type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} className="max-w-xs" />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="wr-partial">{t.partial} ({t.optional})</Label>
+                  <Label htmlFor="wr-partial">{t.partial}</Label>
                   <Textarea id="wr-partial" maxLength={1000} rows={3} aria-describedby="wr-partial-hint" value={partial} onChange={(e) => setPartial(e.target.value)} />
                   <p id="wr-partial-hint" className="text-xs text-muted-foreground">{t.partialHint}</p>
                 </div>

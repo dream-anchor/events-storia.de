@@ -92,3 +92,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gsf *, .gsf *::before, .gsf *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Pflichtfelder (Antoine 14.12.2026) */
+.gsf .pflicht { color: var(--gsf-primary); font-weight: 700; }
+.gsf .pflicht-hinweis { margin: 0 0 12px; font-size: 13px; color: var(--gsf-text-2); }
