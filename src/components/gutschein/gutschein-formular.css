@@ -1,0 +1,81 @@
+/* Gutschein-Kaufformular (MAESTRO-Modus). Wörtlich aus dem freigegebenen Mockup übernommen:
+   docs/mockups/gutschein/03-shop-formular.html, mockup.css und gutschein.css (maestro-cloud, Branch feat/gutschein-mockups),
+   Stand 14.12.2026. Nur der Rahmen der Mockup-Seite (Navigation, Überschrift, Beispieldaten-Hinweis, "Storia · Shop"-Kopf,
+   zweite Erklär-Kachelreihe) fehlt.
+
+   Scoping: alles unter .gsf, die Farbvariablen heißen --gsf-* (die Seite benutzt --primary u. a. für ihre eigenen Farben
+   und darf davon nichts abbekommen). Das Mockup nimmt "Manrope nur, falls lokal installiert, sonst Systemschrift":
+   dieselbe Schriftliste, keine Webfonts. */
+
+.gsf {
+  --gsf-primary: #c2410c; --gsf-primary-hover: #a8380a; --gsf-primary-container: #fae6d3; --gsf-on-primary-container: #7c2d12;
+  --gsf-bg: #f4efe6; --gsf-card: #fff; --gsf-card-border: #efe8da; --gsf-text: #262119; --gsf-text-2: #6f675a; --gsf-text-3: #9a9080;
+  --gsf-line: #e3dbcb; --gsf-surface-low: #fbf6ec; --gsf-surface-high: #efe8da; --gsf-pille: #f0eae0; --gsf-danger: #b23b32; --gsf-danger-bg: #f8e7e4;
+  --gsf-sidebar: #4a2511; --gsf-shadow: 0 8px 16px -8px rgba(45, 38, 26, .14);
+  color: var(--gsf-text); font: 14px/1.5 Manrope, "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* Mockup-Seite: body { padding: 32px 24px } */
+  padding: 32px 24px;
+}
+/* Die Seite setzt für Überschriften, Beschriftungen und Bedienelemente eigene Schriften und Gewichte (Tailwind base):
+   hier gilt, was das Mockup an Schrift erbt bzw. als Browser-Vorgabe hat. */
+.gsf h3, .gsf label, .gsf button, .gsf input, .gsf select, .gsf textarea { font-family: inherit; }
+.gsf h3 { font-weight: 700; }
+.gsf ::placeholder { color: #757575; opacity: 1; }
+
+.gsf .ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: middle; }
+.gsf .ic.klein { width: 16px; height: 16px; }
+.gsf .ic.gross { width: 24px; height: 24px; }
+.gsf .muted { color: var(--gsf-text-2); }
+.gsf .klein-text { font-size: 12px; }
+.gsf .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; font: 600 14px Manrope, "Segoe UI", system-ui, sans-serif; min-height: 40px; padding: 0 16px; border-radius: 8px; background: var(--gsf-primary); color: #fff; text-decoration: none; white-space: nowrap; }
+.gsf .klick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.gsf .klick button, .gsf .klick .tab { min-height: 40px; border: 1px solid var(--gsf-line); background: #fff; border-radius: 8px; padding: 0 16px; font: 600 13px Manrope, "Segoe UI", system-ui, sans-serif; color: var(--gsf-text-2); cursor: pointer; }
+.gsf .klick button.on { background: var(--gsf-primary-container); color: var(--gsf-on-primary-container); border-color: var(--gsf-primary-container); }
+.gsf .shop-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 32px; align-items: start; max-width: 1240px; margin: 0 auto; }
+.gsf .shop-seite { background: var(--gsf-bg); border-radius: 14px; border: 1px solid var(--gsf-line); padding: 32px; }
+.gsf .schritt { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.gsf .schritt > .nr { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: var(--gsf-primary); }
+.gsf .schritt h3 { margin: 0; font-size: 18px; }
+.gsf .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.gsf .wahl { position: relative; border: 2px solid var(--gsf-line); border-radius: 14px; background: #fff; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit; }
+.gsf .wahl.on { border-color: var(--gsf-primary); box-shadow: 0 0 0 3px rgba(194, 65, 12, .18); }
+.gsf .wahl .mini { pointer-events: none; border-radius: 8px; overflow: hidden; }
+.gsf .wahl .t { font-weight: 700; padding: 0 4px 4px; display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.gsf .wahl .haken { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--gsf-primary); color: #fff; display: none; place-items: center; }
+.gsf .wahl.on .haken { display: grid; }
+.gsf .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.gsf .chip { min-height: 48px; padding: 0 20px; border: 2px solid var(--gsf-line); background: #fff; border-radius: 99px; font: 700 16px Manrope, "Segoe UI", system-ui, sans-serif; cursor: pointer; color: var(--gsf-text); }
+.gsf .chip.on { border-color: var(--gsf-primary); background: var(--gsf-primary-container); color: var(--gsf-on-primary-container); }
+.gsf .eingabe-feld { display: flex; flex-direction: column; gap: 4px; }
+.gsf .eingabe-feld label { font-size: 13px; font-weight: 700; }
+.gsf .eingabe-feld .hilfe { color: var(--gsf-text-2); font-size: 12px; }
+.gsf .eingabe-feld input, .gsf .eingabe-feld textarea, .gsf .eingabe-feld select { min-height: 48px; border: 1px solid #b9ae98; border-radius: 8px; padding: 0 12px; font: 500 16px Manrope, "Segoe UI", system-ui, sans-serif; color: var(--gsf-text); background: #fff; width: 100%; }
+.gsf .eingabe-feld textarea { padding: 12px; min-height: 112px; resize: vertical; line-height: 1.5; }
+.gsf .eingabe-feld input:focus, .gsf .eingabe-feld textarea:focus, .gsf .eingabe-feld select:focus { outline: 2px solid rgba(194, 65, 12, .45); outline-offset: 1px; border-color: var(--gsf-primary); }
+.gsf .zwei-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gsf .zaehler { text-align: right; font-size: 12px; color: var(--gsf-text-2); }
+.gsf .vorschau-spalte { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
+.gsf .vorschau-rahmen { background: #e9e2d3; border: 1px solid var(--gsf-line); border-radius: 14px; padding: 24px; display: flex; justify-content: center; }
+.gsf .vorschau-rahmen .gs { box-shadow: 0 16px 32px -16px rgba(0, 0, 0, .4); }
+.gsf .vorschau-a4 { width: min(100%, 420px); }
+.gsf .vorschau-screen { width: min(100%, 560px); }
+.gsf .zusammenfassung { background: #fff; border: 1px solid var(--gsf-card-border); border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; box-shadow: var(--gsf-shadow); }
+.gsf .zusammenfassung .sum { font-size: 22px; font-weight: 800; }
+.gsf .btn.gross { min-height: 56px; font-size: 16px; padding: 0 32px; border-radius: 99px; }
+
+/* Zusätzlich zum Mockup (rechtlich nötig): AGB-Zustimmung und Hinweis zur Zahlung, eingebettet in die Zusammenfassung */
+.gsf .zusammenfassung { flex-wrap: wrap; }
+.gsf .agb { flex: 0 0 100%; display: flex; gap: 12px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--gsf-text-2); padding-bottom: 12px; border-bottom: 1px solid var(--gsf-card-border); }
+.gsf .agb input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--gsf-primary); cursor: pointer; }
+.gsf .agb label { cursor: pointer; }
+.gsf .agb a { color: var(--gsf-text); text-decoration: underline; text-underline-offset: 2px; }
+.gsf .zahlhinweis { flex: 0 0 100%; font-size: 12px; color: var(--gsf-text-2); }
+.gsf .btn:disabled { opacity: .6; cursor: default; }
+
+@media (max-width: 1000px) {
+  .gsf .shop-layout { grid-template-columns: 1fr; }
+  .gsf .vorschau-spalte { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gsf *, .gsf *::before, .gsf *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
