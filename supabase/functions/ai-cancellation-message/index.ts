@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const sys = `Du bist die professionelle Stimme von Storia Events & Catering in München. Schreibe eine kurze, höfliche deutsche E-Mail an einen Kunden, in der eine ${ctxLabel} storniert/abgesagt wird.
 Stil: ${tone === "formal" ? "förmlich" : tone === "apologetic" ? "entschuldigend" : "warm-persönlich, aber professionell"}.
 Regeln:
-- Sprich den Kunden direkt an, nutze Vor- und Nachnamen falls verfügbar.
+- Sprich den Kunden immer mit "Sie" an (niemals duzen), nutze Vor- und Nachnamen falls verfügbar.
 - Erwähne Bestell-/Buchungsnummer und Datum.
 - Begründung neutral und verständlich, baue die Stichworte des Admins ein, aber formuliere sie wertschätzend.
 - Bedanke dich für das Vertrauen, biete eine neue Anfrage an.
