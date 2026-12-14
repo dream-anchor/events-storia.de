@@ -1,0 +1,149 @@
+/* Gutschein-Vorschau (Kaufseite, MAESTRO-Modus). Wörtlich aus dem freigegebenen Mockup übernommen:
+   docs/mockups/gutschein/gutschein.css (maestro-cloud, Branch feat/gutschein-mockups), Stand 14.12.2026.
+   Einzige Änderungen, alle freigegeben: Logo statt Schriftzug "Storia" (ohne Claim darunter), Ausstellerzeile unter dem
+   Rechtstext, Akzentfarbe als Variable --akzent (Mockup: #c2410c).
+
+   Scoping: jede Regel beginnt mit einer Klasse mit Präfix gs- (nur im Markup von GutscheinVorschau.tsx vorhanden),
+   nichts wirkt auf den Rest der Seite. Maße in der Einheit u (A4 = 1 % der Breite, Bildschirm = 1,25 %), skaliert mit der
+   Breite des Containers (Container-Query-Einheit cqw). Schriften wie im Mockup: Newsreader und Manrope nur, falls lokal
+   installiert, sonst Systemschrift; keine Webfonts. */
+
+/* ---------- Gutschein ---------- */
+.gs { container-type: inline-size; width: 100%; --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: Manrope, "Segoe UI", system-ui, -apple-system, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.gs-skala { position: relative; overflow: hidden; width: 100%; font-family: var(--sans); }
+.gs-a4 .gs-skala { --u: 1cqw; aspect-ratio: 210 / 297; }
+.gs-screen .gs-skala { --u: 1.25cqw; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 1.5); }
+.gs-deko { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gs-in { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; }
+.gs-a4 .gs-in { inset: calc(var(--u) * 15) calc(var(--u) * 15); }
+.gs-leer { opacity: .5; font-style: italic; }
+.gs-lab { font-size: calc(var(--u) * 1.6); letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+/* Logo statt Schriftzug (PDF: 11u hoch; Festlich auf weißer Platte mit goldenem Ring wie der QR-Code, sonst frei) */
+.gs-logo { display: flex; justify-content: center; line-height: 0; margin-bottom: calc(var(--u) * 1.5); }
+.gs-logo-platte { display: inline-flex; line-height: 0; }
+.gs-logo img { display: block; width: auto; max-width: none; height: calc(var(--u) * 11); }
+.gs-festlich .gs-logo-platte { background: #fff; padding: calc(var(--u) * 1.8); margin: calc(var(--u) * .5); border-radius: calc(var(--u) * 1); box-shadow: 0 0 0 calc(var(--u) * .5) #d9b872; }
+.gs-schlicht .gs-logo img, .gs-geburtstag .gs-logo img { mix-blend-mode: multiply; }
+.gs-kopf { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.5); }
+.gs-titel { font-family: var(--serif); font-size: calc(var(--u) * 5.4); line-height: 1.05; }
+.gs-anlass { font-size: calc(var(--u) * 2.1); }
+.gs-fuer { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .6); max-width: 100%; }
+.gs-name { font-family: var(--serif); font-size: calc(var(--u) * 6.2); line-height: 1.1; overflow-wrap: anywhere; }
+.gs-widmung { margin: 0; max-width: calc(var(--u) * 62); font-family: var(--serif); font-style: italic; font-size: calc(var(--u) * 2.4); line-height: 1.5; overflow-wrap: anywhere; }
+.gs-betrag { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .6); }
+.gs-betrag b { font-family: var(--serif); font-weight: 500; font-size: calc(var(--u) * 14); line-height: 1; letter-spacing: -.02em; }
+.gs-von { display: flex; gap: calc(var(--u) * 1.5); align-items: baseline; font-family: var(--serif); font-size: calc(var(--u) * 2.8); justify-content: center; flex-wrap: wrap; }
+.gs-fuss { display: flex; align-items: center; gap: calc(var(--u) * 3); text-align: left; }
+.gs-qr { position: relative; width: calc(var(--u) * 25); flex: none; line-height: 0; border-radius: calc(var(--u) * 1); overflow: hidden; }
+.gs-qr .qr { width: 100%; height: auto; display: block; }
+.gs-muster { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-18deg); background: rgba(255, 255, 255, .9); color: #b23b32; border: 2px solid #b23b32; font: 800 calc(var(--u) * 2.4) var(--sans); letter-spacing: .12em; text-transform: uppercase; padding: calc(var(--u) * .4) calc(var(--u) * 1.2); border-radius: 4px; }
+.gs-codebox { display: flex; flex-direction: column; gap: calc(var(--u) * 1); max-width: calc(var(--u) * 42); }
+.gs-code { font-family: var(--mono); font-size: calc(var(--u) * 2.7); letter-spacing: .04em; font-weight: 700; }
+.gs-einl { font-size: calc(var(--u) * 1.75); line-height: 1.4; }
+.gs-gueltig { font-size: calc(var(--u) * 1.6); line-height: 1.4; border: 1px dashed currentColor; padding: calc(var(--u) * .8) calc(var(--u) * 2); border-radius: 4px; opacity: .85; }
+
+/* Bildschirm-Format (E-Mail, Karte): zweispaltig */
+.gs-screen .gs-in { inset: calc(var(--u) * 6.5) calc(var(--u) * 7) calc(var(--u) * 8.5); display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: auto auto auto 1fr auto auto; grid-template-areas: "logo betrag" "kopf fuss" "fuer fuss" "widm fuss" "von fuss" "gue gue"; text-align: left; align-items: start; justify-items: start; column-gap: calc(var(--u) * 4); row-gap: calc(var(--u) * 1.2); }
+.gs-screen .gs-logo { grid-area: logo; justify-content: flex-start; margin-bottom: 0; }
+.gs-screen .gs-logo img { height: calc(var(--u) * 6.5); }
+.gs-screen.gs-festlich .gs-logo-platte { padding: calc(var(--u) * 1.1); margin: calc(var(--u) * .3); border-radius: calc(var(--u) * .7); box-shadow: 0 0 0 calc(var(--u) * .3) #d9b872; }
+.gs-screen .gs-betrag { grid-area: betrag; align-items: flex-end; justify-self: end; }
+.gs-screen .gs-betrag b { font-size: calc(var(--u) * 8); }
+.gs-screen .gs-kopf { grid-area: kopf; align-items: flex-start; gap: calc(var(--u) * .6); }
+.gs-screen .gs-titel { font-size: calc(var(--u) * 3.4); }
+.gs-screen .gs-anlass { font-size: calc(var(--u) * 1.8); }
+.gs-screen .gs-fuer { grid-area: fuer; align-items: flex-start; }
+.gs-screen .gs-name { font-size: calc(var(--u) * 4); }
+.gs-screen .gs-widmung { grid-area: widm; font-size: calc(var(--u) * 1.7); max-width: none; align-self: center; }
+.gs-screen .gs-von { grid-area: von; font-size: calc(var(--u) * 2.1); justify-content: flex-start; }
+.gs-screen .gs-fuss { grid-area: fuss; flex-direction: column; align-items: stretch; gap: calc(var(--u) * 1.5); justify-self: end; width: calc(var(--u) * 21); }
+.gs-screen .gs-qr { width: 100%; }
+.gs-screen .gs-codebox { max-width: none; gap: calc(var(--u) * .6); }
+.gs-screen .gs-code { font-size: calc(var(--u) * 1.7); }
+.gs-screen .gs-einl { display: none; }
+.gs-screen .gs-gueltig { grid-area: gue; justify-self: stretch; text-align: center; padding: calc(var(--u) * .5) calc(var(--u) * 1.5); font-size: calc(var(--u) * 1.6); }
+.gs-screen .gs-lab { font-size: calc(var(--u) * 1.6); }
+
+/* Gestaltung 1: festlich (dunkles Braun, Gold) */
+.gs-festlich .gs-skala { background: radial-gradient(ellipse at 50% 28%, #5b2e16 0%, #3b1c0c 62%, #2c1408 100%); color: #f6ecd6; }
+.gs-festlich .gs-lab { color: #d9b872; }
+.gs-festlich .gs-titel { color: #e7cb8e; }
+.gs-festlich .gs-titel { font-style: italic; }
+.gs-festlich .gs-anlass { letter-spacing: .22em; text-transform: uppercase; font-weight: 700; color: #f6ecd6; font-size: calc(var(--u) * 1.8); }
+.gs-festlich .gs-betrag b { color: #e7cb8e; }
+.gs-festlich .gs-gueltig { border-color: rgba(217, 184, 114, .6); color: #eadcc0; }
+.gs-festlich .gs-code { color: #f6ecd6; }
+.gs-festlich .gs-qr { box-shadow: 0 0 0 calc(var(--u) * .5) #d9b872; }
+
+/* Gestaltung 2: schlicht-elegant (Papierweiß, feine Linien) */
+.gs-schlicht .gs-skala { background: #fffdf8; color: #17110b; }
+.gs-schlicht .gs-lab { color: #6f675a; }
+.gs-schlicht .gs-titel { font-weight: 400; letter-spacing: .01em; }
+.gs-schlicht .gs-anlass { font-family: var(--serif); font-style: italic; color: var(--akzent); font-size: calc(var(--u) * 2.8); }
+.gs-schlicht .gs-name { font-weight: 400; }
+.gs-schlicht .gs-betrag b { font-weight: 400; }
+.gs-schlicht .gs-gueltig { border-color: #c9bb99; color: #5b5346; }
+.gs-schlicht .gs-qr { box-shadow: 0 0 0 1px #c9bb99; }
+.gs-schlicht.gs-screen .gs-anlass { font-size: calc(var(--u) * 2.2); }
+
+/* Gestaltung 3: Geburtstag/Anlass (warm, Farbflächen, Konfetti) */
+.gs-geburtstag .gs-skala { background: #fbf1e1; color: #3a2a1c; }
+.gs-geburtstag.gs-a4 .gs-in { inset: calc(var(--u) * 11) calc(var(--u) * 11); background: #fff; border-radius: calc(var(--u) * 3); padding: calc(var(--u) * 6) calc(var(--u) * 5); box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(74, 37, 17, .12); }
+.gs-geburtstag.gs-screen .gs-in { inset: calc(var(--u) * 4.5) calc(var(--u) * 5); background: #fff; border-radius: calc(var(--u) * 2.5); padding: calc(var(--u) * 3) calc(var(--u) * 4); }
+.gs-geburtstag .gs-lab { color: #6f675a; }
+.gs-geburtstag .gs-kopf { flex-direction: column-reverse; }
+.gs-geburtstag .gs-titel { font-family: var(--sans); font-weight: 800; text-transform: uppercase; letter-spacing: .2em; font-size: calc(var(--u) * 2.2); color: var(--akzent); }
+.gs-geburtstag .gs-anlass { font-family: var(--serif); font-style: italic; color: #4a2511; font-size: calc(var(--u) * 7.2); line-height: 1.05; }
+.gs-geburtstag.gs-screen .gs-anlass { font-size: calc(var(--u) * 4.4); }
+.gs-geburtstag.gs-screen .gs-titel { font-size: calc(var(--u) * 1.7); }
+.gs-geburtstag .gs-betrag b { color: var(--akzent); font-family: var(--sans); font-weight: 800; }
+.gs-geburtstag .gs-gueltig { border-color: #c9bfac; color: #5b5346; }
+.gs-geburtstag .gs-qr { box-shadow: 0 0 0 1px #e3dbcb; }
+
+/* lange Eingaben und Korrekturen (Mockup, unveränderte Reihenfolge) */
+/* lange Eingaben: Schrift kleiner statt abschneiden (Kartenformat ist fest) */
+.gs-screen.gs-wlang .gs-widmung { font-size: calc(var(--u) * 1.3); line-height: 1.4; }
+.gs-screen.gs-nlang .gs-name { font-size: calc(var(--u) * 3.6); }
+.gs-screen.gs-nlang .gs-von { font-size: calc(var(--u) * 2.1); }
+.gs-screen.gs-alang .gs-titel { font-size: calc(var(--u) * 3.6); }
+.gs-a4.gs-wlang .gs-widmung { font-size: calc(var(--u) * 2); }
+.gs-a4.gs-nlang .gs-name { font-size: calc(var(--u) * 4.6); }
+.gs-screen .gs-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
+.gs-titel, .gs-anlass, .gs-von span { overflow-wrap: anywhere; max-width: 100%; }
+.gs-screen.gs-nlang .gs-name { font-size: calc(var(--u) * 3); line-height: 1.05; }
+.gs-screen.gs-alang .gs-titel { font-size: calc(var(--u) * 3); }
+.gs-screen.gs-wlang .gs-widmung { font-size: calc(var(--u) * 1.2); line-height: 1.35; }
+/* Kartenformat wächst bei langem Text mit (5:4 bleibt Mindesthöhe), statt Text abzuschneiden oder zu überlagern */
+.gs-screen .gs-skala { aspect-ratio: auto; min-height: 80cqw; }
+.gs-screen .gs-in { position: relative; inset: auto; margin: calc(var(--u) * 6.5) calc(var(--u) * 7) calc(var(--u) * 8.5); min-height: calc(80cqw - var(--u) * 15); grid-template-rows: auto auto auto 1fr auto auto; }
+.gs-screen .gs-deko { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gs-screen.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 3.8); }
+.gs-screen.gs-geburtstag.gs-alang .gs-anlass { font-size: calc(var(--u) * 3); }
+
+/* Ohne Name und/oder Widmung: Zeilen entfallen, Rest bekommt mehr Luft und Gewicht */
+.gs-a4.gs-ohnename.gs-ohnetext .gs-betrag b { font-size: calc(var(--u) * 17); }
+.gs-a4.gs-ohnename.gs-ohnetext:not(.gs-geburtstag) .gs-titel { font-size: calc(var(--u) * 6.4); }
+.gs-a4.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 8.4); }
+.gs-a4.gs-ohnename.gs-ohnetext:not(.gs-geburtstag) .gs-in { padding: calc(var(--u) * 3) 0; }
+.gs-screen.gs-ohnetext .gs-in { grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; }
+.gs-screen.gs-ohnetext .gs-fuer { align-self: center; }
+.gs-screen.gs-ohnename.gs-ohnetext .gs-in { grid-template-areas: "logo betrag" "kopf fuss" "von fuss" "gue gue"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.gs-screen.gs-ohnename.gs-ohnetext .gs-kopf { align-self: center; gap: calc(var(--u) * 1); }
+.gs-screen.gs-ohnename.gs-ohnetext:not(.gs-geburtstag) .gs-titel { font-size: calc(var(--u) * 4.6); }
+.gs-screen.gs-ohnename.gs-ohnetext:not(.gs-geburtstag) .gs-anlass { font-size: calc(var(--u) * 2.2); }
+.gs-screen.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 5.4); }
+.gs-screen.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-titel { font-size: calc(var(--u) * 2); }
+.gs-screen.gs-ohnename.gs-ohnetext:not(.gs-geburtstag) .gs-titel { font-size: calc(var(--u) * 3.9); overflow-wrap: normal; }
+.gs-screen.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 4.6); }
+
+/* Rechtstext (freigegeben): eigene kleine Zeile unter „Einlösbar im Restaurant.“ */
+.gs-gueltig { max-width: 100%; text-align: center; }
+.gs-gueltig b { display: block; margin-bottom: calc(var(--u) * .4); }
+.gs-recht { display: block; font-size: calc(var(--u) * 1.35); line-height: 1.4; text-wrap: pretty; }
+.gs-a4 .gs-gueltig { padding: calc(var(--u) * 1.2) calc(var(--u) * 2.5); }
+.gs-screen .gs-recht { font-size: calc(var(--u) * 1.1); line-height: 1.35; }
+.gs-screen .gs-gueltig { padding: calc(var(--u) * .7) calc(var(--u) * 1.5); }
+.gs-a4.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-betrag b { font-size: calc(var(--u) * 14); }
+.gs-a4.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 7.2); }
+.gs-aussteller { display: block; margin-top: calc(var(--u) * .7); font-size: calc(var(--u) * 1.35); line-height: 1.4; text-wrap: pretty; }
+.gs-screen .gs-aussteller { font-size: calc(var(--u) * 1.1); line-height: 1.35; margin-top: calc(var(--u) * .4); }
