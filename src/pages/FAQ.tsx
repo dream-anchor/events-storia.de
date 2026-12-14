@@ -68,7 +68,7 @@ const faqCategories: FAQCategory[] = [
         answer: "Ja, alle Allergene und Zusatzstoffe sind in unserer Speisekarte und auf der Website gekennzeichnet. Bei speziellen Unverträglichkeiten oder Allergien kontaktieren Sie uns bitte vorab, damit wir Sie individuell beraten können."
       },
       {
-        question: "Bietet ihr auch glutenfreie Gerichte an?",
+        question: "Bieten Sie auch glutenfreie Gerichte an?",
         answer: "Einige unserer Gerichte sind von Natur aus glutenfrei (z.B. bestimmte Antipasti, Salate). Bitte teilen Sie uns Ihre Anforderungen bei der Bestellung mit, damit wir passende Optionen für Sie auswählen können."
       },
       {
@@ -114,7 +114,7 @@ const faqCategories: FAQCategory[] = [
         answer: "Sie können direkt über unseren Online-Shop bestellen, uns per E-Mail (info@events-storia.de) kontaktieren oder telefonisch unter +49 89 51519696 erreichen. Für größere Events empfehlen wir eine persönliche Beratung."
       },
       {
-        question: "Wie viel Vorlaufzeit braucht ihr für eine Bestellung?",
+        question: "Wie viel Vorlaufzeit brauchen Sie für eine Bestellung?",
         answer: "Catering im Online-Shop benötigt in der Regel mindestens 24 Stunden Vorlauf; Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Pizza liefern wir mit mindestens einer Stunde Vorlauf. Für größere Events und individuelle Menüs empfehlen wir eine Anfrage mindestens 1–2 Wochen im Voraus."
       },
       {
@@ -156,7 +156,7 @@ const faqCategories: FAQCategory[] = [
         answer: "Ja! Das Ristorante STORIA kann für private Events gemietet werden – von kleinen Gruppen bis zur exklusiven Nutzung des gesamten Restaurants. Besuchen Sie unsere Events-Seite für Details oder kontaktieren Sie uns direkt."
       },
       {
-        question: "Bietet ihr Full-Service-Catering mit Personal?",
+        question: "Bieten Sie Full-Service-Catering mit Personal an?",
         answer: "Für größere Events bieten wir auf Anfrage Full-Service-Catering mit Servicepersonal, Aufbau und Abbau. Kontaktieren Sie uns für ein individuelles Angebot."
       }
     ]
@@ -169,11 +169,11 @@ const faqCategories: FAQCategory[] = [
         answer: "Ja, für größere Events bieten wir professionelles Servicepersonal an. Die Kosten richten sich nach Dauer, Personenzahl und Umfang des Services. Sprechen Sie uns bei der Bestellung darauf an."
       },
       {
-        question: "Stellt ihr Equipment wie Geschirr oder Wärmeplatten?",
+        question: "Stellen Sie Equipment wie Geschirr oder Wärmeplatten bereit?",
         answer: "Auf Anfrage können wir Equipment wie Warmhalteplatten, Servierschalen oder Besteck bereitstellen. Diese werden separat berechnet. Standard-Catering wird in hochwertigen Einweg- oder Mehrwegbehältern geliefert."
       },
       {
-        question: "Holt ihr das Leihequipment wieder ab?",
+        question: "Holen Sie das Leihequipment wieder ab?",
         answer: "Ja, Leihequipment wird nach dem Event zu einem vereinbarten Termin wieder abgeholt. Die Rückholung ist in der Leihgebühr enthalten."
       }
     ]
@@ -186,7 +186,7 @@ const faqCategories: FAQCategory[] = [
         answer: "Online bezahlen Sie über unseren Zahlungsdienstleister Stripe – per Kreditkarte, Apple Pay, Google Pay, Klarna oder SEPA-Lastschrift. Firmenkunden können, soweit angeboten, über Billie auf Rechnung zahlen; es gilt das von Billie im Bestellprozess angezeigte Zahlungsziel. Welche Zahlungsarten zur Verfügung stehen, sehen Sie im Bestellprozess bzw. im Angebot. Vor Ort im Restaurant akzeptieren wir außerdem Bargeld und Karte."
       },
       {
-        question: "Benötigt ihr eine Anzahlung?",
+        question: "Benötigen Sie eine Anzahlung?",
         answer: "Für Veranstaltungen und individuelle Catering-Angebote kann eine Anzahlung anfallen. Höhe und Fälligkeit stehen im jeweiligen Angebot; die Anzahlung wird mit dem Gesamtpreis verrechnet."
       },
       {
@@ -207,7 +207,7 @@ const faqCategories: FAQCategory[] = [
         answer: "Telefonische Beratung ist am besten außerhalb der Hauptgeschäftszeiten (vor 12 Uhr oder nach 14 Uhr). Alternativ können Sie uns jederzeit per E-Mail kontaktieren, und wir rufen Sie gerne zurück."
       },
       {
-        question: "Bietet ihr eine Verkostung vor der Buchung an?",
+        question: "Bieten Sie eine Verkostung vor der Buchung an?",
         answer: "Für größere Events (z.B. Hochzeiten, große Firmenfeiern) bieten wir nach Absprache eine Verkostung im Restaurant an. Kontaktieren Sie uns für Details und Terminvereinbarung."
       }
     ]
