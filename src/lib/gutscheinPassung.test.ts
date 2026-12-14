@@ -11,7 +11,9 @@ import {
   MIN_NAME_STUFE_0,
   passeAn,
   SCHRITT,
+  verkleinert,
   WIDMUNG_FAKTOREN,
+  ZUSATZ_STUFEN,
   type Passung,
   type ZeilenElement,
 } from "./gutscheinPassung";
@@ -126,20 +128,66 @@ test("Reihenfolge: in jeder Verdichtungsstufe erst alle Widmungsgrößen, dann d
   assert.equal(aufrufe.length, 6);
 });
 
-test("ohne Widmung: je Verdichtungsstufe genau ein Versuch", () => {
-  const { a, aufrufe } = aufgabe({ hatWidmung: false, passtAb: () => false });
+test("ohne Widmung: je Verdichtungsstufe genau ein Versuch, bevor die Zusatzstufen beginnen", () => {
+  // passt erst, wenn alles kleiner ist als in der letzten PDF-Stufe
+  const { a, aufrufe } = aufgabe({ hatWidmung: false, passtAb: (p) => p.logo < LOGO_FAKTOREN[2] - 1e-9 });
   passeAn(a);
-  assert.equal(aufrufe.length, 3);
+  assert.deepEqual(aufrufe.slice(0, 3).map((p) => p.logo), [...LOGO_FAKTOREN]);
+  // danach die kleinste Zusatzstufe und die Halbierung dazwischen
+  assert.ok(aufrufe.length <= 3 + 1 + Math.ceil(Math.log2(ZUSATZ_STUFEN)), `${aufrufe.length} Messungen`);
+  assert.ok(aufrufe.length > 3);
 });
 
-test("passt nichts: die kleinste Stufe bleibt (Betrag auf 10 u gedeckelt, Widmung 1,6 u, Logo 7,5 u)", () => {
+/** Die letzte (kleinste) PDF-Stufe, wenn nichts passt: Betrag auf 10 u gedeckelt, Widmung 1,6 u, Logo 7,5 u, Name und Anlass an der Untergrenze. */
+function letztePdfStufe(): Passung {
   const { a } = aufgabe({ hatWidmung: true, name: 9, anlass: 9, von: 9, passtAb: () => false });
-  const p = passeAn(a);
+  return verkleinert(passeAn(a), 1 / Math.pow(SCHRITT, ZUSATZ_STUFEN));
+}
+
+test("letzte PDF-Stufe: Betrag auf 10 u gedeckelt, Widmung 1,6 u, Logo 7,5 u, Name und Anlass an der Untergrenze", () => {
+  const p = letztePdfStufe();
   nah(p.widmung, 1.6 / 2.4);
   nah(p.logo, 7.5 / 11);
   nah(p.betrag, BETRAG_DECKEL_U / 14);
-  assert.equal(p.name, MIN_NAME_AB_STUFE_1);
-  assert.equal(p.anlass, MIN_ANLASS);
+  nah(p.name, MIN_NAME_AB_STUFE_1);
+  nah(p.anlass, MIN_ANLASS);
+});
+
+test("Zusatzstufen: erst nach allen PDF-Stufen, alle Größen gleichmäßig mal 0,92^n, erster passender Schritt", () => {
+  const ausgang = letztePdfStufe();
+  const grenze = ausgang.betrag * Math.pow(SCHRITT, 5);
+  const { a, aufrufe } = aufgabe({ hatWidmung: true, name: 9, anlass: 9, von: 9, passtAb: (p) => p.betrag <= grenze + 1e-9 });
+  const p = passeAn(a);
+  const z = Math.pow(SCHRITT, 5);
+  nah(p.betrag, ausgang.betrag * z);
+  nah(p.name, ausgang.name * z);
+  nah(p.anlass, ausgang.anlass * z);
+  nah(p.von, ausgang.von * z);
+  nah(p.logo, ausgang.logo * z);
+  nah(p.widmung, ausgang.widmung * z);
+  // 3 PDF-Stufen mal 5 Widmungsgrößen ohne Erfolg, erst danach wird gleichmäßig verkleinert
+  assert.ok(aufrufe.slice(0, 15).every((q) => q.betrag >= ausgang.betrag - 1e-9));
+  assert.ok(aufrufe.slice(15).every((q) => q.betrag <= ausgang.betrag + 1e-9));
+});
+
+test("Zusatzstufen: passt nichts, bleibt die kleinste Zusatzstufe (0,92^24 der letzten PDF-Stufe)", () => {
+  const ausgang = letztePdfStufe();
+  const { a } = aufgabe({ hatWidmung: true, name: 9, anlass: 9, von: 9, passtAb: () => false });
+  const p = passeAn(a);
+  const z = Math.pow(SCHRITT, ZUSATZ_STUFEN);
+  nah(p.widmung, ausgang.widmung * z);
+  nah(p.logo, ausgang.logo * z);
+  nah(p.betrag, ausgang.betrag * z);
+  nah(p.name, ausgang.name * z);
+  nah(p.anlass, ausgang.anlass * z);
+});
+
+test("Zusatzstufen: Halbierung findet denselben Schritt wie schrittweises Probieren", () => {
+  for (let ziel = 1; ziel <= ZUSATZ_STUFEN; ziel += 1) {
+    const grenze = (7.5 / 11) * Math.pow(SCHRITT, ziel) + 1e-9;
+    const { a } = aufgabe({ hatWidmung: false, passtAb: (p) => p.logo <= grenze });
+    nah(passeAn(a).logo, (7.5 / 11) * Math.pow(SCHRITT, ziel));
+  }
 });
 
 test("Betragdeckel richtet sich nach der Wunschgröße: ohne Name und Widmung 17 u", () => {

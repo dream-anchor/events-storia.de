@@ -7,6 +7,10 @@
  * sind dieselben, nur die Messung ist eine andere. Diese Datei kennt weder React noch das DOM (Messung kommt von außen), damit
  * die Stufen ohne Browser prüfbar sind.
  *
+ * Eine Abweichung vom PDF, ausdrücklich gewollt (Antoine 14.12.2026: es wird in der Regel auf A4 gedruckt, das Layout darf nicht
+ * mitwachsen): Das PDF zeichnet die letzte Stufe auch dann, wenn sie überläuft. Die Vorschau führt die Leiter darüber hinaus weiter
+ * (Zusatzstufen), bis alles in das feste Format passt.
+ *
  * Maße sind Faktoren auf die Wunschgröße des jeweiligen Elements (1 = Größe des freigegebenen Mockups, 0,5 = halb so groß).
  * Die Wunschgrößen des PDFs in u (1 u = 1 % der A4-Breite): Anlass 7,2 (Geburtstag) / 1,8 (Festlich) / 2,8 (Schlicht), Name 6,2,
  * von 2,8, Betrag 14 (17 ohne Name und Widmung), Widmung 2,4, Logo 11 hoch.
@@ -47,6 +51,14 @@ export interface Passung {
 }
 export const GRUNDMASS: Passung = { anlass: 1, name: 1, von: 1, betrag: 1, logo: 1, widmung: 1 };
 
+/**
+ * Zusatzstufen NACH der PDF-Leiter (nur hier, das PDF hört bei seiner letzten Stufe auf): das Kartenformat ist fest (A4 hoch bzw. 5:4
+ * für E-Mail und Bildschirm) und wächst nie mit. Passt auch die letzte PDF-Stufe nicht, wird weiter verkleinert, statt dass etwas
+ * abgeschnitten wird oder sich überlagert: alle Größen der letzten PDF-Stufe mal 0,92^n, höchstens `ZUSATZ_STUFEN` Schritte
+ * (0,92^24 = 0,135).
+ */
+export const ZUSATZ_STUFEN = 24;
+
 /** Die drei Texte, deren Zeilenzahl gemessen wird. */
 export type ZeilenElement = "anlass" | "name" | "von";
 
@@ -83,9 +95,16 @@ export interface PassungsAufgabe {
   passt: (passung: Passung) => boolean;
 }
 
+/** Alle Größen einer Passung mal `z` (Zusatzstufen: die Stufe bleibt, nur die Schrift wird insgesamt kleiner). */
+export function verkleinert(p: Passung, z: number): Passung {
+  return { anlass: p.anlass * z, name: p.name * z, von: p.von * z, betrag: p.betrag * z, logo: p.logo * z, widmung: p.widmung * z };
+}
+
 /**
  * Sucht die erste Stufe, auf der alles passt: je Verdichtungsstufe zuerst Anlass, Name und von einpassen, dann die Widmung
- * von groß nach klein. Passt keine Stufe, bleibt die letzte (kleinste) stehen, wie im PDF ("letzte Stufe, auch wenn es überläuft").
+ * von groß nach klein (das ist die Leiter des PDFs). Passt keine dieser Stufen, geht es über das PDF hinaus weiter: die letzte
+ * PDF-Stufe, alle Größen mal 0,92^n, erster passender Schritt n (gesucht mit Halbierung, mit kleinerer Schrift passt es nie schlechter).
+ * Passt auch das nicht, bleibt die kleinste Zusatzstufe stehen.
  */
 export function passeAn(a: PassungsAufgabe): Passung {
   let letzte: Passung = GRUNDMASS;
@@ -104,5 +123,16 @@ export function passeAn(a: PassungsAufgabe): Passung {
       if (a.passt(letzte)) return letzte;
     }
   }
-  return letzte;
+  // Zusatzstufen: Ausgangspunkt ist die letzte (kleinste) PDF-Stufe
+  const ausgang = letzte;
+  const stufe = (n: number) => verkleinert(ausgang, Math.pow(SCHRITT, n));
+  if (!a.passt(stufe(ZUSATZ_STUFEN))) return stufe(ZUSATZ_STUFEN);
+  let nein = 0; // bekannt: passt nicht (die letzte PDF-Stufe)
+  let ja = ZUSATZ_STUFEN; // passt
+  while (ja - nein > 1) {
+    const mitte = Math.floor((nein + ja) / 2);
+    if (a.passt(stufe(mitte))) ja = mitte;
+    else nein = mitte;
+  }
+  return stufe(ja);
 }
