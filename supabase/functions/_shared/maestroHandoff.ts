@@ -52,7 +52,12 @@ export interface MaestroOrderPayload {
   livemode?: boolean;
 }
 
-/** Gestaltung des Gutscheins (Vertrag Shop -> MAESTRO § 1). Leere Angaben fehlen, das Objekt selbst darf leer sein. */
+/**
+ * Gestaltung des Gutscheins (Vertrag Shop -> MAESTRO § 1). Leere Angaben fehlen, das Objekt selbst darf leer sein.
+ * Datenschutz: alles außer `design` sind personenbezogene Freitexte; sie werden 30 Tage nach erfolgreicher Zustellung aus der Outbox
+ * entfernt (scrub_maestro_handoff_outbox, Migration 20261214120000). Neues Freitext-Feld hier = auch dort in die Feldliste
+ * aufnehmen; die Ratsche _shared/outboxBereinigung_test.ts schlägt sonst an.
+ */
 export interface MaestroVoucher {
   design?: string;
   occasion?: string;
