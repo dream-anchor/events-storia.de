@@ -96,3 +96,12 @@ export function ausgestelltAmText(jetzt: Date): string {
   const teile = Object.fromEntries(BERLIN.formatToParts(jetzt).map((t) => [t.type, t.value]));
   return `${teile.day}.${teile.month}.${teile.year}`;
 }
+
+/**
+ * "Gültig bis" wie auf dem gedruckten Gutschein: 31.12. des dritten Jahres nach der Ausstellung (Verjährungsfrist, §§ 195, 199 BGB).
+ * Rechnet wie der Shop beim Anlegen des Gutscheins (`computeValidUntil` in supabase/functions/create-voucher-checkout: UTC-Jahr + 3);
+ * MAESTRO druckt dieses Datum als `31.12.2029`. Ausgestellt am 13.12.2026 ergibt `31.12.2029`.
+ */
+export function gueltigBisText(jetzt: Date): string {
+  return `31.12.${jetzt.getUTCFullYear() + 3}`;
+}

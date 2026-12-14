@@ -7,6 +7,7 @@ import {
   formatEuro,
   gedruckterAnlass,
   GRENZEN,
+  gueltigBisText,
   parseBetragCents,
   STANDARD_ANLASS,
   vorschauBetragCents,
@@ -63,4 +64,10 @@ test("Datum: Berliner Kalendertag", () => {
   assert.equal(ausgestelltAmText(new Date("2026-12-14T12:00:00Z")), "14.12.2026");
   // 23:30 UTC am Silvester ist in Berlin schon der 1. Januar
   assert.equal(ausgestelltAmText(new Date("2026-12-31T23:30:00Z")), "01.01.2027");
+});
+
+test("Gültig bis: 31.12. des dritten Jahres nach der Ausstellung, wie auf dem gedruckten Gutschein", () => {
+  assert.equal(gueltigBisText(new Date("2026-12-13T10:00:00Z")), "31.12.2029");
+  assert.equal(gueltigBisText(new Date("2027-01-01T00:00:00Z")), "31.12.2030");
+  assert.equal(gueltigBisText(new Date("2026-12-31T23:59:59Z")), "31.12.2029");
 });
