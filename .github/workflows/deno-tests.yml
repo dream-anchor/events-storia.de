@@ -1,0 +1,52 @@
+# Deno-Tests der Supabase Edge Functions (Preis-, Steuer-, Termin-, Stripe-, Webhook- und Gutschein-Logik).
+# Trigger: Pull Request und Push auf main, aber nur wenn sich etwas ändert, das diese Tests betrifft.
+# Läuft komplett ohne Secrets, Netz-Zugriffe auf Stripe/Supabase/Resend/MAESTRO sind in den Tests durch Attrappen ersetzt
+# (siehe supabase/functions/_tests/umgebung.ts). Die Edge Functions selbst werden über Lovable ausgespielt, nicht hier.
+name: Deno Tests (Supabase Functions)
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/**"
+      - "supabase/tests/**" # Paritätstests Client <-> Server liegen hier
+      - "src/lib/**" # werden von supabase/tests und supabase/functions/_shared/*_test.ts importiert
+      - "src/integrations/supabase/types.ts" # Spaltenliste der Test-Umgebung (_tests/umgebung.ts)
+      - ".github/workflows/deno-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/**"
+      - "supabase/tests/**"
+      - "src/lib/**"
+      - "src/integrations/supabase/types.ts"
+      - ".github/workflows/deno-tests.yml"
+
+permissions:
+  contents: read
+
+# Je Ref ein Lauf; ein neuer Push auf denselben PR bricht den laufenden ab. Auf main wird nie abgebrochen.
+concurrency:
+  group: deno-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deno-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # --node-modules-dir=none: Im Repo-Root liegt eine package.json (Vite-Frontend). Ohne dieses Flag erwartet Deno ein
+      # installiertes node_modules und findet `npm:pdf-lib` (voucher-pdf.ts) nicht; so kommt es aus dem globalen Deno-Cache.
+      # --no-lock: kein deno.lock im Repo, Deno soll keins anlegen.
+      # --allow-all: die Tests lesen Dateien (src/integrations/supabase/types.ts) und laden std von deno.land.
+      - name: Deno-Tests ausführen
+        run: deno test --allow-all --no-lock --node-modules-dir=none supabase/functions/ supabase/tests/

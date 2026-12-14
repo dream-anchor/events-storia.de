@@ -126,7 +126,14 @@ Deno.test("Terminregeln: 24 h Vorlauf, Pizza 1 h + Zeitfenster, Wochenend-Frist,
   assertEquals(checkOrderSchedule({ ...base, date: "2026-12-02", time: "10:00" }, now), "schedule_too_early");
   assertEquals(checkOrderSchedule({ ...base, date: "2026-12-01", time: "11:00" }, now), "schedule_lead_time");
   assertEquals(checkOrderSchedule({ ...base, date: "2026-12-02", time: "12:00" }, now), null);
-  assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "11:00" }, now), "schedule_pizza_window");
+  // Pizza-Abholung: täglich 11:00-22:00 durchgehend (Inhaber 05.12.2026, #47) -> 11:00 liegt im Fenster, scheitert hier nur an der 1-h-Vorlaufzeit
+  assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "11:00" }, now), "schedule_pizza_lead_time");
+  assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "13:00" }, now), null); // keine Mittagspause mehr
+  assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "22:30" }, now), "schedule_pizza_window");
+  // Pizza-Lieferung behält ihre Fenster (12:00-14:30 / 18:00-22:30): 11:00 und die Pause dazwischen liegen außerhalb
+  assertEquals(checkOrderSchedule({ ...base, isPickup: false, isPizzaOnly: true, date: "2026-12-02", time: "11:00" }, now), "schedule_pizza_window");
+  assertEquals(checkOrderSchedule({ ...base, isPickup: false, isPizzaOnly: true, date: "2026-12-02", time: "16:00" }, now), "schedule_pizza_window");
+  assertEquals(checkOrderSchedule({ ...base, isPickup: false, isPizzaOnly: true, date: "2026-12-02", time: "12:00" }, now), null);
   assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "12:00" }, new Date("2026-12-01T10:30:00Z")), "schedule_pizza_lead_time");
   assertEquals(checkOrderSchedule({ ...base, isPizzaOnly: true, date: "2026-12-01", time: "18:00" }, now), null);
   // Samstag 05.12. Lieferung: Frist Donnerstag 03.12. 23:59
