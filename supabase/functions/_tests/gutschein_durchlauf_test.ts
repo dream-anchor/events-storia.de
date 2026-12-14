@@ -249,6 +249,39 @@ for (const alt of [false, true]) {
   });
 }
 
+for (const umgekehrt of [false, true]) {
+  durchlauf(`(2) Zwei Teilerstattungen in derselben Sekunde${umgekehrt ? ", umgekehrt zugestellt" : ""}: jede wird gemeldet`, async () => {
+    schalter("an");
+    const session = await kaufUndBezahlung(NEUES_FORMULAR);
+    await stelleEreignisZu(ereignis("checkout.session.completed", session));
+    const ereignisse = [1000, 1000, 2500].map((betrag) => ereignis("charge.refunded", erstatte(session.payment_intent, betrag)));
+    for (const roh of umgekehrt ? ereignisse.reverse() : ereignisse) assertEquals((await stelleEreignisZu(roh)).status, 200);
+    const t = outbox().slice(1).map((z) => JSON.parse(z.raw_body).transaction);
+    assertEquals(t.map((x) => [x.providerTransactionId, x.amountCents]).sort(), [["re_000001", 1000], ["re_000002", 1000], ["re_000003", 2500]]);
+  });
+}
+
+durchlauf("(2) Erstattung ist bei der Wiederholung schon gescheitert: 200, nicht als Erstattung gemeldet, Hinweis an den Betrieb", async () => {
+  schalter("an");
+  const session = await kaufUndBezahlung(NEUES_FORMULAR);
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  uhr.vor(60);
+  const roh = ereignis("charge.refunded", erstatte(session.payment_intent, 5000));
+  welt.stripe.ausfall = "netz";
+  assertEquals((await stelleEreignisZu(roh)).status, 500);
+  welt.stripe.ausfall = null;
+  welt.meldungen = [];
+  welt.stripe.erstattungen[0].status = "failed";
+  uhr.vor(3600);
+  assertEquals((await stelleEreignisZu(roh)).status, 200);
+  assertEquals([outbox().length, welt.meldungen.map((m) => m.severity)], [1, ["error"]]);
+
+  // Eine frühere, gültige Erstattung wird nicht an ihrer Stelle gemeldet, eine spätere für sich.
+  uhr.vor(60);
+  assertEquals((await stelleEreignisZu(ereignis("charge.refunded", (welt.stripe.charges.get("ch_000001").amount_refunded = 0, erstatte(session.payment_intent, 5000))))).status, 200);
+  assertEquals(JSON.parse(outbox()[1].raw_body).transaction.providerTransactionId, "re_000002");
+});
+
 // ─── (3) Wiederholung und Fehler mitten in der Verarbeitung ──────────────
 const ARTEN = ["vorher", "nachher", "abbruch"] as const;
 

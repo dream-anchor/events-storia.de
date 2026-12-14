@@ -63,6 +63,8 @@ export const welt = {
   tabellen: {} as Record<string, Zeile[]>,
   stripe: {} as StripeStand,
   aufrufe: [] as Aufruf[],
+  /** Protokollzeilen der Handler. */
+  protokoll: [] as string[],
   unerwartet: [] as string[],
   meldungen: [] as { source: string; severity: string; message: string }[],
   /** Was MAESTRO angenommen hat: deliveryEventId -> Rohtext. */
@@ -78,6 +80,7 @@ export function setzeZurueck(): void {
   welt.tabellen = Object.fromEntries(Object.keys(EINDEUTIG).map((t) => [t, []]));
   welt.stripe = { sessions: new Map(), zahlungen: new Map(), charges: new Map(), erstattungen: [], ausfall: null };
   welt.aufrufe = [];
+  welt.protokoll = [];
   welt.unerwartet = [];
   welt.meldungen = [];
   welt.maestro = { angenommen: new Map(), verstoesse: [], antwort: null };
@@ -601,7 +604,9 @@ export function durchlauf(name: string, fn: () => Promise<void>): void {
     sanitizeResources: false,
     fn: async () => {
       const { log, warn, error } = console;
-      if (!Deno.env.get("DURCHLAUF_PROTOKOLL")) console.log = console.warn = console.error = () => {};
+      if (!Deno.env.get("DURCHLAUF_PROTOKOLL")) {
+        console.log = console.warn = console.error = (...teile: unknown[]) => void welt.protokoll.push(teile.join(" "));
+      }
       try {
         setzeZurueck();
         await fn();

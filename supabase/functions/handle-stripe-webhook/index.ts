@@ -134,7 +134,7 @@ serve(async (req) => {
       // Vor allen Nebenwirkungen: ist der Kauf nicht ladbar, wiederholt Stripe das ganze Ereignis (500).
       const { kauf: gutschein, hinweis } = await findeGutscheinKauf(supabase, stripe, { paymentIntent: charge.payment_intent, charge: charge.id, metadaten: charge.metadata });
       await meldeGutscheinHinweis(hinweis);
-      if (gutschein) await uebergebeGutscheinErstattung(supabase, stripe, gutschein, charge, event);
+      if (gutschein) await meldeGutscheinHinweis((await uebergebeGutscheinErstattung(supabase, stripe, gutschein, charge, event)).hinweis);
       await handleChargeRefunded(supabase, charge);
       if (!gutschein) await maestroEnqueueRefund(supabase, charge, event.id);
     } else if (event.type === "charge.dispute.created") {

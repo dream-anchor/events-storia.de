@@ -424,28 +424,54 @@ async function meldeGegenbuchung(
   }));
 }
 
+type Erstattung = { id: string; amount: number; created: number; status?: string | null };
+
+const gescheitert = (r: Erstattung) => r.status === "failed" || r.status === "canceled";
+
+/**
+ * Welche Erstattung gehört zum Ereignis? Es nennt sie nicht, aber seine Charge trägt die Summe aller Erstattungen bis dahin:
+ * gesucht ist die, mit der die laufende Summe diesen Stand erreicht. Der Zeitstempel allein (Sekunden) trennt zwei schnelle
+ * Teilerstattungen nicht. Gescheiterte zählen erst im zweiten Durchgang mit, weil sie damals noch in der Summe stehen konnten.
+ * Passt keine Summe, gilt die neueste gültige.
+ */
+function erstattungZumEreignis(liste: Erstattung[], summe: number | undefined, bis: number): Erstattung | undefined {
+  // Stripe liefert die neueste zuerst; umgedreht bleibt die Reihenfolge auch innerhalb einer Sekunde erhalten.
+  const alle = liste.filter((r) => r.created <= bis).reverse().sort((a, b) => a.created - b.created);
+  const gueltige = alle.filter((r) => !gescheitert(r));
+  for (const kandidaten of [gueltige, alle]) {
+    let laufend = 0;
+    const treffer = kandidaten.find((r) => (laufend += r.amount) === summe);
+    if (treffer) return treffer;
+  }
+  return gueltige.at(-1) ?? alle.at(-1);
+}
+
 /**
  * Erstattung. Gemeldet wird die einzelne Erstattung mit eigener Id und eigenem Betrag, nicht die Summe an der Charge: sonst
  * kollidiert die zweite Teilerstattung in MAESTRO. Fehlt die Liste im Ereignis (neuere API-Versionen), wird sie geladen.
+ * Ist die Erstattung bis zur Wiederholung des Ereignisses gescheitert, ging kein Geld zurück: nur ein Hinweis, keine Buchung.
  */
 export async function uebergebeGutscheinErstattung(
   db: Datenbank,
   stripe: StripeLeser,
   kauf: GutscheinKauf,
-  charge: { id: string; currency?: string | null; refunds?: unknown },
+  charge: { id: string; currency?: string | null; amount_refunded?: number; refunds?: unknown },
   ereignis: Ereignis,
-): Promise<void> {
-  type Erstattung = { id: string; amount: number; created: number; status?: string | null };
-  const mitgeliefert = (charge.refunds as { data?: Erstattung[] } | null | undefined)?.data;
-  const liste: Erstattung[] = mitgeliefert?.length
-    ? mitgeliefert
+): Promise<{ hinweis?: string }> {
+  const mitgeliefert = charge.refunds as { data?: Erstattung[]; has_more?: boolean } | null | undefined;
+  const liste: Erstattung[] = mitgeliefert?.data?.length && !mitgeliefert.has_more
+    ? mitgeliefert.data
     : (await lade(`Erstattungen zu ${charge.id}`, true, () => stripe.refunds.list({ charge: charge.id, limit: 100 }))).data;
-  // Neueste zuerst; eine spätere Erstattung (Wiederholung des Ereignisses) gehört zu einem anderen Ereignis.
-  const erstattung = liste
-    .filter((r) => r.created <= ereignis.created && r.status !== "failed" && r.status !== "canceled")
-    .sort((a, b) => b.created - a.created)[0];
+  const erstattung = erstattungZumEreignis(liste, charge.amount_refunded, ereignis.created);
   if (!erstattung) throw new GutscheinUebergabeError(`Erstattung zu ${charge.id} nicht gefunden`);
+  if (gescheitert(erstattung)) {
+    return {
+      hinweis: `Gutschein ${kauf.orderNumber}: Erstattung ${erstattung.id} ist bei Stripe gescheitert (${erstattung.status}), es ging kein Geld zurück. ` +
+        "Bitte prüfen, ob der Gutschein in MAESTRO den richtigen Stand hat.",
+    };
+  }
   await meldeGegenbuchung(db, kauf, ereignis, "refund", { id: erstattung.id, amount: erstattung.amount, currency: charge.currency });
+  return {};
 }
 
 /**
