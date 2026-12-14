@@ -302,6 +302,64 @@ durchlauf("(3) Dasselbe Ereignis zweimal gleichzeitig: eine Meldung, beide Antwo
   assertEquals([arten(), outbox()[0].status], [["charge"], "pending"]);
 });
 
+/**
+ * Führt `a` und `b` auf derselben Datenbank in jeder Verschränkung aus, bei der die zweite Verarbeitung vollständig zwischen zwei
+ * Aufrufen der ersten läuft. Antworten mit 500 werden wie von Stripe wiederholt. Danach prüft `fertig` den Endstand.
+ */
+async function jedeVerschraenkung(vorbereiten: () => Promise<[string, string]>, fertig: (wo: string) => void): Promise<void> {
+  for (const getauscht of [false, true]) {
+    for (let stelle = 1, erreicht = true; erreicht; stelle++) {
+      setzeZurueck();
+      const paar = await vorbereiten();
+      const [a, b] = getauscht ? [paar[1], paar[0]] : paar;
+      const antworten: { status: number }[] = [];
+      erreicht = false;
+      let nr = 0;
+      welt.schleuse = () => {
+        if (++nr !== stelle) return undefined;
+        erreicht = true;
+        welt.schleuse = null;
+        return stelleEreignisZu(b, false).then((r) => void antworten.push(r));
+      };
+      antworten.push(await stelleEreignisZu(a));
+      welt.schleuse = null;
+      if (!erreicht) break;
+      const wo = `${getauscht ? "b vor a" : "a vor b"}, Stelle ${stelle}`;
+      for (const roh of [a, b]) {
+        uhr.vor(3600);
+        assertEquals((await stelleEreignisZu(roh)).status, 200, wo);
+      }
+      fertig(wo);
+      assertEquals(welt.unerwartet, [], wo);
+    }
+  }
+}
+
+durchlauf("(3) H1: unbezahlt und bezahlt gleichzeitig, der bezahlte Gutschein geht in keiner Verschränkung verloren", async () => {
+  let faelle = 0;
+  await jedeVerschraenkung(async () => {
+    schalter("an");
+    const session = await kaufUndBezahlung(NEUES_FORMULAR, false);
+    const offen = ereignis("checkout.session.completed", session);
+    return [offen, ereignis("checkout.session.async_payment_succeeded", schliesseAb(session.id, KUNDE))];
+  }, (wo) => {
+    faelle++;
+    const zustellbar = outbox().filter((z) => z.status === "pending").map((z) => JSON.parse(z.raw_body));
+    assertEquals(zustellbar.length, outbox().length, `${wo}: ${outbox().map((z) => z.status)}`);
+    assertEquals(zustellbar.filter((p) => p.transaction && p.voucher.design === "festlich").length, 1, wo);
+    assertEquals(gutschein().status, "paid", wo);
+  });
+  assert(faelle >= 8);
+});
+
+durchlauf("(3) H1: zwei verschiedene Ereignisse zur selben bezahlten Session gleichzeitig: ein zustellbarer Eintrag", async () => {
+  await jedeVerschraenkung(async () => {
+    schalter("an");
+    const session = await kaufUndBezahlung(NEUES_FORMULAR);
+    return [ereignis("checkout.session.completed", session), ereignis("checkout.session.async_payment_succeeded", session)];
+  }, (wo) => assertEquals(outbox().map((z) => z.status), ["pending"], wo));
+});
+
 durchlauf("(3) Zustellung: jede Störung an jeder Stelle, MAESTRO verbucht genau einmal dieselben Bytes", async () => {
   // Der minütliche Aufruf: so lange, bis nichts mehr offen ist.
   await jedeStoerung(async () => {

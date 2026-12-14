@@ -139,18 +139,19 @@ const zeitpunkt = (e: Ereignis) => new Date(e.created * 1000).toISOString();
 const kennung = (v: unknown): string | null =>
   typeof v === "string" && v ? v : (v as { id?: string } | null | undefined)?.id ?? null;
 
-async function holeEintrag(db: Datenbank, deliveryEventId: string): Promise<{ hatZahlung: boolean } | null> {
-  const { data, error } = await db.from("maestro_handoff_outbox").select("id, payload").eq("delivery_event_id", deliveryEventId).maybeSingle();
+async function istEingereiht(db: Datenbank, deliveryEventId: string): Promise<boolean> {
+  const { data, error } = await db.from("maestro_handoff_outbox").select("id").eq("delivery_event_id", deliveryEventId).maybeSingle();
   if (error) throw new GutscheinUebergabeError(`Outbox nicht lesbar: ${error.message}`);
-  return data ? { hatZahlung: Boolean(data.payload?.transaction) } : null;
+  return Boolean(data);
 }
 
 async function reiheEin(db: Datenbank, payload: MaestroOrderPayload): Promise<void> {
-  // Schon eingereiht: nie neu bauen. Ein abweichender Inhalt würde den wartenden Eintrag auf 'conflict' setzen.
-  if (await holeEintrag(db, payload.deliveryEventId)) return;
+  // Gleiche Id = gleicher Vorgang: der erste Eintrag gilt. Auch wer gleichzeitig ankommt, darf ihn nicht auf 'conflict' setzen,
+  // sonst würde er nie zugestellt.
+  if (await istEingereiht(db, payload.deliveryEventId)) return;
   let ergebnis;
   try {
-    ergebnis = await enqueueMaestroHandoff(db, payload);
+    ergebnis = await enqueueMaestroHandoff(db, payload, "behalten");
   } catch (err) {
     throw new GutscheinUebergabeError(`Gutschein ${payload.orderNumber} nicht eingereiht: ${fehlertext(err)}`);
   }
@@ -172,7 +173,8 @@ export interface GutscheinSession {
 
 /**
  * Meldet Bestellung und Zahlung eines Gutscheins, jede Meldung mit `voucher` (§ 1), und setzt danach die Vormerkung auf
- * bezahlt. Unbezahlte Session: nur die Bestellung. Wird sie später bezahlt, folgt eine eigene Zahlungsmeldung.
+ * bezahlt. Unbezahlte Session: nur die Bestellung, unter eigener Id. "Unbezahlt" und "bezahlt" können gleichzeitig eintreffen und
+ * dürfen sich nie einen Eintrag teilen.
  * Rückgabe: Hinweis für das Protokoll, falls etwas fehlte, das den Gutschein nicht verhindert.
  */
 export async function uebergebeGutscheinKauf(db: Datenbank, session: GutscheinSession, ereignis: Ereignis): Promise<{ hinweis?: string }> {
@@ -182,11 +184,10 @@ export async function uebergebeGutscheinKauf(db: Datenbank, session: GutscheinSe
   if (!handoffEnabled()) throw new GutscheinUebergabeError(`Gutschein ${bestellnummer}: MAESTRO_HANDOFF_ENABLED ist aus`);
 
   const bezahlt = session.payment_status === "paid";
-  const bestellId = `order_${bestellnummer}_${session.id}`;
-  const bestellung = await holeEintrag(db, bestellId);
+  const bezahltId = `order_${bestellnummer}_${session.id}`;
   let hinweis: string | undefined;
 
-  if (!bestellung || (bezahlt && !bestellung.hatZahlung)) {
+  if (!(await istEingereiht(db, bezahltId))) {
     const { data: zeile, error } = await db.from("vouchers")
       .select("amount_cents, recipient_name, purchaser_name, message").eq("id", md.voucher_id).maybeSingle();
     if (error) throw new GutscheinUebergabeError(`Gutschein ${bestellnummer}: Vormerkung nicht lesbar: ${error.message}`);
@@ -209,7 +210,7 @@ export async function uebergebeGutscheinKauf(db: Datenbank, session: GutscheinSe
       : undefined;
 
     await reiheEin(db, buildOrderPayload({
-      deliveryEventId: bestellung ? `pay_${bestellnummer}_${session.id}_${ereignis.id}` : bestellId,
+      deliveryEventId: bezahlt ? bezahltId : `unpaid_${bestellnummer}_${session.id}`,
       sourceOrderId: bestellnummer,
       orderNumber: bestellnummer,
       customerName: session.customer_details?.name ?? "",

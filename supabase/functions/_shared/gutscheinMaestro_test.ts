@@ -208,7 +208,7 @@ Deno.test("Erst unbezahlt, später bezahlt: zwei Meldungen, beide mit voucher; V
   assertEquals(d.outbox.length, 2);
   assertFalse("transaction" in offen);
   assertEquals(offen.paymentStatus, "unpaid");
-  assertEquals(zahlung.deliveryEventId, `pay_${NUMMER}_cs_1_evt_9`);
+  assertEquals([offen.deliveryEventId, zahlung.deliveryEventId], [`unpaid_${NUMMER}_cs_1`, `order_${NUMMER}_cs_1`]);
   assertEquals(zahlung.voucher, offen.voucher);
   assertEquals(d.vouchers[0].status, "paid");
 });

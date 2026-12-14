@@ -482,6 +482,8 @@ export async function enqueueMaestroHandoff(
   // deno-lint-ignore no-explicit-any
   supabase: any,
   payload: MaestroOrderPayload,
+  /** "behalten": der vorhandene Eintrag gilt, auch wenn sein Inhalt abweicht. Nur, wo gleiche Id immer denselben Vorgang meint. */
+  beiAbweichung: "konflikt" | "behalten" = "konflikt",
 ): Promise<EnqueueResult> {
   if (!handoffEnabled()) return { ok: false, status: "disabled" };
 
@@ -510,7 +512,7 @@ export async function enqueueMaestroHandoff(
 
   if (!existing) throw new Error(`enqueue failed: ${insertErr.message}`);
 
-  if (existing.payload_hash === payloadHash) return { ok: true, status: "duplicate" };
+  if (existing.payload_hash === payloadHash || beiAbweichung === "behalten") return { ok: true, status: "duplicate" };
 
   // Conflict — anderer Payload für gleiche Delivery-ID. Nichts überschreiben.
   await supabase
