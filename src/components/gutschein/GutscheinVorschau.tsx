@@ -222,5 +222,5 @@ function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", w
   );
 }
 
-/** Rein aus den Eigenschaften gezeichnet: die Mini-Vorschauen der Kacheln rechnen nicht bei jedem Tastendruck neu. */
+/** Rein aus den Eigenschaften gezeichnet (und gemessen): was sich nicht geändert hat, rechnet nicht neu. */
 export const GutscheinVorschau = memo(GutscheinVorschauRoh);

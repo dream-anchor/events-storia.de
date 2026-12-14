@@ -3,6 +3,7 @@
  * Vorschau. Nachbau des freigegebenen Mockups 03-shop-formular.html (maestro-cloud, docs/mockups/gutschein) — Aufbau, Texte und
  * CSS wörtlich (`gutschein-formular.css`), ohne den Rahmen der Mockup-Seite (Navigation, Überschrift, Beispieldaten-Hinweis,
  * zweite Erklär-Kachelreihe). Zusätzlich, rechtlich nötig: AGB-Zustimmung und Hinweis zur Zahlung in der Zusammenfassung.
+ * Auf Wunsch von Antoine (14.12.2026) zeigen die Kacheln in Schritt 1 dieselbe A4-Vorschau wie rechts, nur verkleinert (`GutscheinKachel`).
  *
  * Die Komponente sammelt und prüft nur. Den Aufruf von `create-voucher-checkout` und die Weiterleitung zu Stripe macht die Seite
  * (`onSubmit`), der Datenfluss zum Server bleibt damit unverändert: amount_cents, purchaser_email, purchaser_name, recipient_name,
