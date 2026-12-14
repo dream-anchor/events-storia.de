@@ -17,8 +17,8 @@ import "./gutschein-vorschau.css";
 
 export type GutscheinFormat = "a4" | "screen";
 
-/** Akzentfarbe der Gestaltungen Schlicht und Geburtstag (Mockup: #c2410c). */
-const AKZENT = "#c2410c";
+/** Akzentfarbe der Gestaltungen Schlicht und Geburtstag: Storia-Rot wie im echten PDF (Mockup: #c2410c, geändert auf Wunsch von Antoine 14.12.2026). */
+const AKZENT = "#931f23";
 
 /** Rechtstext: freigegebener Wortlaut, wie auf dem PDF (MAESTRO `RECHTSTEXT`, Antoine 10.12.2026). */
 const RECHTSTEXT =

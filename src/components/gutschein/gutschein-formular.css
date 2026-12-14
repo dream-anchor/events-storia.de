@@ -1,6 +1,7 @@
 /* Gutschein-Kaufformular (MAESTRO-Modus). Wörtlich aus dem freigegebenen Mockup übernommen:
    docs/mockups/gutschein/03-shop-formular.html, mockup.css und gutschein.css (maestro-cloud, Branch feat/gutschein-mockups),
-   Stand 14.12.2026. Nur der Rahmen der Mockup-Seite (Navigation, Überschrift, Beispieldaten-Hinweis, "Storia · Shop"-Kopf,
+   Stand 14.12.2026. Akzentfarbe abweichend vom Mockup (#c2410c): Storia-Rot #931f23 wie im echten PDF, damit Seite und Gutschein
+   einheitlich sind (Antoine 14.12.2026). Nur der Rahmen der Mockup-Seite (Navigation, Überschrift, Beispieldaten-Hinweis, "Storia · Shop"-Kopf,
    zweite Erklär-Kachelreihe) fehlt.
 
    Scoping: alles unter .gsf, die Farbvariablen heißen --gsf-* (die Seite benutzt --primary u. a. für ihre eigenen Farben
@@ -8,7 +9,7 @@
    dieselbe Schriftliste, keine Webfonts. */
 
 .gsf {
-  --gsf-primary: #c2410c; --gsf-primary-hover: #a8380a; --gsf-primary-container: #fae6d3; --gsf-on-primary-container: #7c2d12;
+  --gsf-primary: #931f23; --gsf-primary-hover: #7a191d; --gsf-primary-container: #f3e1e1; --gsf-on-primary-container: #5f1316;
   --gsf-bg: #f4efe6; --gsf-card: #fff; --gsf-card-border: #efe8da; --gsf-text: #262119; --gsf-text-2: #6f675a; --gsf-text-3: #9a9080;
   --gsf-line: #e3dbcb; --gsf-surface-low: #fbf6ec; --gsf-surface-high: #efe8da; --gsf-pille: #f0eae0; --gsf-danger: #b23b32; --gsf-danger-bg: #f8e7e4;
   --gsf-sidebar: #4a2511; --gsf-shadow: 0 8px 16px -8px rgba(45, 38, 26, .14);
@@ -38,7 +39,7 @@
 .gsf .schritt h3 { margin: 0; font-size: 18px; }
 .gsf .kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .gsf .wahl { position: relative; border: 2px solid var(--gsf-line); border-radius: 14px; background: #fff; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit; }
-.gsf .wahl.on { border-color: var(--gsf-primary); box-shadow: 0 0 0 3px rgba(194, 65, 12, .18); }
+.gsf .wahl.on { border-color: var(--gsf-primary); box-shadow: 0 0 0 3px rgba(147, 31, 35, .18); }
 .gsf .wahl .mini { pointer-events: none; border-radius: 8px; overflow: hidden; }
 .gsf .wahl .t { font-weight: 700; padding: 0 4px 4px; display: flex; gap: 8px; align-items: center; min-height: 32px; }
 .gsf .wahl .haken { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--gsf-primary); color: #fff; display: none; place-items: center; }
@@ -51,7 +52,7 @@
 .gsf .eingabe-feld .hilfe { color: var(--gsf-text-2); font-size: 12px; }
 .gsf .eingabe-feld input, .gsf .eingabe-feld textarea, .gsf .eingabe-feld select { min-height: 48px; border: 1px solid #b9ae98; border-radius: 8px; padding: 0 12px; font: 500 16px Manrope, "Segoe UI", system-ui, sans-serif; color: var(--gsf-text); background: #fff; width: 100%; }
 .gsf .eingabe-feld textarea { padding: 12px; min-height: 112px; resize: vertical; line-height: 1.5; }
-.gsf .eingabe-feld input:focus, .gsf .eingabe-feld textarea:focus, .gsf .eingabe-feld select:focus { outline: 2px solid rgba(194, 65, 12, .45); outline-offset: 1px; border-color: var(--gsf-primary); }
+.gsf .eingabe-feld input:focus, .gsf .eingabe-feld textarea:focus, .gsf .eingabe-feld select:focus { outline: 2px solid rgba(147, 31, 35, .45); outline-offset: 1px; border-color: var(--gsf-primary); }
 .gsf .zwei-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .gsf .zaehler { text-align: right; font-size: 12px; color: var(--gsf-text-2); }
 .gsf .vorschau-spalte { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 16px; }
