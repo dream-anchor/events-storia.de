@@ -452,11 +452,21 @@ const COPY = {
     // Abweichende Texte, wenn MAESTRO ausstellt: eine Mail, nur an den Käufer, in der Regel nach wenigen Minuten
     maestro: {
       metaDescription: "Geschenkgutschein für das STORIA in München. Betrag und Motiv frei wählbar, per E-Mail als PDF, einlösbar im Restaurant. 3 Jahre gültig.",
-      heroSub: "Italienische Küche mitten in München. Wähle Betrag und Motiv, schreib eine persönliche Nachricht — der Gutschein kommt in wenigen Minuten per E-Mail.",
+      heroSub: "Italienische Küche mitten in München. Wählen Sie Betrag und Motiv, schreiben Sie eine persönliche Nachricht — der Gutschein kommt in wenigen Minuten per E-Mail.",
       trust1Title: "Per E-Mail",
-      trust1Text: "Du erhältst den Gutschein als PDF, in der Regel wenige Minuten nach der Zahlung.",
-      arrivalAnswer: "In der Regel wenige Minuten nach erfolgreicher Zahlung. Wir senden das PDF an deine E-Mail-Adresse; du druckst es aus oder leitest es an die beschenkte Person weiter.",
-      errDesignUnavailable: "Die Motivauswahl ist gerade nicht verfügbar. Der Gutschein kommt in unserer Standardgestaltung. Bitte prüfe deine Angaben und klicke noch einmal auf Bezahlen.",
+      trust1Text: "Sie erhalten den Gutschein als PDF, in der Regel wenige Minuten nach der Zahlung.",
+      arrivalAnswer: "In der Regel wenige Minuten nach erfolgreicher Zahlung. Wir senden das PDF an Ihre E-Mail-Adresse; Sie drucken es aus oder leiten es an die beschenkte Person weiter.",
+      errDesignUnavailable: "Die Motivauswahl ist gerade nicht verfügbar. Der Gutschein kommt in unserer Standardgestaltung. Bitte prüfen Sie Ihre Angaben und klicken Sie noch einmal auf Bezahlen.",
+      // Die Texte unten stehen auch im alten Formular (dort bleibt das Du): im MAESTRO-Modus überschrieben, damit überall Sie steht
+      checkoutHint: "Bezahlung erfolgt sicher über Stripe. Sie werden weitergeleitet.",
+      faq: [
+        { q: "Wann kommt der Gutschein an?", a: "Sofort nach erfolgreicher Zahlung wird der Gutschein als PDF per E-Mail versendet — in der Regel innerhalb weniger Minuten." },
+        { q: "Wie lange ist der Gutschein gültig?", a: "Bis zum 31. Dezember des dritten Jahres nach dem Kauf (gesetzliche Verjährungsfrist nach § 195 BGB)." },
+        { q: "Kann ich den Gutschein online einlösen?", a: "Nein. Der Gutschein wird ausschließlich vor Ort im Restaurant STORIA in der Karlstraße 47a, München, eingelöst." },
+        { q: "Was passiert mit dem Restbetrag?", a: "Ein nicht vollständig genutzter Betrag bleibt bis zum Gültigkeitsende auf dem Code erhalten und kann beim nächsten Besuch verwendet werden." },
+        { q: "Erhalte ich eine Rechnung?", a: "Beim Kauf erhalten Sie den Gutschein per E-Mail, aber noch keine Rechnung. Den Beleg mit ausgewiesener Umsatzsteuer gibt es bei der Einlösung im Restaurant." },
+        { q: "Gilt das Widerrufsrecht?", a: "Ja. Als Verbraucher können Sie den Gutscheinkauf innerhalb von 14 Tagen widerrufen — das Widerrufsrecht erlischt nicht mit der Erstellung des Gutscheins. Details: AGB Teil E (Gutscheine) und Widerrufsbelehrung." },
+      ],
     },
   },
   en: {

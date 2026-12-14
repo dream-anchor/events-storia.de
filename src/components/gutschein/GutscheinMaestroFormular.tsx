@@ -348,8 +348,8 @@ const TEXTE = {
     s3Titel: "Für wen und von wem (alles freiwillig)",
     nameLabel: "Name der beschenkten Person (freiwillig)",
     namePlatzhalter: "leer lassen: dann wird kein Name gedruckt",
-    nameHilfe: "Du kannst das Feld leer lassen, dann steht keine Zeile „Für …“ auf dem Gutschein.",
-    vonLabel: "Von (dein Name, freiwillig)",
+    nameHilfe: "Sie können das Feld leer lassen, dann steht keine Zeile „Für …“ auf dem Gutschein.",
+    vonLabel: "Von (Ihr Name, freiwillig)",
     anlassLabel: "Anlass",
     anlass: {
       geburtstag: "Geburtstag",
@@ -365,9 +365,9 @@ const TEXTE = {
     widmungLabel: "Persönliche Widmung (freiwillig)",
     zaehler: (n: number, max: number) => `${n} von ${max} Zeichen. Ohne Text wird nichts gedruckt.`,
     s4Titel: "Wohin geht der Gutschein?",
-    emailLabel: "Deine E-Mail-Adresse",
+    emailLabel: "Ihre E-Mail-Adresse",
     emailHilfe:
-      "Nach der Zahlung bekommst du den Gutschein per E-Mail, als PDF zum Ausdrucken und mit einem Knopf „Code groß anzeigen“. Du gibst ihn selbst an die beschenkte Person weiter. Der Betrieb verschickt nichts an Dritte.",
+      "Nach der Zahlung bekommen Sie den Gutschein per E-Mail, als PDF zum Ausdrucken und mit einem Knopf „Code groß anzeigen“. Sie geben ihn selbst an die beschenkte Person weiter. Der Betrieb verschickt nichts an Dritte.",
     summe: "Gutschein im Wert von",
     cta: "Weiter zur Zahlung",
     vorschauA4: "Ausdruck (A4)",
