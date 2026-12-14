@@ -10,10 +10,11 @@
  *
  * QR-Code und Code sind ein festes MUSTER (`gutscheinMusterQr.ts`), nie ein echter Code.
  */
-import { memo, type CSSProperties, type ReactNode } from "react";
+import { memo, useRef, type CSSProperties, type ReactNode } from "react";
 import storiaLogo from "@/assets/storia-logo.webp";
 import { formatEuro, type GutscheinMotiv } from "@/lib/gutscheinVorschau";
 import { MUSTER_CODE, MUSTER_QR } from "./gutscheinMusterQr";
+import { useGutscheinPassung } from "./useGutscheinPassung";
 import "./gutschein-vorschau.css";
 
 export type GutscheinFormat = "a4" | "screen";
@@ -139,24 +140,27 @@ export interface GutscheinVorschauProps {
   ausgestelltAm: string;
   /** Roter "Muster"-Stempel über dem QR-Code. */
   muster?: boolean;
+  /** Lange Texte automatisch verkleinern wie im PDF (siehe `useGutscheinPassung`). Standard: ja. */
+  anpassen?: boolean;
 }
 
-function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", widmung = "", von = "", ausgestelltAm, gueltigBis, muster = false }: GutscheinVorschauProps) {
+function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", widmung = "", von = "", ausgestelltAm, gueltigBis, muster = false, anpassen = true }: GutscheinVorschauProps) {
   const hatW = widmung.trim() !== "";
   const hatN = name.trim() !== "";
   const hatV = von.trim() !== "";
-  const lang =
-    (widmung.length > 100 ? " gs-wlang" : "") +
-    (name.length > 24 || von.length > 24 ? " gs-nlang" : "") +
-    (anlass.length > 28 ? " gs-alang" : "") +
-    (hatN ? "" : " gs-ohnename") +
-    (hatW ? "" : " gs-ohnetext");
+  // Ohne Name und Widmung rückt alles zusammen und wird größer (Mockup, PDF: `ohneBeides`)
+  const lang = (hatN ? "" : " gs-ohnename") + (hatW ? "" : " gs-ohnetext");
   const qrFarbe = motiv === "festlich" ? "#2c160a" : "#17110b";
   const logo = <img src={storiaLogo} alt="Storia" decoding="async" />;
   const zeilen = widmung.split("\n");
 
+  // Lange Texte verkleinern sich wie im PDF; der Betrag hat dort 17 u Wunschgröße, wenn weder Name noch Widmung dastehen (außer Geburtstag)
+  const wurzel = useRef<HTMLDivElement>(null);
+  const betragWunschU = !hatN && !hatW && motiv !== "geburtstag" ? 17 : 14;
+  useGutscheinPassung(wurzel, anpassen, { format, hatWidmung: hatW, betragWunschU }, [motiv, betragCents, anlass, name, widmung, von]);
+
   return (
-    <div className={`gs gs-${motiv} gs-${format}${lang}`} style={{ "--akzent": AKZENT } as CSSProperties}>
+    <div ref={wurzel} className={`gs gs-${motiv} gs-${format}${lang}`} style={{ "--akzent": AKZENT } as CSSProperties}>
       <div className="gs-skala">
         <Deko motiv={motiv} format={format} />
         <div className="gs-in">

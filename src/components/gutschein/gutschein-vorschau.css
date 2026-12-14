@@ -20,11 +20,11 @@
 /* ---------- Gutschein ---------- */
 .gs { container-type: inline-size; width: 100%; --serif: "GS Newsreader", Newsreader, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: "GS Manrope", Manrope, "Segoe UI", system-ui, -apple-system, sans-serif; }
 .gs-skala { position: relative; overflow: hidden; width: 100%; font-family: var(--sans); }
-.gs-a4 .gs-skala { --u: 1cqw; aspect-ratio: 210 / 297; }
-.gs-screen .gs-skala { --u: 1.25cqw; aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 1.5); }
+.gs-a4 .gs-skala { --u0: 1cqw; --u: var(--u0); aspect-ratio: 210 / 297; }
+.gs-screen .gs-skala { --u0: 1.25cqw; --u: var(--u0); aspect-ratio: 5 / 4; border-radius: calc(var(--u) * 1.5); }
 .gs-deko { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .gs-in { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; }
-.gs-a4 .gs-in { inset: calc(var(--u) * 15) calc(var(--u) * 15); }
+.gs-a4 .gs-in { inset: calc(var(--u) * 15) calc(var(--u) * 15); gap: calc(var(--u) * 1.2); }
 .gs-lab { font-size: calc(var(--u) * 1.6); letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
 /* Logo statt Schriftzug (PDF: 11u hoch; Festlich auf weißer Platte mit goldenem Ring wie der QR-Code, sonst frei) */
 .gs-logo { display: flex; justify-content: center; line-height: 0; margin-bottom: calc(var(--u) * 1.5); }
@@ -37,7 +37,7 @@
 .gs-anlass { font-size: calc(var(--u) * 2.1); }
 .gs-fuer { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .6); max-width: 100%; }
 .gs-name { font-family: var(--serif); font-size: calc(var(--u) * 6.2); line-height: 1.1; overflow-wrap: anywhere; }
-.gs-widmung { margin: 0; max-width: calc(var(--u) * 62); font-family: var(--serif); font-style: italic; font-size: calc(var(--u) * 2.4); line-height: 1.5; overflow-wrap: anywhere; }
+.gs-widmung { margin: 0; max-width: calc(var(--u0) * 62); font-family: var(--serif); font-style: italic; font-size: calc(var(--u) * 2.4); line-height: 1.5; overflow-wrap: anywhere; }
 .gs-betrag { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .6); }
 .gs-betrag b { font-family: var(--serif); font-weight: 500; font-size: calc(var(--u) * 14); line-height: 1; letter-spacing: -.02em; }
 .gs-von { display: flex; gap: calc(var(--u) * 1.5); align-items: baseline; font-family: var(--serif); font-size: calc(var(--u) * 2.8); justify-content: center; flex-wrap: wrap; }
@@ -110,25 +110,15 @@
 .gs-geburtstag .gs-gueltig { border-color: #c9bfac; color: #5b5346; }
 .gs-geburtstag .gs-qr { box-shadow: 0 0 0 1px #e3dbcb; }
 
-/* lange Eingaben und Korrekturen (Mockup, unveränderte Reihenfolge) */
-/* lange Eingaben: Schrift kleiner statt abschneiden (Kartenformat ist fest) */
-.gs-screen.gs-wlang .gs-widmung { font-size: calc(var(--u) * 1.3); line-height: 1.4; }
-.gs-screen.gs-nlang .gs-name { font-size: calc(var(--u) * 3.6); }
-.gs-screen.gs-nlang .gs-von { font-size: calc(var(--u) * 2.1); }
-.gs-screen.gs-alang .gs-titel { font-size: calc(var(--u) * 3.6); }
-.gs-a4.gs-wlang .gs-widmung { font-size: calc(var(--u) * 2); }
-.gs-a4.gs-nlang .gs-name { font-size: calc(var(--u) * 4.6); }
+/* Korrekturen des Mockups (unveränderte Reihenfolge). Die Mockup-Regeln für lange Eingaben (.gs-wlang, .gs-nlang, .gs-alang: feste
+   kleinere Schrift ab 24/28/100 Zeichen) sind ersetzt durch die automatische Verkleinerung wie im PDF, siehe unten "Anpassung". */
 .gs-screen .gs-in { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
 .gs-titel, .gs-anlass, .gs-von span { overflow-wrap: anywhere; max-width: 100%; }
-.gs-screen.gs-nlang .gs-name { font-size: calc(var(--u) * 3); line-height: 1.05; }
-.gs-screen.gs-alang .gs-titel { font-size: calc(var(--u) * 3); }
-.gs-screen.gs-wlang .gs-widmung { font-size: calc(var(--u) * 1.2); line-height: 1.35; }
 /* Kartenformat wächst bei langem Text mit (5:4 bleibt Mindesthöhe), statt Text abzuschneiden oder zu überlagern */
 .gs-screen .gs-skala { aspect-ratio: auto; min-height: 80cqw; }
 .gs-screen .gs-in { position: relative; inset: auto; margin: calc(var(--u) * 6.5) calc(var(--u) * 7) calc(var(--u) * 8.5); min-height: calc(80cqw - var(--u) * 15); grid-template-rows: auto auto auto 1fr auto auto; }
 .gs-screen .gs-deko { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gs-screen.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 3.8); }
-.gs-screen.gs-geburtstag.gs-alang .gs-anlass { font-size: calc(var(--u) * 3); }
 
 /* Ohne Name und/oder Widmung: Zeilen entfallen, Rest bekommt mehr Luft und Gewicht */
 .gs-a4.gs-ohnename.gs-ohnetext .gs-betrag b { font-size: calc(var(--u) * 17); }
@@ -157,3 +147,24 @@
 .gs-a4.gs-ohnename.gs-ohnetext.gs-geburtstag .gs-anlass { font-size: calc(var(--u) * 7.2); }
 .gs-aussteller { display: block; margin-top: calc(var(--u) * .7); font-size: calc(var(--u) * 1.35); line-height: 1.4; text-wrap: pretty; }
 .gs-screen .gs-aussteller { font-size: calc(var(--u) * 1.1); line-height: 1.35; margin-top: calc(var(--u) * .4); }
+
+/* ---------- Anpassung langer Texte wie im PDF ----------
+   useGutscheinPassung misst und setzt auf .gs die Faktoren --k-anlass, --k-name, --k-von, --k-betrag, --k-logo, --k-widmung
+   (1 = Größe des Mockups, siehe lib/gutscheinPassung.ts). Das Element rechnet dann mit einer eigenen, kleineren Einheit --u;
+   --u0 bleibt die Grundeinheit für alles, was nicht mitschrumpft (Abstände, Breite der Widmung). */
+.gs-anlass { --u: calc(var(--u0) * var(--k-anlass, 1)); }
+.gs-name { --u: calc(var(--u0) * var(--k-name, 1)); }
+.gs-betrag b { --u: calc(var(--u0) * var(--k-betrag, 1)); }
+.gs-widmung { --u: calc(var(--u0) * var(--k-widmung, 1)); }
+.gs-logo { --u: calc(var(--u0) * var(--k-logo, 1)); }
+.gs-vt { font-size: calc(1em * var(--k-von, 1)); min-width: 0; }
+/* "von": Beschriftung und Name bleiben in einer Zeile (wie im PDF), ein langer Name bricht innerhalb seiner Spalte um */
+.gs-von { flex-wrap: nowrap; }
+.gs-von .gs-lab { flex: none; }
+
+/* Zeilenhöhen wie im PDF (gutschein-pdf.ts: Beschriftungen 1,2 · Anlass 1,05 · von 1,15 · Code 1,2), damit jeder Block so viel Höhe braucht
+   wie im PDF und die Vorschau dieselbe Verdichtungsstufe wählt. */
+.gs-lab { line-height: 1.2; }
+.gs-anlass { line-height: 1.05; }
+.gs-von { line-height: 1.15; }
+.gs-code { line-height: 1.2; }
