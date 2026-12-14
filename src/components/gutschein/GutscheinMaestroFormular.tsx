@@ -371,7 +371,7 @@ const TEXTE = {
     s4Titel: "Wohin geht der Gutschein?",
     emailLabel: "Ihre E-Mail-Adresse",
     emailHilfe:
-      "Nach der Zahlung bekommen Sie den Gutschein per E-Mail, als PDF zum Ausdrucken und mit einem Knopf „Code groß anzeigen“. Sie geben ihn selbst an die beschenkte Person weiter. Der Betrieb verschickt nichts an Dritte.",
+      "Nach der Zahlung bekommen Sie den Gutschein per E-Mail, als PDF zum Ausdrucken. Sie geben ihn selbst an die beschenkte Person weiter. Der Betrieb verschickt nichts an Dritte.",
     summe: "Gutschein im Wert von",
     cta: "Weiter zur Zahlung",
     vorschauA4: "Ausdruck (A4)",
@@ -413,7 +413,7 @@ const TEXTE = {
     s4Titel: "Where does the voucher go?",
     emailLabel: "Your email address",
     emailHilfe:
-      "After payment you receive the voucher by email, as a PDF to print and with a button “Show code large”. You pass it on to the recipient yourself. We don't send anything to third parties.",
+      "After payment you receive the voucher by email, as a PDF to print. You pass it on to the recipient yourself. We don't send anything to third parties.",
     summe: "Voucher value",
     cta: "Continue to payment",
     vorschauA4: "Print (A4)",
