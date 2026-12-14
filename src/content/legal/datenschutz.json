@@ -198,7 +198,23 @@
     "blocks": [
      {
       "type": "p",
-      "text": "Beim Kauf eines Gutscheins verarbeiten wir Name und E-Mail-Adresse der kaufenden Person sowie gegebenenfalls Name, E-Mail-Adresse und Grußtext für die beschenkte Person, um den Gutschein auszustellen und zu versenden (Art. 6 Abs. 1 lit. b DSGVO). Die Zahlung erfolgt über Stripe."
+      "text": "Beim Kauf eines Gutscheins verarbeiten wir Name und E-Mail-Adresse der kaufenden Person, um den Vertrag zu erfüllen und ihr den Gutschein als PDF per E-Mail zuzusenden (Art. 6 Abs. 1 lit. b DSGVO). Die Zahlung wickelt Stripe ab (Abschnitt 11). Für den Gutscheinkauf erstellen wir keine Rechnung; Daten zum Gutscheinkauf übermitteln wir deshalb nicht an Lexware Office."
+     },
+     {
+      "type": "p",
+      "text": "Freiwillig kann die kaufende Person ein Motiv und einen Anlass wählen sowie den Namen der beschenkten Person, eine persönliche Widmung und den eigenen Namen als Absender angeben. Diese Angaben verwenden wir nur, um den Gutschein zu gestalten; für Werbung nutzen wir sie nicht. Rechtsgrundlage für die Angaben zur beschenkten Person ist das berechtigte Interesse der kaufenden Person und unser berechtigtes Interesse an einem persönlich gestalteten Geschenk (Art. 6 Abs. 1 lit. f DSGVO)."
+     },
+     {
+      "type": "p",
+      "text": "Den Gutschein senden wir an die E-Mail-Adresse der kaufenden Person, die ihn ausdrucken oder weitergeben kann. Nur soweit das Bestellformular nach einer E-Mail-Adresse der beschenkten Person fragt und die kaufende Person sie angibt, senden wir den Gutschein zusätzlich dorthin; andernfalls schreiben wir die beschenkte Person nicht an."
+     },
+     {
+      "type": "p",
+      "text": "Soweit wir Gutscheine mit der Software MAESTRO der Dream & Anchor Handelsgesellschaft mbH ausstellen, ist diese als Auftragsverarbeiter für uns tätig (Art. 28 DSGVO; zu Servern und Datenbank siehe Abschnitt 6). Nach der Zahlung übermitteln wir dazu Bestellnummer, Betrag, Name, E-Mail-Adresse und gegebenenfalls Telefonnummer der kaufenden Person sowie Motiv, Anlass, Name der beschenkten Person, Widmung und Absendername an MAESTRO. MAESTRO erzeugt den Gutschein mit einem eindeutigen Code, versendet ihn per E-Mail an die kaufende Person und verwaltet Einlösungen und Restwerte. Bei der Einlösung im Restaurant wird der Code gescannt. Erstatten wir den Kaufpreis über Stripe, wird der Gutschein in MAESTRO gesperrt."
+     },
+     {
+      "type": "p",
+      "text": "Name der beschenkten Person und Widmung entfernen wir aus der Tabelle, über die wir den Kauf an MAESTRO übergeben, 30 Tage nach der Zustellung. In MAESTRO bleiben die Angaben beim Gutschein gespeichert, solange dies für dessen Verwaltung und Einlösung erforderlich ist. Kauf- und Einlösedaten bewahren wir im Rahmen der gesetzlichen Aufbewahrungsfristen auf (Abschnitt 22)."
      }
     ]
    },
