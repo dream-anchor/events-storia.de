@@ -1,5 +1,7 @@
 // Zahlungen der übrigen Bestellarten (Catering, Event, Geschenkkorb, Angebot, Anzahlung, Restzahlung) und Altkäufe von Gutscheinen als feste Abläufe.
 // Verglichen wird mit referenz/bestand.json: dieselben Abläufe auf dem Stand d79f80e2 (origin/main vor der Gutscheinumstellung).
+// Einzige gewollte Abweichung vom alten Stand: der Link „Vertrag widerrufen“ in der Kundenmail des Geschenkkorbs (giftMail.ts, § 356a BGB);
+// die Referenz wurde mit d79f80e2 plus genau dieser Änderung aufgenommen (zwei Mail-Hashes: Geschenkkorb, Catering mit Geschenkkorb).
 //
 // Neu aufnehmen (nur gegen den alten Stand, nie gegen den eigenen Branch):
 //   git archive d79f80e2 supabase/functions src/integrations/supabase/types.ts | tar -x -C <ordner>

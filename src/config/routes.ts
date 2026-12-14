@@ -37,6 +37,7 @@ export type RouteKey =
   | 'legal.cookies'
   | 'legal.terms'
   | 'legal.withdrawal'
+  | 'legal.withdrawContract'
   | 'legal.foodInfo';
 
 export interface RouteConfig {
@@ -99,6 +100,8 @@ export const ROUTES: RouteConfig[] = [
   // Einheitliche AGB (AGB-2026-10) — ersetzt AGB Catering/Veranstaltungen/Restaurant (301 in public/.htaccess)
   { key: 'legal.terms', de: '/agb', en: '/terms', languages: ['de', 'en'], prerender: true, priority: 0.3, changefreq: 'yearly', noIndex: true },
   { key: 'legal.withdrawal', de: '/widerrufsbelehrung', en: '/cancellation-policy', languages: ['de', 'en'], prerender: true, priority: 0.3, changefreq: 'yearly', noIndex: true },
+  // Elektronische Widerrufsfunktion § 356a BGB („Vertrag widerrufen“): Formular, kein Prerender (dynamisch), noindex
+  { key: 'legal.withdrawContract', de: '/vertrag-widerrufen', en: '/withdraw-contract', languages: ['de', 'en'], prerender: false, noIndex: true },
   { key: 'legal.foodInfo', de: '/lebensmittelhinweise', en: '/food-information', languages: ['de', 'en'], prerender: true, priority: 0.2, changefreq: 'yearly', noIndex: true },
 ];
 
