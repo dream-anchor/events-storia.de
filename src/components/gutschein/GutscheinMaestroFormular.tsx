@@ -3,6 +3,7 @@
  * Vorschau. Nachbau des freigegebenen Mockups 03-shop-formular.html (maestro-cloud, docs/mockups/gutschein) — Aufbau, Texte und
  * CSS wörtlich (`gutschein-formular.css`), ohne den Rahmen der Mockup-Seite (Navigation, Überschrift, Beispieldaten-Hinweis,
  * zweite Erklär-Kachelreihe). Zusätzlich, rechtlich nötig: AGB-Zustimmung und Hinweis zur Zahlung in der Zusammenfassung.
+ * Auf Wunsch von Antoine (14.12.2026) zeigen die Kacheln in Schritt 1 dieselbe A4-Vorschau wie rechts, nur verkleinert (`GutscheinKachel`).
  *
  * Die Komponente sammelt und prüft nur. Den Aufruf von `create-voucher-checkout` und die Weiterleitung zu Stripe macht die Seite
  * (`onSubmit`), der Datenfluss zum Server bleibt damit unverändert: amount_cents, purchaser_email, purchaser_name, recipient_name,
@@ -15,6 +16,7 @@ import {
   anlassFuerServer,
   ANLASS_VORGABEN,
   ausgestelltAmText,
+  gueltigBisText,
   BETRAG_SCHNELLWAHL_CENTS,
   druckText,
   formatEuro,
@@ -22,11 +24,12 @@ import {
   GRENZEN,
   GUTSCHEIN_MOTIVE,
   parseBetragCents,
-  STANDARD_ANLASS,
   vorschauBetragCents,
+  wahlNachMotivwechsel,
   type AnlassWahl,
   type GutscheinMotiv,
 } from "@/lib/gutscheinVorschau";
+import { GutscheinKachel } from "./GutscheinKachel";
 import { GutscheinVorschau, type GutscheinFormat } from "./GutscheinVorschau";
 import "./gutschein-formular.css";
 
@@ -64,23 +67,20 @@ interface Props {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Beispiel der Kacheln (Mockup: Betrag 50 €, "Maria", "Thomas"), nur zum Zeigen der Gestaltung. */
-const KACHEL = { betragCents: 5000, name: "Maria", von: "Thomas", widmung: "" } as const;
-
 const Haken = () => (
   <svg className="ic klein" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M20 6 9 17l-5-5" />
   </svg>
 );
 
-/** Pfeiltasten in einer Radiogruppe: wählt den Nachbarn und setzt den Fokus dorthin (Gruppe = alle Geschwister des Knopfs). */
+/** Pfeiltasten in einer Radiogruppe: wählt den Nachbarn und setzt den Fokus dorthin (Gruppe = alle Radios in der umgebenden radiogroup). */
 function pfeiltasten(e: KeyboardEvent<HTMLButtonElement>, index: number, anzahl: number, waehle: (i: number) => void) {
   const schritt = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
   if (!schritt) return;
   e.preventDefault();
   const i = (index + schritt + anzahl) % anzahl;
   waehle(i);
-  (e.currentTarget.parentElement?.children[i] as HTMLElement | undefined)?.focus();
+  (e.currentTarget.closest('[role="radiogroup"]')?.querySelectorAll<HTMLElement>('[role="radio"]')[i])?.focus();
 }
 
 const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
@@ -97,7 +97,10 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
   const [email, setEmail] = useState("");
   const [agb, setAgb] = useState(false);
   const betragFeld = useRef<HTMLInputElement>(null);
-  const ausgestelltAm = useMemo(() => ausgestelltAmText(new Date()), []);
+  const { ausgestelltAm, gueltigBis } = useMemo(() => {
+    const jetzt = new Date();
+    return { ausgestelltAm: ausgestelltAmText(jetzt), gueltigBis: gueltigBisText(jetzt) };
+  }, []);
 
   const betragOk = parseBetragCents(betragText) !== null;
   const vorschauCents = vorschauBetragCents(betragText, letzterBetrag);
@@ -111,7 +114,7 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
   const waehleMotiv = (m: GutscheinMotiv) => {
     setMotiv(m);
     // wie im Mockup: ein gewählter Anlass bleibt, sonst passt sich die Auswahl dem Motiv an
-    if (wahl !== "eigen") setWahl(m === "geburtstag" ? "geburtstag" : "standard");
+    setWahl(wahlNachMotivwechsel(m, wahl));
   };
 
   const absenden = (e: FormEvent) => {
@@ -154,22 +157,35 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
                 {GUTSCHEIN_MOTIVE.map((m, i) => {
                   const on = m === motiv;
                   return (
-                    <button
-                      key={m}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      tabIndex={on ? 0 : -1}
-                      className={`wahl${on ? " on" : ""}`}
-                      onClick={() => waehleMotiv(m)}
-                      onKeyDown={(e) => pfeiltasten(e, i, GUTSCHEIN_MOTIVE.length, (n) => waehleMotiv(GUTSCHEIN_MOTIVE[n]))}
-                    >
-                      <span className="haken"><Haken /></span>
-                      <span className="mini" aria-hidden="true">
-                        <GutscheinVorschau motiv={m} format="screen" anlass={STANDARD_ANLASS[m]} ausgestelltAm={ausgestelltAm} {...KACHEL} />
-                      </span>
-                      <span className="t">{x.motive[m]}</span>
-                    </button>
+                    // Die Überschrift der Variante steht ÜBER dem Kasten; der Kasten enthält nur den verkleinerten A4-Gutschein (plus Rahmen und Haken)
+                    <div key={m} className="kachel">
+                      <label id={`gsf-motiv-${m}`} htmlFor={`gsf-motiv-wahl-${m}`} className="kachel-titel">{x.motive[m]}</label>
+                      <button
+                        id={`gsf-motiv-wahl-${m}`}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-labelledby={`gsf-motiv-${m}`}
+                        tabIndex={on ? 0 : -1}
+                        className={`wahl${on ? " on" : ""}`}
+                        onClick={() => waehleMotiv(m)}
+                        onKeyDown={(e) => pfeiltasten(e, i, GUTSCHEIN_MOTIVE.length, (n) => waehleMotiv(GUTSCHEIN_MOTIVE[n]))}
+                      >
+                        <span className="haken"><Haken /></span>
+                        <span className="mini" aria-hidden="true">
+                          <GutscheinKachel
+                            motiv={m}
+                            betragCents={vorschauCents}
+                            anlass={m === motiv ? anlass : gedruckterAnlass(m, wahlNachMotivwechsel(m, wahl), eigen)}
+                            name={name}
+                            von={von}
+                            widmung={widmung}
+                            ausgestelltAm={ausgestelltAm}
+                            gueltigBis={gueltigBis}
+                          />
+                        </span>
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -302,6 +318,7 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
                   von={von}
                   widmung={widmung}
                   ausgestelltAm={ausgestelltAm}
+                  gueltigBis={gueltigBis}
                   muster
                 />
               </div>
@@ -331,8 +348,8 @@ const TEXTE = {
     s3Titel: "Für wen und von wem (alles freiwillig)",
     nameLabel: "Name der beschenkten Person (freiwillig)",
     namePlatzhalter: "leer lassen: dann wird kein Name gedruckt",
-    nameHilfe: "Du kannst das Feld leer lassen, dann steht keine Zeile „Für …“ auf dem Gutschein.",
-    vonLabel: "Von (dein Name, freiwillig)",
+    nameHilfe: "Sie können das Feld leer lassen, dann steht keine Zeile „Für …“ auf dem Gutschein.",
+    vonLabel: "Von (Ihr Name, freiwillig)",
     anlassLabel: "Anlass",
     anlass: {
       geburtstag: "Geburtstag",
@@ -348,9 +365,9 @@ const TEXTE = {
     widmungLabel: "Persönliche Widmung (freiwillig)",
     zaehler: (n: number, max: number) => `${n} von ${max} Zeichen. Ohne Text wird nichts gedruckt.`,
     s4Titel: "Wohin geht der Gutschein?",
-    emailLabel: "Deine E-Mail-Adresse",
+    emailLabel: "Ihre E-Mail-Adresse",
     emailHilfe:
-      "Nach der Zahlung bekommst du den Gutschein per E-Mail, als PDF zum Ausdrucken und mit einem Knopf „Code groß anzeigen“. Du gibst ihn selbst an die beschenkte Person weiter. Der Betrieb verschickt nichts an Dritte.",
+      "Nach der Zahlung bekommen Sie den Gutschein per E-Mail, als PDF zum Ausdrucken und mit einem Knopf „Code groß anzeigen“. Sie geben ihn selbst an die beschenkte Person weiter. Der Betrieb verschickt nichts an Dritte.",
     summe: "Gutschein im Wert von",
     cta: "Weiter zur Zahlung",
     vorschauA4: "Ausdruck (A4)",

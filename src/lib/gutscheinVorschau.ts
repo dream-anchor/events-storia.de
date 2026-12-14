@@ -78,6 +78,15 @@ export function gedruckterAnlass(motiv: GutscheinMotiv, wahl: AnlassWahl, eigen:
 }
 
 /**
+ * Auswahl im Feld "Anlass" nach dem Klick auf ein Motiv (Mockup 03): ein eigener Anlass bleibt, sonst passt sich die Auswahl dem Motiv an
+ * (Geburtstag druckt "Alles Gute zum Geburtstag", die anderen ihren Vorgabetext). Auch die Kacheln zeigen so, was der Klick ergäbe.
+ */
+export function wahlNachMotivwechsel(motiv: GutscheinMotiv, wahl: AnlassWahl): AnlassWahl {
+  if (wahl === "eigen") return "eigen";
+  return motiv === "geburtstag" ? "geburtstag" : "standard";
+}
+
+/**
  * Was als `occasion` an den Server geht: `null`, wenn der Kaeufer die Vorgabe des Motivs nicht aendert (der Server druckt dann den
  * Standard), sonst der gewaehlte oder eigene Text.
  */
@@ -95,4 +104,13 @@ const BERLIN = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", yea
 export function ausgestelltAmText(jetzt: Date): string {
   const teile = Object.fromEntries(BERLIN.formatToParts(jetzt).map((t) => [t.type, t.value]));
   return `${teile.day}.${teile.month}.${teile.year}`;
+}
+
+/**
+ * "Gültig bis" wie auf dem gedruckten Gutschein: 31.12. des dritten Jahres nach der Ausstellung (Verjährungsfrist, §§ 195, 199 BGB).
+ * Rechnet wie der Shop beim Anlegen des Gutscheins (`computeValidUntil` in supabase/functions/create-voucher-checkout: UTC-Jahr + 3);
+ * MAESTRO druckt dieses Datum als `31.12.2029`. Ausgestellt am 13.12.2026 ergibt `31.12.2029`.
+ */
+export function gueltigBisText(jetzt: Date): string {
+  return `31.12.${jetzt.getUTCFullYear() + 3}`;
 }

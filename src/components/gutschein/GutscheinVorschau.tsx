@@ -4,21 +4,23 @@
  * Das CSS steht wörtlich in `gutschein-vorschau.css` (alle Klassen mit Präfix gs-, wirkt nur hier).
  *
  * Gegenüber dem Mockup, alle freigegeben (Antoine 14.12.2026, wie im echten PDF): oben das Storia-Logo statt des
- * Schriftzugs, kein Claim darunter; unter dem Rechtstext die Zeile "Mehrzweck-Gutschein · Ausgestellt am … · Aussteller: …".
+ * Schriftzugs, kein Claim darunter; unter dem Rechtstext die Zeile "Mehrzweck-Gutschein · Ausgestellt am … · Aussteller: …";
+ * unter dem Code die Zeile "Gültig bis …"; ein leeres "Von" druckt nichts (kein Platzhalter), der Rest rückt zusammen.
  * Die Standardtexte je Motiv kommen als `anlass` von außen (`STANDARD_ANLASS` in lib/gutscheinVorschau.ts).
  *
  * QR-Code und Code sind ein festes MUSTER (`gutscheinMusterQr.ts`), nie ein echter Code.
  */
-import { memo, type CSSProperties, type ReactNode } from "react";
+import { memo, useRef, type CSSProperties, type ReactNode } from "react";
 import storiaLogo from "@/assets/storia-logo.webp";
 import { formatEuro, type GutscheinMotiv } from "@/lib/gutscheinVorschau";
 import { MUSTER_CODE, MUSTER_QR } from "./gutscheinMusterQr";
+import { useGutscheinPassung } from "./useGutscheinPassung";
 import "./gutschein-vorschau.css";
 
 export type GutscheinFormat = "a4" | "screen";
 
-/** Akzentfarbe der Gestaltungen Schlicht und Geburtstag (Mockup: #c2410c). */
-const AKZENT = "#c2410c";
+/** Akzentfarbe der Gestaltungen Schlicht und Geburtstag: Storia-Rot wie im echten PDF (Mockup: #c2410c, geändert auf Wunsch von Antoine 14.12.2026). */
+const AKZENT = "#931f23";
 
 /** Rechtstext: freigegebener Wortlaut, wie auf dem PDF (MAESTRO `RECHTSTEXT`, Antoine 10.12.2026). */
 const RECHTSTEXT =
@@ -136,25 +138,31 @@ export interface GutscheinVorschauProps {
   von?: string;
   /** `14.12.2026`, für die Zeile "Ausgestellt am". */
   ausgestelltAm: string;
+  /** `31.12.2029`, für die Zeile "Gültig bis" unter dem Code (siehe `gueltigBisText`). */
+  gueltigBis: string;
   /** Roter "Muster"-Stempel über dem QR-Code. */
   muster?: boolean;
+  /** Lange Texte automatisch verkleinern wie im PDF (siehe `useGutscheinPassung`). Standard: ja. */
+  anpassen?: boolean;
 }
 
-function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", widmung = "", von = "", ausgestelltAm, muster = false }: GutscheinVorschauProps) {
+function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", widmung = "", von = "", ausgestelltAm, gueltigBis, muster = false, anpassen = true }: GutscheinVorschauProps) {
   const hatW = widmung.trim() !== "";
   const hatN = name.trim() !== "";
-  const lang =
-    (widmung.length > 100 ? " gs-wlang" : "") +
-    (name.length > 24 || von.length > 24 ? " gs-nlang" : "") +
-    (anlass.length > 28 ? " gs-alang" : "") +
-    (hatN ? "" : " gs-ohnename") +
-    (hatW ? "" : " gs-ohnetext");
+  const hatV = von.trim() !== "";
+  // Ohne Name und Widmung rückt alles zusammen und wird größer (Mockup, PDF: `ohneBeides`)
+  const lang = (hatN ? "" : " gs-ohnename") + (hatW ? "" : " gs-ohnetext");
   const qrFarbe = motiv === "festlich" ? "#2c160a" : "#17110b";
   const logo = <img src={storiaLogo} alt="Storia" decoding="async" />;
   const zeilen = widmung.split("\n");
 
+  // Lange Texte verkleinern sich wie im PDF; der Betrag hat dort 17 u Wunschgröße, wenn weder Name noch Widmung dastehen (außer Geburtstag)
+  const wurzel = useRef<HTMLDivElement>(null);
+  const betragWunschU = !hatN && !hatW && motiv !== "geburtstag" ? 17 : 14;
+  useGutscheinPassung(wurzel, anpassen, { format, hatWidmung: hatW, betragWunschU }, [motiv, betragCents, anlass, name, widmung, von]);
+
   return (
-    <div className={`gs gs-${motiv} gs-${format}${lang}`} style={{ "--akzent": AKZENT } as CSSProperties}>
+    <div ref={wurzel} className={`gs gs-${motiv} gs-${format}${lang}`} style={{ "--akzent": AKZENT } as CSSProperties}>
       <div className="gs-skala">
         <Deko motiv={motiv} format={format} />
         <div className="gs-in">
@@ -185,10 +193,12 @@ function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", w
             <span className="gs-lab">im Wert von</span>
             <b>{formatEuro(betragCents)}</b>
           </div>
-          <div className="gs-von">
-            <span className="gs-lab">von</span>
-            <span>{von.trim() ? von : <span className="gs-leer">Name des Schenkenden</span>}</span>
-          </div>
+          {hatV && (
+            <div className="gs-von">
+              <span className="gs-lab">von</span>
+              <span className="gs-vt">{von}</span>
+            </div>
+          )}
           <div className="gs-fuss">
             <div className="gs-qr">
               <MusterQr farbe={qrFarbe} />
@@ -197,6 +207,7 @@ function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", w
             <div className="gs-codebox">
               <span className="gs-lab">Gutschein-Code</span>
               <b className="gs-code">{MUSTER_CODE}</b>
+              <span className="gs-bis">{`Gültig bis ${gueltigBis}`}</span>
               <span className="gs-einl">{EINLOESE_HINWEIS}</span>
             </div>
           </div>
@@ -211,5 +222,5 @@ function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", w
   );
 }
 
-/** Rein aus den Eigenschaften gezeichnet: die Mini-Vorschauen der Kacheln rechnen nicht bei jedem Tastendruck neu. */
+/** Rein aus den Eigenschaften gezeichnet (und gemessen): was sich nicht geändert hat, rechnet nicht neu. */
 export const GutscheinVorschau = memo(GutscheinVorschauRoh);

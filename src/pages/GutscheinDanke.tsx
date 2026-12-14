@@ -43,11 +43,11 @@ const GutscheinDanke = () => {
         <section className="container mx-auto px-4 py-16 md:py-24 max-w-2xl text-center">
           <CheckCircle2 className="mx-auto h-16 w-16 text-primary mb-6" aria-hidden="true" />
           <h1 className="text-3xl md:text-4xl font-serif font-bold mb-4">
-            {isDE ? "Vielen Dank für deinen Kauf!" : "Thank you for your purchase!"}
+            {isDE ? "Vielen Dank für Ihren Kauf!" : "Thank you for your purchase!"}
           </h1>
           <p className="text-lg text-muted-foreground mb-8">
             {isDE
-              ? "Wir bereiten deinen Gutschein gerade vor. In wenigen Minuten findest du eine E-Mail mit dem PDF-Gutschein in deinem Postfach."
+              ? "Wir bereiten Ihren Gutschein gerade vor. In wenigen Minuten finden Sie eine E-Mail mit dem PDF-Gutschein in Ihrem Postfach."
               : "We're preparing your voucher right now. Within a few minutes you'll find an email with the PDF voucher in your inbox."}
           </p>
 
@@ -60,7 +60,7 @@ const GutscheinDanke = () => {
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   {isDE
-                    ? "Bitte prüfe deinen Spam-Ordner. Falls die E-Mail nach 15 Minuten immer noch nicht da ist, melde dich kurz bei "
+                    ? "Bitte prüfen Sie Ihren Spam-Ordner. Falls die E-Mail nach 15 Minuten immer noch nicht da ist, melden Sie sich kurz bei "
                     : "Please check your spam folder. If the email still hasn't arrived after 15 minutes, please contact "}
                   <a href="mailto:info@events-storia.de" className="underline text-primary">info@events-storia.de</a>.
                 </p>
