@@ -194,7 +194,7 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
 
             <div className="schritt">
               <span className="nr">{x.schritt} 2</span>
-              <h3>{x.s2Titel}</h3>
+              <h3>{x.s2Titel}<Pflicht /></h3>
               <div className="muted klein-text" style={{ margin: "0 0 8px" }}>{x.schnellwahl}</div>
               <div className="chips" role="radiogroup" aria-label={x.s2Gruppe}>
                 {BETRAG_SCHNELLWAHL_CENTS.map((c, i) => {
@@ -276,21 +276,24 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
               <span className="nr">{x.schritt} 4</span>
               <h3>{x.s4Titel}</h3>
               <div className="eingabe-feld">
-                <label htmlFor="gsf-email">{x.emailLabel}</label>
-                <input id="gsf-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
+                <label htmlFor="gsf-email">{x.emailLabel}<Pflicht /></label>
+                <input id="gsf-email" type="email" required aria-required="true" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} />
                 <span className="hilfe">{x.emailHilfe}</span>
               </div>
             </div>
 
+            <p className="pflicht-hinweis">{x.pflichtHinweis}</p>
+
             <div className="zusammenfassung">
               <div className="agb">
-                <input id="gsf-agb" type="checkbox" checked={agb} onChange={(e) => setAgb(e.target.checked)} />
+                <input id="gsf-agb" type="checkbox" aria-required="true" checked={agb} onChange={(e) => setAgb(e.target.checked)} />
                 <label htmlFor="gsf-agb">
                   {t.agbPre}{" "}
                   <Link to={isDE ? "/agb/#paragraf-28" : "/en/terms/#paragraf-28"} target="_blank">{t.agbTerms}</Link>{" "}
                   {t.agbAnd}{" "}
                   <Link to={isDE ? "/datenschutz" : "/en/privacy"} target="_blank">{t.agbPrivacy}</Link>
                   {t.agbPost}
+                  <Pflicht />
                 </label>
               </div>
               <div>
@@ -337,19 +340,20 @@ const TEXTE = {
     schritt: "Schritt",
     s1Titel: "Gestaltung wählen",
     s1Gruppe: "Gestaltung",
-    s1Hinweis: "Name der beschenkten Person und Widmung sind freiwillig. Ohne Eingabe wird nichts gedruckt.",
+    s1Hinweis: "Felder ohne * können leer bleiben. Ohne Eingabe wird nichts gedruckt.",
     motive: { festlich: "Festlich", schlicht: "Schlicht-elegant", geburtstag: "Geburtstag und Anlass" } as Record<GutscheinMotiv, string>,
     s2Titel: "Betrag",
+    pflichtHinweis: "* Pflichtfeld",
     s2Gruppe: "Betrag",
     schnellwahl: "Schnellwahl",
     betragLabel: "Oder freier Betrag in Euro",
     betragHilfe: "Zwischen 10 und 500 Euro.",
     betragFehler: (angezeigt: string) => `Bitte einen Betrag zwischen 10 und 500 Euro eingeben (angezeigt wird ${angezeigt}).`,
-    s3Titel: "Für wen und von wem (alles freiwillig)",
-    nameLabel: "Name der beschenkten Person (freiwillig)",
+    s3Titel: "Für wen und von wem",
+    nameLabel: "Name der beschenkten Person",
     namePlatzhalter: "leer lassen: dann wird kein Name gedruckt",
     nameHilfe: "Sie können das Feld leer lassen, dann steht keine Zeile „Für …“ auf dem Gutschein.",
-    vonLabel: "Von (Ihr Name, freiwillig)",
+    vonLabel: "Von (Ihr Name)",
     anlassLabel: "Anlass",
     anlass: {
       geburtstag: "Geburtstag",
@@ -362,7 +366,7 @@ const TEXTE = {
     } as Record<AnlassWahl, string>,
     eigenLabel: "Eigener Anlass",
     eigenPlatzhalter: "z. B. Zum bestandenen Examen",
-    widmungLabel: "Persönliche Widmung (freiwillig)",
+    widmungLabel: "Persönliche Widmung",
     zaehler: (n: number, max: number) => `${n} von ${max} Zeichen. Ohne Text wird nichts gedruckt.`,
     s4Titel: "Wohin geht der Gutschein?",
     emailLabel: "Ihre E-Mail-Adresse",
@@ -378,19 +382,20 @@ const TEXTE = {
     schritt: "Step",
     s1Titel: "Choose a design",
     s1Gruppe: "Design",
-    s1Hinweis: "The recipient's name and the dedication are optional. If left empty, nothing is printed.",
+    s1Hinweis: "Fields without * may be left empty. If left empty, nothing is printed.",
     motive: { festlich: "Festive", schlicht: "Simple and elegant", geburtstag: "Birthday and occasions" } as Record<GutscheinMotiv, string>,
     s2Titel: "Amount",
+    pflichtHinweis: "* Required",
     s2Gruppe: "Amount",
     schnellwahl: "Quick choice",
     betragLabel: "Or a custom amount in euros",
     betragHilfe: "Between 10 and 500 euros.",
     betragFehler: (angezeigt: string) => `Please enter an amount between 10 and 500 euros (shown: ${angezeigt}).`,
-    s3Titel: "For whom and from whom (all optional)",
-    nameLabel: "Name of the recipient (optional)",
+    s3Titel: "For whom and from whom",
+    nameLabel: "Name of the recipient",
     namePlatzhalter: "leave empty: then no name is printed",
     nameHilfe: "You can leave this field empty, then the voucher has no line “Für …”.",
-    vonLabel: "From (your name, optional)",
+    vonLabel: "From (your name)",
     anlassLabel: "Occasion",
     anlass: {
       geburtstag: "Birthday",
@@ -403,7 +408,7 @@ const TEXTE = {
     } as Record<AnlassWahl, string>,
     eigenLabel: "Custom occasion",
     eigenPlatzhalter: "e.g. Zum bestandenen Examen",
-    widmungLabel: "Personal dedication (optional)",
+    widmungLabel: "Personal dedication",
     zaehler: (n: number, max: number) => `${n} of ${max} characters. If left empty, nothing is printed.`,
     s4Titel: "Where does the voucher go?",
     emailLabel: "Your email address",
@@ -416,4 +421,9 @@ const TEXTE = {
     vorschauHinweis: "This is how the voucher looks when printed or shown in the email. Your text appears instantly as you type. The voucher itself is in German.",
   },
 };
+/** Stern für Pflichtfelder (Antoine 14.12.2026: Pflichtfelder mit *, die übrigen ohne Zusatz). Vorleser lesen „Pflichtfeld“ über aria-required. */
+function Pflicht() {
+  return <span className="pflicht" aria-hidden="true"> *</span>;
+}
+
 export default GutscheinMaestroFormular;
