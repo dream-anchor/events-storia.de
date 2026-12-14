@@ -21,6 +21,14 @@ import {
   type MaestroPaymentType,
   type MaestroTransaction,
 } from '../_shared/maestroHandoff.ts';
+import {
+  findeGutscheinKauf,
+  GutscheinUebergabeError,
+  istMaestroGutschein,
+  uebergebeGutscheinErstattung,
+  uebergebeGutscheinKauf,
+  uebergebeGutscheinRueckbuchung,
+} from '../_shared/gutscheinMaestro.ts';
 
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -88,6 +96,15 @@ serve(async (req) => {
       // sodass ein doppeltes bzw. nachgelagertes Event eine bereits bezahlte
       // Zahlung nicht erneut verarbeitet.
       const session = event.data.object as Stripe.Checkout.Session;
+      if (istMaestroGutschein(session.metadata)) {
+        // ━━━ GUTSCHEIN ÜBER MAESTRO ━━━ kein Code, kein PDF, keine Mail aus dem Shop (gutscheinMaestro.ts)
+        const { hinweis } = await uebergebeGutscheinKauf(supabase, session, event);
+        if (hinweis) await reportEdgeError({ source: 'edge:handle-stripe-webhook:gutschein', severity: 'error', message: hinweis });
+        logStep("Voucher handed over to MAESTRO", { sessionId: session.id, paymentStatus: session.payment_status });
+        return new Response(JSON.stringify({ received: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const result = await processCheckoutPaid(supabase, stripe, session, event.type);
       if (result.skippedUnpaid) {
         // Billie in Mischsession: Korb-Hold bis zum asynchronen Ergebnis halten (nur bei gift_order_id, sonst unverändert)
@@ -110,13 +127,19 @@ serve(async (req) => {
     } else if (event.type === "charge.refunded") {
       // ━━━ RÜCKERSTATTUNG (voll oder teilweise) ━━━
       const charge = event.data.object as Stripe.Charge;
+      // Vor allen Nebenwirkungen: ist der Kauf nicht ladbar, wiederholt Stripe das ganze Ereignis (500).
+      const gutschein = await findeGutscheinKauf(stripe, { paymentIntent: charge.payment_intent, charge: charge.id, metadaten: charge.metadata });
+      if (gutschein) await uebergebeGutscheinErstattung(supabase, stripe, gutschein, charge, event);
       await handleChargeRefunded(supabase, charge);
-      await maestroEnqueueRefund(supabase, charge, event.id);
+      if (!gutschein) await maestroEnqueueRefund(supabase, charge, event.id);
     } else if (event.type === "charge.dispute.created") {
       // ━━━ CHARGEBACK / DISPUTE eröffnet ━━━
       const dispute = event.data.object as Stripe.Dispute;
+      // dispute.metadata gehört dem Streitfall und ist leer: der Kauf kommt vom PaymentIntent. Reihenfolge wie bei der Erstattung.
+      const gutschein = await findeGutscheinKauf(stripe, { paymentIntent: dispute.payment_intent, charge: dispute.charge });
+      if (gutschein) await uebergebeGutscheinRueckbuchung(supabase, gutschein, dispute, event);
       await handleChargeDisputeCreated(supabase, dispute);
-      await maestroEnqueueDispute(supabase, dispute, event.id);
+      if (!gutschein) await maestroEnqueueDispute(supabase, dispute, event.id);
     } else if (event.type === "checkout.session.expired") {
       const expiredSession = event.data.object as Stripe.Checkout.Session;
       logStep("Checkout session expired", { sessionId: expiredSession.id });
@@ -135,12 +158,14 @@ serve(async (req) => {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     logStep("FATAL ERROR", { message: msg });
-    reportEdgeError({ source: 'edge:handle-stripe-webhook', severity: 'critical', message: msg });
+    const meldung = reportEdgeError({ source: 'edge:handle-stripe-webhook', severity: 'critical', message: msg });
+    if (error instanceof GutscheinUebergabeError) await meldung;
     // P2: Bei transienten Fehlern (Timeouts, 5xx bei LexOffice/DB) → 500 zurück,
     // damit Stripe automatisch retryen kann. Bei permanenten/logischen Fehlern
     // → 200, damit keine Endlos-Retries entstehen.
     // Geschenkkorb-Verarbeitungsfehler (DB/RPC) immer 500: Stripe wiederholt, die Verarbeitung ist idempotent
-    const transient = error instanceof GiftRetryError || /timeout|timed out|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed|network|503|502|504|too many connections|deadlock/i.test(msg);
+    // Gutschein über MAESTRO ebenso: ohne Übergabe gäbe es zur Zahlung keinen Gutschein
+    const transient = error instanceof GiftRetryError || error instanceof GutscheinUebergabeError || /timeout|timed out|ETIMEDOUT|ECONNRESET|ENOTFOUND|EAI_AGAIN|fetch failed|network|503|502|504|too many connections|deadlock/i.test(msg);
     return new Response(JSON.stringify({ received: !transient, error: msg }), {
       status: transient ? 500 : 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -2514,7 +2539,7 @@ async function handleVoucherPayment(
   // Keine Rechnung beim Verkauf: Der Gutschein ist ein Mehrzweck-Gutschein (§ 3 Abs. 15 UStG), die Umsatzsteuer
   // entsteht erst bei der Einlösung. Bis 13.12.2026 entstand hier eine LexOffice-Rechnung mit 19 % (Antoine: abschalten).
 
-  logStep('Voucher processing complete', { voucherId, code: finalCode });
+  logStep('Voucher processing complete', { voucherId });
 }
 
 function buildVoucherEmailHtml(args: {
