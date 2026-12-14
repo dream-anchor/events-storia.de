@@ -282,6 +282,17 @@ durchlauf("(2) Erstattung ist bei der Wiederholung schon gescheitert: 200, nicht
   assertEquals(JSON.parse(outbox()[1].raw_body).transaction.providerTransactionId, "re_000002");
 });
 
+durchlauf("(2) Späte Zahlung scheitert: Anlass, Namen und Adresse stehen weder im Protokoll noch in der Mail an den Betrieb", async () => {
+  schalter("an");
+  const session = await kaufUndBezahlung(NEUES_FORMULAR, false);
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  assertEquals((await stelleEreignisZu(ereignis("checkout.session.async_payment_failed", session))).status, 200);
+  assertEquals([mails().length, gutschein().status], [1, "pending"]);
+  const texte = [...welt.protokoll, JSON.stringify(mails())].join("\n");
+  for (const angabe of ["Weihnachten", "festlich", "Paul", KUNDE.email]) assert(!texte.includes(angabe), angabe);
+  assert(JSON.stringify(mails()).includes(session.metadata.order_number)); // zuordnen lässt sich der Fall trotzdem
+});
+
 // ─── (3) Wiederholung und Fehler mitten in der Verarbeitung ──────────────
 const ARTEN = ["vorher", "nachher", "abbruch"] as const;
 

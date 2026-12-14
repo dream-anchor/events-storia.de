@@ -39,6 +39,12 @@ const meldeGutscheinHinweis = async (hinweis?: string) => {
   if (hinweis) await reportEdgeError({ source: 'edge:handle-stripe-webhook:gutschein', severity: 'error', message: hinweis });
 };
 
+/** Metadaten für Protokoll und Betreiber-Mail. Bei Gutscheinen ohne Anlass, Namen und Widmung: nur, was den Fall zuordnet. */
+const metadatenFuerProtokoll = (metadata: Record<string, string>) =>
+  metadata.order_type === 'voucher'
+    ? Object.fromEntries(Object.entries(metadata).filter(([feld]) => ['order_type', 'order_number', 'voucher_id', 'voucher_route'].includes(feld)))
+    : metadata;
+
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
@@ -201,7 +207,7 @@ async function processCheckoutPaid(
     eventType,
     sessionId: session.id,
     paymentStatus: session.payment_status,
-    metadata,
+    metadata: metadatenFuerProtokoll(metadata),
   });
 
   // Only process if payment is actually received. Bei Kartenzahlung ist dies
@@ -250,7 +256,7 @@ async function processCheckoutPaid(
     // ━━━ GUTSCHEIN-KAUF ━━━
     await handleVoucherPayment(supabase, session, metadata);
   } else {
-    logStep("Unknown payment type, no matching metadata", { metadata });
+    logStep("Unknown payment type, no matching metadata", { metadata: metadatenFuerProtokoll(metadata) });
   }
 
   return { skippedUnpaid: false };
@@ -485,7 +491,7 @@ async function processCheckoutFailed(
   logStep("Async payment FAILED", {
     sessionId: sessId,
     paymentStatus: session.payment_status,
-    metadata,
+    metadata: metadatenFuerProtokoll(metadata),
   });
 
   const reflected: string[] = [];
@@ -553,7 +559,7 @@ async function processCheckoutFailed(
   if (reflected.length === 0) {
     // event_payments/maestro, event_bookings, vouchers: kein 'failed'-Status im
     // Schema → nur protokolliert. (Siehe Banner-Kommentar oben.)
-    logStep("Async fail: no 'failed'-capable status for this path, logged only", { metadata });
+    logStep("Async fail: no 'failed'-capable status for this path, logged only", { metadata: metadatenFuerProtokoll(metadata) });
   }
 
   // Operator-Benachrichtigung über bestehenden Resend-Mechanismus.
@@ -563,7 +569,7 @@ async function processCheckoutFailed(
      <ul>
        <li><strong>Session:</strong> ${esc(sessId)}</li>
        <li><strong>PaymentIntent:</strong> ${esc(piId ?? "—")}</li>
-       <li><strong>Metadata:</strong> ${esc(JSON.stringify(metadata))}</li>
+       <li><strong>Metadata:</strong> ${esc(JSON.stringify(metadatenFuerProtokoll(metadata)))}</li>
        <li><strong>Reflektiert in:</strong> ${esc(reflected.join(", ") || "nur Log")}</li>
      </ul>`,
   );
