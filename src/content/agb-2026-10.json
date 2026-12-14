@@ -643,7 +643,7 @@
         "sub": []
        },
        {
-        "text": "Beim Online-Kauf wählt der Kunde Betrag und Gestaltung und gibt die Daten der beschenkten Person an. Mit Klick auf die Bezahl-Schaltfläche gibt er ein verbindliches Angebot ab. Der Vertrag kommt mit dem erfolgreichen Abschluss der Zahlung zustande; mit der Zahlung wird der Gutschein ausgestellt.",
+        "text": "Beim Online-Kauf wählt der Kunde Betrag und Gestaltung (Motiv). Einen Anlass, den Namen der beschenkten Person und eine persönliche Widmung kann er angeben, er muss es nicht; diese Angaben erscheinen auf dem Gutschein. Mit Klick auf die Bezahl-Schaltfläche gibt er ein verbindliches Angebot ab. Der Vertrag kommt mit dem erfolgreichen Abschluss der Zahlung zustande. Nach der Zahlung stellen wir den Gutschein aus und versenden ihn nach § 30.",
         "sub": []
        }
       ]
@@ -697,7 +697,7 @@
       "type": "ol",
       "items": [
        {
-        "text": "Es gelten die bei der Bestellung angegebenen Preise einschließlich der gesetzlichen Umsatzsteuer.",
+        "text": "Der Kaufpreis entspricht dem bei der Bestellung gewählten Gutscheinbetrag. Der Gutschein ist ein Mehrzweck-Gutschein (§ 3 Abs. 15 UStG); Umsatzsteuer fällt erst bei der Einlösung für die dann bezogenen Leistungen an. Beim Kauf erstellen wir deshalb keine Rechnung; einen Beleg mit ausgewiesener Umsatzsteuer gibt es bei der Einlösung im Restaurant.",
         "sub": []
        },
        {
