@@ -25,7 +25,7 @@ const FORM_ENABLED = import.meta.env.VITE_GUTSCHEIN_MAESTRO === "an";
 
 // Werte und Vorgabetexte wie in MAESTRO (gutschein-druck-modell.ts): der Vorgabetext steht auf dem Gutschein, wenn kein Anlass angegeben ist.
 const DESIGNS = [
-  { value: "festlich", defaultOccasion: "Frohe Weihnachten" },
+  { value: "festlich", defaultOccasion: "Mit den besten Wünschen" },
   { value: "schlicht", defaultOccasion: "Mit Dank und Freude" },
   { value: "geburtstag", defaultOccasion: "Alles Gute zum Geburtstag" },
 ] as const;
