@@ -2614,6 +2614,7 @@ function buildVoucherEmailHtml(args: {
     </div>
     <p style="font-size:14px;color:#555;">Show the voucher (printed or on your phone) at STORIA, Karlstraße 47a, 80333 Munich. Redemption is only possible in person at the restaurant.</p>
 
+    ${isPurchaser ? `<p style="font-size:13px;color:#555;margin-top:24px;">Widerruf / Withdrawal: <a href="https://www.events-storia.de/widerrufsbelehrung/">Widerrufsbelehrung</a> · <a href="https://www.events-storia.de/vertrag-widerrufen/"><b>Vertrag widerrufen</b></a> · <a href="https://www.events-storia.de/en/withdraw-contract/">Withdraw from contract</a></p>` : ''}
     <div style="margin-top:32px;padding-top:16px;border-top:1px solid #eee;font-size:12px;color:#888;text-align:center;">
       STORIA · Karlstraße 47a · 80333 München · +49 163 6033912 · info@events-storia.de
     </div>

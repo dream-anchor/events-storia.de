@@ -21,6 +21,18 @@ const Widerrufsbelehrung = () => {
             Widerrufsbelehrung
           </h1>
           
+          <div className="not-prose mb-10 flex flex-col items-center gap-2 text-center">
+            <LocalizedLink
+              to="legal.withdrawContract"
+              className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors min-h-[44px]"
+            >
+              Vertrag widerrufen
+            </LocalizedLink>
+            <p className="text-sm text-muted-foreground">
+              Gutscheine und Geschenkkörbe können Sie hier online widerrufen, ohne Kundenkonto.
+            </p>
+          </div>
+
           <div className="prose prose-lg max-w-none space-y-8 text-foreground/90">
             <section>
               <h2 className="text-xl font-serif font-semibold text-foreground mt-8 mb-3">
@@ -46,6 +58,14 @@ const Widerrufsbelehrung = () => {
                 mittels einer eindeutigen Erklärung (z.B. ein mit der Post versandter Brief oder E-Mail) 
                 über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das 
                 beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
+              </p>
+              <p>
+                Sie können Ihr Widerrufsrecht auch online unter{" "}
+                <LocalizedLink to="legal.withdrawContract" className="text-primary hover:underline">
+                  www.events-storia.de/vertrag-widerrufen/
+                </LocalizedLink>{" "}
+                über die dort bereitgestellte Widerrufsfunktion („Vertrag widerrufen“) ausüben. Den
+                Eingang Ihres Widerrufs bestätigen wir Ihnen dann unverzüglich per E-Mail.
               </p>
               <p>
                 Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die 
@@ -131,7 +151,12 @@ const Widerrufsbelehrung = () => {
                 80333 München, Telefon: +49 89 51519696, E-Mail: info@events-storia.de) mittels einer
                 eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren
                 Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte
-                Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
+                Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können Ihr
+                Widerrufsrecht auch online unter{" "}
+                <LocalizedLink to="legal.withdrawContract" className="text-primary hover:underline">
+                  www.events-storia.de/vertrag-widerrufen/
+                </LocalizedLink>{" "}
+                über die dort bereitgestellte Widerrufsfunktion („Vertrag widerrufen“) ausüben.
               </p>
               <p>
                 Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung
@@ -227,7 +252,7 @@ const Widerrufsbelehrung = () => {
 
             <section className="mt-12 pt-8 border-t border-border">
               <p className="text-sm text-muted-foreground">
-                Stand: 20. November 2026
+                Stand: 14. Dezember 2026
               </p>
             </section>
           </div>

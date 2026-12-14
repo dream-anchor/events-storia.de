@@ -54,6 +54,7 @@ const Datenschutz = lazy(() => import("./pages/Datenschutz"));
 const CookieRichtlinie = lazy(() => import("./pages/CookieRichtlinie"));
 const AGB = lazy(() => import("./pages/AGB"));
 const Widerrufsbelehrung = lazy(() => import("./pages/Widerrufsbelehrung"));
+const VertragWiderrufen = lazy(() => import("./pages/VertragWiderrufen"));
 const Lebensmittelhinweise = lazy(() => import("./pages/Lebensmittelhinweise"));
 
 /** Renders frontend-only global components (cart, cookie banner, etc.) only on non-admin routes */
@@ -234,6 +235,7 @@ const App = () => {
                     <Route path="/agb-catering" element={<Navigate to="/agb/" replace />} />
                     <Route path="/agb-veranstaltungen" element={<Navigate to="/agb/" replace />} />
                     <Route path="/widerrufsbelehrung" element={<Widerrufsbelehrung />} />
+                    <Route path="/vertrag-widerrufen" element={<VertragWiderrufen />} />
                     <Route path="/zahlungsinformationen" element={<Navigate to="/agb/#paragraf-4" replace />} />
                     <Route path="/lebensmittelhinweise" element={<Lebensmittelhinweise />} />
                     <Route path="/haftungsausschluss" element={<Navigate to="/impressum/" replace />} />
@@ -286,6 +288,7 @@ const App = () => {
                     <Route path="/en/restaurant-terms" element={<Navigate to="/en/terms/" replace />} />
                     <Route path="/en/catering-terms" element={<Navigate to="/en/terms/" replace />} />
                     <Route path="/en/cancellation-policy" element={<Widerrufsbelehrung />} />
+                    <Route path="/en/withdraw-contract" element={<VertragWiderrufen />} />
                     <Route path="/en/payment-information" element={<Navigate to="/agb/#paragraf-4" replace />} />
                     <Route path="/en/food-information" element={<Lebensmittelhinweise />} />
                     <Route path="/en/disclaimer" element={<Navigate to="/en/imprint/" replace />} />

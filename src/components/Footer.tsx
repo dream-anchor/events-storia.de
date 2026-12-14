@@ -176,6 +176,9 @@ const Footer = () => {
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="legal.withdrawal" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground/70 transition-colors touch-manipulation">{language === 'de' ? 'Widerrufsbelehrung' : 'Cancellation Policy'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
+            {/* Elektronische Widerrufsfunktion § 356a BGB: dauerhaft sichtbar auf jeder Seite */}
+            <LocalizedLink to="legal.withdrawContract" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center font-semibold text-primary-foreground underline underline-offset-4 hover:text-primary-foreground/80 transition-colors touch-manipulation">{language === 'de' ? 'Vertrag widerrufen' : 'Withdraw from contract'}</LocalizedLink>
+            <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="legal.foodInfo" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground/70 transition-colors touch-manipulation">{t.legal.foodInfo}</LocalizedLink>
           </div>
           <div className="flex items-center justify-center gap-6 mt-4 text-sm font-sans text-primary-foreground/30">
