@@ -1571,6 +1571,97 @@ export type Database = {
         }
         Relationships: []
       }
+      contract_withdrawals: {
+        Row: {
+          confirmation_email: string
+          confirmation_error: string | null
+          confirmation_sent_at: string | null
+          contract_reference: string
+          contract_type: string
+          created_at: string
+          customer_name: string
+          deleted_at: string | null
+          id: string
+          internal_note: string | null
+          ip_hash: string | null
+          language: string
+          matched_gift_order_id: string | null
+          matched_voucher_id: string | null
+          operator_notified_at: string | null
+          order_date: string | null
+          partial_scope: string | null
+          received_at: string
+          reference_number: string
+          statement_text: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          confirmation_email: string
+          confirmation_error?: string | null
+          confirmation_sent_at?: string | null
+          contract_reference: string
+          contract_type: string
+          created_at?: string
+          customer_name: string
+          deleted_at?: string | null
+          id?: string
+          internal_note?: string | null
+          ip_hash?: string | null
+          language?: string
+          matched_gift_order_id?: string | null
+          matched_voucher_id?: string | null
+          operator_notified_at?: string | null
+          order_date?: string | null
+          partial_scope?: string | null
+          received_at?: string
+          reference_number?: string
+          statement_text: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          confirmation_email?: string
+          confirmation_error?: string | null
+          confirmation_sent_at?: string | null
+          contract_reference?: string
+          contract_type?: string
+          created_at?: string
+          customer_name?: string
+          deleted_at?: string | null
+          id?: string
+          internal_note?: string | null
+          ip_hash?: string | null
+          language?: string
+          matched_gift_order_id?: string | null
+          matched_voucher_id?: string | null
+          operator_notified_at?: string | null
+          order_date?: string | null
+          partial_scope?: string | null
+          received_at?: string
+          reference_number?: string
+          statement_text?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_withdrawals_matched_gift_order_id_fkey"
+            columns: ["matched_gift_order_id"]
+            isOneToOne: false
+            referencedRelation: "gift_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_withdrawals_matched_voucher_id_fkey"
+            columns: ["matched_voucher_id"]
+            isOneToOne: false
+            referencedRelation: "vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cost_acceptances: {
         Row: {
           amount_gross_cents: number | null
@@ -8632,6 +8723,10 @@ export type Database = {
       run_retention_purge: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      scrub_maestro_handoff_outbox: {
+        Args: { p_retention_days?: number }
+        Returns: number
       }
       set_maestro_cron_secret: {
         Args: { p_secret: string }

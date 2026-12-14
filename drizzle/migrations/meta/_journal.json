@@ -92,6 +92,20 @@
       "when": 1797091428973,
       "tag": "0012_fix_error_reporting_and_public_offer_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797260541574,
+      "tag": "0013_contract_withdrawals",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797260547013,
+      "tag": "0014_maestro_outbox_bereinigung",
+      "breakpoints": true
     }
   ]
 }
