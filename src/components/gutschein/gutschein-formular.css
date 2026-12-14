@@ -76,6 +76,13 @@
   .gsf .shop-layout { grid-template-columns: 1fr; }
   .gsf .vorschau-spalte { position: static; }
 }
+/* Abweichung vom Mockup, nur Telefone (bis 600 px): das Mockup hat keine Regel dafuer, dort laufen die drei Kacheln und mit ihnen
+   die ganze Formularspalte ueber den Kartenrand. Die Spalten duerfen hier schrumpfen. Dieser Block ist der einzige Unterschied. */
+@media (max-width: 600px) {
+  .gsf .shop-layout { grid-template-columns: minmax(0, 1fr); }
+  .gsf .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .gsf .wahl .t { font-size: 11px; padding: 0 2px 2px; hyphens: auto; overflow-wrap: anywhere; }
+}
 @media (prefers-reduced-motion: reduce) {
   .gsf *, .gsf *::before, .gsf *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
