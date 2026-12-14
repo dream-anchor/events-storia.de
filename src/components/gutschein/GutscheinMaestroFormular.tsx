@@ -15,6 +15,7 @@ import {
   anlassFuerServer,
   ANLASS_VORGABEN,
   ausgestelltAmText,
+  gueltigBisText,
   BETRAG_SCHNELLWAHL_CENTS,
   druckText,
   formatEuro,
@@ -97,7 +98,10 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
   const [email, setEmail] = useState("");
   const [agb, setAgb] = useState(false);
   const betragFeld = useRef<HTMLInputElement>(null);
-  const ausgestelltAm = useMemo(() => ausgestelltAmText(new Date()), []);
+  const { ausgestelltAm, gueltigBis } = useMemo(() => {
+    const jetzt = new Date();
+    return { ausgestelltAm: ausgestelltAmText(jetzt), gueltigBis: gueltigBisText(jetzt) };
+  }, []);
 
   const betragOk = parseBetragCents(betragText) !== null;
   const vorschauCents = vorschauBetragCents(betragText, letzterBetrag);
@@ -166,7 +170,7 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
                     >
                       <span className="haken"><Haken /></span>
                       <span className="mini" aria-hidden="true">
-                        <GutscheinVorschau motiv={m} format="screen" anlass={STANDARD_ANLASS[m]} ausgestelltAm={ausgestelltAm} {...KACHEL} />
+                        <GutscheinVorschau motiv={m} format="screen" anlass={STANDARD_ANLASS[m]} ausgestelltAm={ausgestelltAm} gueltigBis={gueltigBis} {...KACHEL} />
                       </span>
                       <span className="t">{x.motive[m]}</span>
                     </button>
@@ -302,6 +306,7 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
                   von={von}
                   widmung={widmung}
                   ausgestelltAm={ausgestelltAm}
+                  gueltigBis={gueltigBis}
                   muster
                 />
               </div>

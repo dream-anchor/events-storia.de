@@ -4,7 +4,8 @@
  * Das CSS steht wörtlich in `gutschein-vorschau.css` (alle Klassen mit Präfix gs-, wirkt nur hier).
  *
  * Gegenüber dem Mockup, alle freigegeben (Antoine 14.12.2026, wie im echten PDF): oben das Storia-Logo statt des
- * Schriftzugs, kein Claim darunter; unter dem Rechtstext die Zeile "Mehrzweck-Gutschein · Ausgestellt am … · Aussteller: …".
+ * Schriftzugs, kein Claim darunter; unter dem Rechtstext die Zeile "Mehrzweck-Gutschein · Ausgestellt am … · Aussteller: …";
+ * unter dem Code die Zeile "Gültig bis …"; ein leeres "Von" druckt nichts (kein Platzhalter), der Rest rückt zusammen.
  * Die Standardtexte je Motiv kommen als `anlass` von außen (`STANDARD_ANLASS` in lib/gutscheinVorschau.ts).
  *
  * QR-Code und Code sind ein festes MUSTER (`gutscheinMusterQr.ts`), nie ein echter Code.
@@ -140,9 +141,10 @@ export interface GutscheinVorschauProps {
   muster?: boolean;
 }
 
-function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", widmung = "", von = "", ausgestelltAm, muster = false }: GutscheinVorschauProps) {
+function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", widmung = "", von = "", ausgestelltAm, gueltigBis, muster = false }: GutscheinVorschauProps) {
   const hatW = widmung.trim() !== "";
   const hatN = name.trim() !== "";
+  const hatV = von.trim() !== "";
   const lang =
     (widmung.length > 100 ? " gs-wlang" : "") +
     (name.length > 24 || von.length > 24 ? " gs-nlang" : "") +
@@ -185,10 +187,12 @@ function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", w
             <span className="gs-lab">im Wert von</span>
             <b>{formatEuro(betragCents)}</b>
           </div>
-          <div className="gs-von">
-            <span className="gs-lab">von</span>
-            <span>{von.trim() ? von : <span className="gs-leer">Name des Schenkenden</span>}</span>
-          </div>
+          {hatV && (
+            <div className="gs-von">
+              <span className="gs-lab">von</span>
+              <span className="gs-vt">{von}</span>
+            </div>
+          )}
           <div className="gs-fuss">
             <div className="gs-qr">
               <MusterQr farbe={qrFarbe} />
@@ -197,6 +201,7 @@ function GutscheinVorschauRoh({ motiv, format, betragCents, anlass, name = "", w
             <div className="gs-codebox">
               <span className="gs-lab">Gutschein-Code</span>
               <b className="gs-code">{MUSTER_CODE}</b>
+              <span className="gs-bis">{`Gültig bis ${gueltigBis}`}</span>
               <span className="gs-einl">{EINLOESE_HINWEIS}</span>
             </div>
           </div>
