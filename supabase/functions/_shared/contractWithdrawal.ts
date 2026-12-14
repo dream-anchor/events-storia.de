@@ -34,11 +34,21 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const CONTRACT_TYPES: ContractType[] = ["voucher", "gift_basket", "other"];
 
+/** Entfernt Steuerzeichen (außer Tab/Zeilenumbruch); ohne Regex, damit eslint und deno lint gleichermaßen zufrieden sind. */
+function stripControl(v: string): string {
+  let out = "";
+  for (const ch of v) {
+    const c = ch.charCodeAt(0);
+    if ((c < 32 && c !== 9 && c !== 10 && c !== 13) || c === 127) continue;
+    out += ch;
+  }
+  return out;
+}
+
 /** Steuerzeichen raus, Leerraum normalisieren, kürzen. */
 function cleanText(v: unknown, max: number): string {
   if (typeof v !== "string") return "";
-  // deno-lint-ignore no-control-regex
-  return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, max);
+  return stripControl(v).replace(/[\r\n]+/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, max);
 }
 
 /**
@@ -56,8 +66,7 @@ export function parseWithdrawalInput(b: Record<string, unknown>): WithdrawalInpu
   const confirmation_email = cleanText(b.confirmation_email, 254).toLowerCase();
   if (!EMAIL_RE.test(confirmation_email)) throw new WithdrawalValidationError("confirmation_email");
   const partialRaw = typeof b.partial_scope === "string" ? b.partial_scope.replace(/\r\n/g, "\n").slice(0, 1000).trim() : "";
-  // deno-lint-ignore no-control-regex
-  const partial_scope = partialRaw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "") || null;
+  const partial_scope = stripControl(partialRaw) || null;
   let order_date: string | null = null;
   if (typeof b.order_date === "string" && b.order_date.trim()) {
     const d = b.order_date.trim();
