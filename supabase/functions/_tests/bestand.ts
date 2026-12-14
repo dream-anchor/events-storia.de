@@ -15,7 +15,7 @@ interface Bestellung {
   betrag: number;
 }
 
-function catering(nummer: string, korb?: { id: string; nummer: string; cents: number }): Bestellung {
+export function catering(nummer: string, korb?: { id: string; nummer: string; cents: number }): Bestellung {
   lege("catering_orders", {
     order_number: nummer, customer_name: KUNDE.name, customer_email: KUNDE.email, customer_phone: KUNDE.phone, company_name: "Muster GmbH",
     billing_name: "Muster GmbH", billing_street: "Musterweg 1", billing_zip: "80333", billing_city: "München", billing_country: "Deutschland",

@@ -281,11 +281,16 @@ export interface StripeLeser {
   checkout: { sessions: { list(p: { payment_intent: string; limit: number }): PromiseLike<{ data: any[] }> } };
 }
 
-async function lade<T>(was: string, aufruf: () => PromiseLike<T>): Promise<T> {
+/** Stripe verweigert die Auskunft endgültig (fehlendes Recht, nicht gefunden), und noch deutet nichts auf einen Gutschein hin. */
+class UnklareZahlung extends GutscheinUebergabeError {}
+
+async function lade<T>(was: string, gutscheinSicher: boolean, aufruf: () => PromiseLike<T>): Promise<T> {
   try {
     return await aufruf();
   } catch (err) {
-    throw new GutscheinUebergabeError(`${was} bei Stripe nicht ladbar: ${fehlertext(err)}`);
+    const text = `${was} bei Stripe nicht ladbar: ${fehlertext(err)}`;
+    const endgueltig = [403, 404].includes((err as { statusCode?: number } | null)?.statusCode ?? 0);
+    throw endgueltig && !gutscheinSicher ? new UnklareZahlung(text) : new GutscheinUebergabeError(text);
   }
 }
 
@@ -302,27 +307,54 @@ export interface GutscheinKauf {
 /** Die Metadaten nennen schon eine andere Bestellart (Catering, Event, Geschenkkorb ...). */
 const andereBestellart = (md: Metadaten) => md.order_type !== "voucher" && Boolean(md.order_type || md.order_number);
 
+interface Zahlung { paymentIntent: unknown; charge: unknown; metadaten?: Metadaten | null }
+
 /**
  * Findet zu einer Zahlung den ursprünglichen Gutscheinkauf. null = kein Gutschein, der Aufrufer verfährt wie bisher.
- * Was sich nicht laden lässt, ist ein Fehler und wird nie durch Ersatzwerte überbrückt.
- * `metadaten`: die der Charge (Stripe kopiert sie beim Bezahlen vom PaymentIntent), erspart anderen Bestellarten die Aufrufe.
+ * `zahlung.metadaten`: die der Charge (Stripe kopiert sie beim Bezahlen vom PaymentIntent), erspart anderen Bestellarten die Aufrufe.
+ *
+ * Was sich nicht laden lässt, wird bei einem Gutschein nie durch Ersatzwerte überbrückt. Verweigert Stripe die Auskunft endgültig,
+ * hilft Wiederholen nicht: deutet nichts auf einen Gutschein hin, geht es mit einem Hinweis weiter wie bisher.
  */
 export async function findeGutscheinKauf(
+  db: Datenbank,
   stripe: StripeLeser,
-  zahlung: { paymentIntent: unknown; charge: unknown; metadaten?: Metadaten | null },
-): Promise<GutscheinKauf | null> {
+  zahlung: Zahlung,
+): Promise<{ kauf: GutscheinKauf | null; hinweis?: string }> {
+  try {
+    return { kauf: await sucheKauf(stripe, zahlung) };
+  } catch (err) {
+    const piId = kennung(zahlung.paymentIntent)!;
+    if (!(err instanceof UnklareZahlung) || (await istGemeldeterGutschein(db, piId))) throw err;
+    return {
+      kauf: null,
+      hinweis: `Erstattung oder Rückbuchung zu ${piId}: nicht feststellbar, ob es ein Gutschein ist (${err.message}). Wie eine andere ` +
+        "Bestellung weiterverarbeitet. Ist es ein Gutschein, ihn in MAESTRO von Hand sperren.",
+    };
+  }
+}
+
+/** Steht die Zahlung als Gutscheinkauf in der eigenen Outbox? */
+async function istGemeldeterGutschein(db: Datenbank, piId: string): Promise<boolean> {
+  const { data, error } = await db.from("maestro_handoff_outbox").select("id")
+    .eq("payload->>orderKind", "voucher").eq("payload->transaction->>providerTransactionId", piId).limit(1);
+  if (error) throw new GutscheinUebergabeError(`Outbox nicht lesbar: ${error.message}`);
+  return data.length > 0;
+}
+
+async function sucheKauf(stripe: StripeLeser, zahlung: Zahlung): Promise<GutscheinKauf | null> {
   if (andereBestellart(zahlung.metadaten ?? {})) return null;
   const piId = kennung(zahlung.paymentIntent);
   if (!piId) return null; // jeder Gutscheinkauf läuft über Checkout und hat einen PaymentIntent
 
-  const pi = await lade(`PaymentIntent ${piId}`, () => stripe.paymentIntents.retrieve(piId));
+  const pi = await lade(`PaymentIntent ${piId}`, zahlung.metadaten?.order_type === "voucher", () => stripe.paymentIntents.retrieve(piId));
   let md: Metadaten = pi.metadata ?? {};
   if (andereBestellart(md)) return null;
 
   let sessionId: string | undefined;
   if (md.order_type !== "voucher" || !md.order_number) {
     // Kauf von vor der Umstellung: die Angaben stehen nur an der Session.
-    const { data } = await lade(`Session zu ${piId}`, () => stripe.checkout.sessions.list({ payment_intent: piId, limit: 1 }));
+    const { data } = await lade(`Session zu ${piId}`, md.order_type === "voucher", () => stripe.checkout.sessions.list({ payment_intent: piId, limit: 1 }));
     const session = data[0];
     if (session?.metadata?.order_type !== "voucher") {
       if (md.order_type === "voucher") throw new GutscheinUebergabeError(`Gutscheinzahlung ${piId} ohne Bestellnummer und ohne Session`);
@@ -339,7 +371,7 @@ export async function findeGutscheinKauf(
   let customerName = "";
   const chargeId = kennung(zahlung.charge);
   if (!customerEmail && chargeId) {
-    const charge = await lade(`Charge ${chargeId}`, () => stripe.charges.retrieve(chargeId));
+    const charge = await lade(`Charge ${chargeId}`, true, () => stripe.charges.retrieve(chargeId));
     customerEmail = charge.billing_details?.email || charge.receipt_email || "";
     customerName = charge.billing_details?.name ?? "";
   }
@@ -407,7 +439,7 @@ export async function uebergebeGutscheinErstattung(
   const mitgeliefert = (charge.refunds as { data?: Erstattung[] } | null | undefined)?.data;
   const liste: Erstattung[] = mitgeliefert?.length
     ? mitgeliefert
-    : (await lade(`Erstattungen zu ${charge.id}`, () => stripe.refunds.list({ charge: charge.id, limit: 100 }))).data;
+    : (await lade(`Erstattungen zu ${charge.id}`, true, () => stripe.refunds.list({ charge: charge.id, limit: 100 }))).data;
   // Neueste zuerst; eine spätere Erstattung (Wiederholung des Ereignisses) gehört zu einem anderen Ereignis.
   const erstattung = liste
     .filter((r) => r.created <= ereignis.created && r.status !== "failed" && r.status !== "canceled")

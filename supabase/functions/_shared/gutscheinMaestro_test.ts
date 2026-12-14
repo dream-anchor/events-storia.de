@@ -276,11 +276,13 @@ function stripe(plan: Plan) {
 }
 const dispute = { id: "dp_1", amount: 2000, currency: "eur", payment_intent: "pi_1", charge: "ch_1" };
 const zurDispute = { paymentIntent: "pi_1", charge: "ch_1" };
+const findeKauf = async (s: ReturnType<typeof stripe>, z: Parameters<typeof findeGutscheinKauf>[2]) =>
+  (await findeGutscheinKauf(datenbank().db, s, z)).kauf;
 
 Deno.test("Rückbuchung mit order_number: Nummer, Käufer und Bestellsumme des Kaufs, Streitbetrag nur in der Transaktion", async () => {
   const d = datenbank();
   const s = stripe({ pi: { metadata: md.paymentIntent } });
-  const kauf = await findeGutscheinKauf(s, zurDispute);
+  const kauf = await findeKauf(s, zurDispute);
   await uebergebeGutscheinRueckbuchung(d.db, kauf!, dispute, ereignis);
   await uebergebeGutscheinRueckbuchung(d.db, kauf!, dispute, ereignis);
   assertEquals(s.aufrufe, ["pi"]);
@@ -297,35 +299,35 @@ Deno.test("Rückbuchung mit order_number: Nummer, Käufer und Bestellsumme des K
 
 Deno.test("Rückbuchung ohne order_number (Altkauf): Nummern der Session, kein livemode; Adresse notfalls von der Charge", async () => {
   const alt = { id: "cs_alt", metadata: { order_type: "voucher", voucher_id: "v", purchaser_email: "alt@example.com" } };
-  const kauf = await findeGutscheinKauf(stripe({ sessions: [alt] }), zurDispute);
+  const kauf = await findeKauf(stripe({ sessions: [alt] }), zurDispute);
   assertEquals(kauf, {
     weg: "shop", sourceOrderId: "cs_alt", orderNumber: "session-cs_alt", customerEmail: "alt@example.com", customerName: "",
     amountTotalCents: 5000, livemode: undefined,
   });
   const ohneAdresse = { id: "cs_alt", metadata: { order_type: "voucher" } };
-  const b = await findeGutscheinKauf(stripe({ sessions: [ohneAdresse], charge: { billing_details: { email: null }, receipt_email: "beleg@example.com" } }), zurDispute);
+  const b = await findeKauf(stripe({ sessions: [ohneAdresse], charge: { billing_details: { email: null }, receipt_email: "beleg@example.com" } }), zurDispute);
   assertEquals(b?.customerEmail, "beleg@example.com");
-  await assertRejects(() => findeGutscheinKauf(stripe({ sessions: [ohneAdresse] }), zurDispute), GutscheinUebergabeError);
+  await assertRejects(() => findeKauf(stripe({ sessions: [ohneAdresse] }), zurDispute), GutscheinUebergabeError);
 });
 
 Deno.test("Nicht ladbar: Fehler statt Ersatzwerte", async () => {
   for (const kaputt of ["pi", "sessions"]) {
-    await assertRejects(() => findeGutscheinKauf(stripe({ kaputt }), zurDispute), GutscheinUebergabeError);
+    await assertRejects(() => findeKauf(stripe({ kaputt }), zurDispute), GutscheinUebergabeError);
   }
-  await assertRejects(() => findeGutscheinKauf(stripe({ pi: { metadata: { order_type: "voucher" } } }), zurDispute), GutscheinUebergabeError);
-  await assertRejects(() => findeGutscheinKauf(stripe({ pi: { metadata: md.paymentIntent, amount: undefined } }), zurDispute), GutscheinUebergabeError);
+  await assertRejects(() => findeKauf(stripe({ pi: { metadata: { order_type: "voucher" } } }), zurDispute), GutscheinUebergabeError);
+  await assertRejects(() => findeKauf(stripe({ pi: { metadata: md.paymentIntent, amount: undefined } }), zurDispute), GutscheinUebergabeError);
 });
 
 Deno.test("Keine Gutscheinzahlung: null, und erkennbare Arten ohne einen einzigen Stripe-Aufruf", async () => {
   const s = stripe({});
   for (const metadaten of [{ order_type: "gift_basket", order_number: "GK-1" }, { order_number: "CAT-1" }] as Record<string, string>[]) {
-    assertEquals(await findeGutscheinKauf(s, { ...zurDispute, metadaten }), null);
+    assertEquals(await findeKauf(s, { ...zurDispute, metadaten }), null);
   }
-  assertEquals(await findeGutscheinKauf(s, { paymentIntent: null, charge: "ch_1" }), null);
+  assertEquals(await findeKauf(s, { paymentIntent: null, charge: "ch_1" }), null);
   assertEquals(s.aufrufe, []);
-  assertEquals(await findeGutscheinKauf(stripe({ pi: { metadata: { order_type: "gift_basket" } } }), zurDispute), null);
-  assertEquals(await findeGutscheinKauf(stripe({ sessions: [{ id: "cs", metadata: { order_type: "catering", order_number: "CAT-1" } }] }), zurDispute), null);
-  assertEquals(await findeGutscheinKauf(stripe({ sessions: [] }), zurDispute), null);
+  assertEquals(await findeKauf(stripe({ pi: { metadata: { order_type: "gift_basket" } } }), zurDispute), null);
+  assertEquals(await findeKauf(stripe({ sessions: [{ id: "cs", metadata: { order_type: "catering", order_number: "CAT-1" } }] }), zurDispute), null);
+  assertEquals(await findeKauf(stripe({ sessions: [] }), zurDispute), null);
 });
 
 Deno.test("Erstattung: einzelne Erstattung mit eigener Id; Liste nachgeladen, spätere und gescheiterte zählen nicht", async () => {
@@ -339,7 +341,7 @@ Deno.test("Erstattung: einzelne Erstattung mit eigener Id; Liste nachgeladen, sp
       { id: "re_1", amount: 1000, created: ereignis.created - 500, status: "succeeded" },
     ],
   });
-  const kauf = await findeGutscheinKauf(s, { paymentIntent: "pi_1", charge: "ch_1", metadaten: md.paymentIntent });
+  const kauf = await findeKauf(s, { paymentIntent: "pi_1", charge: "ch_1", metadaten: md.paymentIntent });
   await uebergebeGutscheinErstattung(d.db, s, kauf!, { id: "ch_1", currency: "eur" }, ereignis);
   const p = JSON.parse(d.outbox[0].raw_body);
   assertEquals([p.deliveryEventId, p.sourceOrderId, p.orderKind, p.amountTotalCents, p.livemode], ["refund_evt_1", NUMMER, "voucher", 5000, true]);
@@ -353,7 +355,7 @@ Deno.test("Erstattung: einzelne Erstattung mit eigener Id; Liste nachgeladen, sp
 });
 
 Deno.test("Übergabe ausgeschaltet: MAESTRO-Gutschein wirft, Shop-Gutschein bleibt still wie bisher", async () => {
-  const kauf = (await findeGutscheinKauf(stripe({ pi: { metadata: md.paymentIntent } }), zurDispute))!;
+  const kauf = (await findeKauf(stripe({ pi: { metadata: md.paymentIntent } }), zurDispute))!;
   Deno.env.set("MAESTRO_HANDOFF_ENABLED", "false");
   try {
     await assertRejects(() => uebergebeGutscheinRueckbuchung(datenbank().db, kauf, dispute, ereignis), GutscheinUebergabeError);

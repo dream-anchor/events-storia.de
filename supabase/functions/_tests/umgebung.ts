@@ -55,7 +55,8 @@ interface StripeStand {
   zahlungen: Map<string, any>;
   charges: Map<string, any>;
   erstattungen: any[];
-  ausfall: null | "netz" | "http500";
+  /** "netz", "http500": vorübergehend. "recht" (403), "fehlt" (404): endgültige Ablehnung; `nur` beschränkt sie auf einen Pfad. */
+  ausfall: null | "netz" | "http500" | { art: "recht" | "fehlt"; nur?: string };
 }
 
 export const welt = {
@@ -185,10 +186,12 @@ function datenbank(methode: string, url: URL, kopf: Headers, koerper: string): R
     if (!spalten[pfad].has(s)) unerwartet(`Spalte ${pfad}.${s}`);
   };
   const filter = [...url.searchParams].filter(([k]) => !["select", "order", "limit", "offset", "on_conflict", "columns"].includes(k));
-  filter.forEach(([k]) => pruefeSpalte(k));
+  filter.forEach(([k]) => pruefeSpalte(k.split("->")[0]));
+  // jsonb-Pfad wie "payload->transaction->>id"
+  const lies = (z: Zeile, k: string) => k.split(/->>?/).reduce((o: any, teil) => o?.[teil], z);
   const auswahl = (url.searchParams.get("select") ?? "*").split(",").map((s) => s.trim());
   if (auswahl[0] !== "*") auswahl.forEach(pruefeSpalte);
-  const treffer = () => tabelle.filter((z) => filter.every(([k, v]) => passt(z[k], v)));
+  const treffer = () => tabelle.filter((z) => filter.every(([k, v]) => passt(lies(z, k), v)));
   const forme = (z: Zeile) => {
     if (auswahl[0] === "*") return Object.fromEntries([...spalten[pfad]].map((s) => [s, z[s] ?? null]));
     return Object.fromEntries(auswahl.map((s) => [s, z[s] ?? null]));
@@ -294,6 +297,9 @@ function stripeApi(methode: string, url: URL, kopf: Headers, koerper: string): R
   if (kopf.get("authorization") !== `Bearer ${geheim.stripeKey}`) return stripeFehler("Invalid API Key", 401);
   if (s.ausfall === "http500") return json({ error: { type: "api_error", message: "Stripe gestört" } }, 500);
   const pfad = url.pathname;
+  if (s.ausfall && typeof s.ausfall === "object" && pfad.startsWith(s.ausfall.nur ?? "/")) {
+    return s.ausfall.art === "recht" ? stripeFehler("The provided key does not have the required permissions", 403) : stripeFehler("No such object", 404);
+  }
 
   if (methode === "POST" && pfad === "/v1/checkout/sessions") {
     const f = formular(koerper);

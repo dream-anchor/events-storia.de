@@ -10,7 +10,7 @@ import {
   anZiel, durchlauf, ereignis, erstatte, kaufe, lexoffice, mails, outbox, rueckbuchung, ruhe, schliesseAb, setzeZurueck, stelleAnMaestroZu,
   stelleEreignisZu, uhr, vertragsverstoesse, welt, webhook,
 } from "./umgebung.ts";
-import { ABLAEUFE, altkauf, type Aufnahme, spiele } from "./bestand.ts";
+import { ABLAEUFE, altkauf, catering, type Aufnahme, spiele } from "./bestand.ts";
 
 const KUNDE = { name: "Karin Muster", email: "karin.muster@example.com" };
 const ALTES_FORMULAR = {
@@ -553,4 +553,50 @@ for (const ausfall of ["netz", "http500"] as const) {
       });
     }
   }
+}
+
+/** Bezahlte Zahlung und danach ein Ereignis, das bei Stripe nachsehen muss. */
+async function gegenbuchung(session: { payment_intent: string; id: string }, art: "Rückbuchung" | "Erstattung"): Promise<string> {
+  await stelleEreignisZu(ereignis("checkout.session.completed", session));
+  uhr.vor(3600);
+  const pi = session.payment_intent;
+  return art === "Rückbuchung" ? ereignis("charge.dispute.created", rueckbuchung(pi, 5000)) : ereignis("charge.refunded", erstatte(pi, 5000));
+}
+
+for (const art of ["Rückbuchung", "Erstattung"] as const) {
+  for (const ausfall of [{ art: "recht" }, { art: "fehlt" }, { art: "recht", nur: "/v1/checkout/sessions" }] as const) {
+    const lage = `${ausfall.art}${"nur" in ausfall ? ", nur Sessions" : ""}`;
+    durchlauf(`(7) M2: Catering-${art}, Stripe lehnt endgültig ab (${lage}): läuft weiter wie bisher und wird gemeldet`, async () => {
+      const roh = await gegenbuchung(schliesseAb(catering("CAT-BESTELLUNG-14-12-2026-100009").session, KUNDE), art);
+      welt.stripe.ausfall = ausfall;
+      assertEquals((await stelleEreignisZu(roh)).status, 200);
+      const p = JSON.parse(outbox()[1].raw_body);
+      assertEquals([outbox().length, p.sourceOrderId, p.orderKind], [2, "pi_000001", undefined]);
+      assertEquals(welt.meldungen.map((m) => [m.source, m.severity]), [["edge:handle-stripe-webhook:gutschein", "error"]]);
+      assert(welt.meldungen[0].message.includes("pi_000001"));
+    });
+    for (const alt of [false, true]) {
+      if (!alt && "nur" in ausfall) continue; // der neue Weg braucht die Session nicht
+      durchlauf(`(7) M2: Gutschein-${art} (${alt ? "Altkauf" : "über MAESTRO"}), Stripe lehnt endgültig ab (${lage}): 500, nie Ersatzwerte`, async () => {
+        schalter("an");
+        const roh = await gegenbuchung(alt ? schliesseAb(altkauf().session, KUNDE) : await kaufUndBezahlung(NEUES_FORMULAR), art);
+        welt.stripe.ausfall = ausfall;
+        assertEquals((await stelleEreignisZu(roh)).status, 500);
+        assertEquals([arten(), welt.meldungen.map((m) => m.severity)], [["charge"], ["critical"]]);
+        welt.stripe.ausfall = null;
+        assertEquals((await stelleEreignisZu(roh)).status, 200);
+        assertEquals(JSON.parse(outbox()[1].raw_body).sourceOrderId, JSON.parse(outbox()[0].raw_body).sourceOrderId);
+      });
+    }
+  }
+  durchlauf(`(7) M2: Catering-${art}, Stripe vorübergehend gestört: 500 ohne Nebenwirkung, danach einmal nachgeholt`, async () => {
+    const roh = await gegenbuchung(schliesseAb(catering("CAT-BESTELLUNG-14-12-2026-100009").session, KUNDE), art);
+    const vorher = mails().length;
+    welt.stripe.ausfall = "http500";
+    assertEquals((await stelleEreignisZu(roh)).status, 500);
+    assertEquals([outbox().length, mails().length], [1, vorher]);
+    welt.stripe.ausfall = null;
+    assertEquals((await stelleEreignisZu(roh)).status, 200);
+    assertEquals([outbox().length, mails().length], [2, vorher + 1]);
+  });
 }

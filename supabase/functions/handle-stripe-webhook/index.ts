@@ -132,7 +132,8 @@ serve(async (req) => {
       // ━━━ RÜCKERSTATTUNG (voll oder teilweise) ━━━
       const charge = event.data.object as Stripe.Charge;
       // Vor allen Nebenwirkungen: ist der Kauf nicht ladbar, wiederholt Stripe das ganze Ereignis (500).
-      const gutschein = await findeGutscheinKauf(stripe, { paymentIntent: charge.payment_intent, charge: charge.id, metadaten: charge.metadata });
+      const { kauf: gutschein, hinweis } = await findeGutscheinKauf(supabase, stripe, { paymentIntent: charge.payment_intent, charge: charge.id, metadaten: charge.metadata });
+      await meldeGutscheinHinweis(hinweis);
       if (gutschein) await uebergebeGutscheinErstattung(supabase, stripe, gutschein, charge, event);
       await handleChargeRefunded(supabase, charge);
       if (!gutschein) await maestroEnqueueRefund(supabase, charge, event.id);
@@ -140,7 +141,8 @@ serve(async (req) => {
       // ━━━ CHARGEBACK / DISPUTE eröffnet ━━━
       const dispute = event.data.object as Stripe.Dispute;
       // dispute.metadata gehört dem Streitfall und ist leer: der Kauf kommt vom PaymentIntent. Reihenfolge wie bei der Erstattung.
-      const gutschein = await findeGutscheinKauf(stripe, { paymentIntent: dispute.payment_intent, charge: dispute.charge });
+      const { kauf: gutschein, hinweis } = await findeGutscheinKauf(supabase, stripe, { paymentIntent: dispute.payment_intent, charge: dispute.charge });
+      await meldeGutscheinHinweis(hinweis);
       if (gutschein) await meldeGutscheinHinweis((await uebergebeGutscheinRueckbuchung(supabase, gutschein, dispute, event)).hinweis);
       await handleChargeDisputeCreated(supabase, dispute);
       if (!gutschein) await maestroEnqueueDispute(supabase, dispute, event.id);
