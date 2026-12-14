@@ -138,6 +138,8 @@ export interface GutscheinVorschauProps {
   von?: string;
   /** `14.12.2026`, für die Zeile "Ausgestellt am". */
   ausgestelltAm: string;
+  /** `31.12.2029`, für die Zeile "Gültig bis" unter dem Code (siehe `gueltigBisText`). */
+  gueltigBis: string;
   /** Roter "Muster"-Stempel über dem QR-Code. */
   muster?: boolean;
   /** Lange Texte automatisch verkleinern wie im PDF (siehe `useGutscheinPassung`). Standard: ja. */
