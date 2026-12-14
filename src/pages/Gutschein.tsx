@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import GutscheinMaestroFormular, { type MaestroKaufDaten } from "@/components/gutschein/GutscheinMaestroFormular";
 import { trackEvent } from "@/lib/analytics";
 import { savePendingPurchase } from "@/lib/purchaseTracking";
 import { Gift, Mail, ShieldCheck, MapPin } from "lucide-react";
@@ -23,13 +23,8 @@ const MAX_CENTS = 50000;
 // Stellt doch der Shop aus, lehnt er die Motivwahl ab und die Seite wechselt auf das alte Formular.
 const FORM_ENABLED = import.meta.env.VITE_GUTSCHEIN_MAESTRO === "an";
 
-// Werte und Vorgabetexte wie in MAESTRO (gutschein-druck-modell.ts): der Vorgabetext steht auf dem Gutschein, wenn kein Anlass angegeben ist.
-const DESIGNS = [
-  { value: "festlich", defaultOccasion: "Mit den besten Wünschen" },
-  { value: "schlicht", defaultOccasion: "Mit Dank und Freude" },
-  { value: "geburtstag", defaultOccasion: "Alles Gute zum Geburtstag" },
-] as const;
-type Design = (typeof DESIGNS)[number]["value"];
+// Motiv, Anlass, Vorschau und Formular des MAESTRO-Modus: components/gutschein/ und lib/gutscheinVorschau.ts (Vorgabetexte je Motiv wie in MAESTRO).
+// Das alte Formular unten (designAvailable === false) ist unverändert und bedient weiter normale Kunden.
 
 /** Fehlerantwort einer Edge Function lesen (FunctionsHttpError trägt die Response in error.context). */
 async function readErrorBody(error: unknown): Promise<{ error?: string; message?: string }> {
@@ -49,8 +44,6 @@ const Gutschein = () => {
   const base = isDE ? COPY.de : COPY.en;
   const t = designAvailable ? { ...base, ...base.maestro } : base;
 
-  const [design, setDesign] = useState<Design>("festlich");
-  const [occasion, setOccasion] = useState("");
   const [amountCents, setAmountCents] = useState<number>(5000);
   const [customAmount, setCustomAmount] = useState<string>("");
   const [purchaserEmail, setPurchaserEmail] = useState("");
@@ -61,8 +54,7 @@ const Gutschein = () => {
   const [agbOk, setAgbOk] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const defaultOccasion = DESIGNS.find((d) => d.value === design)?.defaultOccasion ?? "";
-  const nameMax = designAvailable ? 80 : 120;
+  const nameMax = 120;
 
   const effectiveAmount = useMemo(() => {
     if (customAmount) {
@@ -115,9 +107,7 @@ const Gutschein = () => {
           recipient_name: recipientName.trim() || null,
           message: message.trim() || null,
           language,
-          ...(designAvailable
-            ? { design, occasion: occasion.trim() || null }
-            : { recipient_email: recipientEmail.trim() || null }),
+          recipient_email: recipientEmail.trim() || null,
         },
       });
 
@@ -125,12 +115,6 @@ const Gutschein = () => {
         const reason = await readErrorBody(error);
         if (reason.error === "kaeufer_email_nicht_unterstuetzt" && reason.message) {
           toast.error(reason.message);
-          setLoading(false);
-          return;
-        }
-        if (designAvailable && reason.error === "motivwahl_nicht_verfuegbar") {
-          setDesignAvailable(false);
-          toast.error(base.maestro.errDesignUnavailable);
           setLoading(false);
           return;
         }
@@ -157,10 +141,113 @@ const Gutschein = () => {
     }
   };
 
+  // MAESTRO-Modus: das Formular (components/gutschein) sammelt und prüft, hier geht der Kauf zum Server. Gleicher Aufruf und gleiche
+  // Fehlerbehandlung wie in handleSubmit, dazu Motiv und Anlass. Der Aufruf des alten Formulars bleibt davon unberührt.
+  const submitMaestro = async (d: MaestroKaufDaten) => {
+    if (loading) return;
+    setLoading(true);
+    try {
+      trackEvent("begin_checkout", {
+        location: "gutschein",
+        currency: "EUR",
+        value: d.amountCents / 100,
+      });
+
+      const { data, error } = await supabase.functions.invoke("create-voucher-checkout", {
+        body: {
+          amount_cents: d.amountCents,
+          purchaser_email: d.purchaserEmail,
+          purchaser_name: d.purchaserName,
+          recipient_name: d.recipientName,
+          message: d.message,
+          language,
+          design: d.design,
+          occasion: d.occasion,
+        },
+      });
+
+      if (error) {
+        const reason = await readErrorBody(error);
+        if (reason.error === "kaeufer_email_nicht_unterstuetzt" && reason.message) {
+          toast.error(reason.message);
+          setLoading(false);
+          return;
+        }
+        if (reason.error === "motivwahl_nicht_verfuegbar") {
+          // Der Shop stellt doch selbst aus: zurück zum alten Formular, die Eingaben bleiben stehen.
+          setAmountCents(d.amountCents);
+          setCustomAmount("");
+          setPurchaserEmail(d.purchaserEmail);
+          setPurchaserName(d.purchaserName ?? "");
+          setRecipientName(d.recipientName ?? "");
+          setMessage(d.message ?? "");
+          setDesignAvailable(false);
+          toast.error(base.maestro.errDesignUnavailable);
+          setLoading(false);
+          return;
+        }
+        throw error;
+      }
+      if (!data?.url) throw new Error("Missing checkout URL");
+
+      savePendingPurchase("gutschein", {
+        value: d.amountCents / 100,
+        items: [{
+          item_id: "gutschein",
+          item_name: "Restaurant-Gutschein",
+          price: d.amountCents / 100,
+          quantity: 1,
+        }],
+      });
+
+      window.location.href = data.url;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      toast.error(t.errGeneric + (msg ? `: ${msg}` : ""));
+      setLoading(false);
+    }
+  };
+
   const setPreset = (cents: number) => {
     setAmountCents(cents);
     setCustomAmount("");
   };
+
+  const trustUndFaq = (
+    <>
+            {/* Trust */}
+            <div className="grid sm:grid-cols-3 gap-6 mt-12 pt-8 border-t border-border">
+              <div className="text-center">
+                <Mail className="mx-auto h-8 w-8 text-primary mb-2" aria-hidden="true" />
+                <h3 className="font-semibold mb-1">{t.trust1Title}</h3>
+                <p className="text-sm text-muted-foreground">{t.trust1Text}</p>
+              </div>
+              <div className="text-center">
+                <ShieldCheck className="mx-auto h-8 w-8 text-primary mb-2" aria-hidden="true" />
+                <h3 className="font-semibold mb-1">{t.trust2Title}</h3>
+                <p className="text-sm text-muted-foreground">{t.trust2Text}</p>
+              </div>
+              <div className="text-center">
+                <MapPin className="mx-auto h-8 w-8 text-primary mb-2" aria-hidden="true" />
+                <h3 className="font-semibold mb-1">{t.trust3Title}</h3>
+                <p className="text-sm text-muted-foreground">{t.trust3Text}</p>
+              </div>
+            </div>
+
+            {/* FAQ */}
+            <div className="mt-12">
+              <h2 className="text-2xl font-serif font-bold mb-6 text-center">{t.faqTitle}</h2>
+              <div className="space-y-4">
+                {t.faq.map((q, i) => (
+                  <details key={i} className="rounded-lg border border-border bg-card p-4">
+                    <summary className="font-medium cursor-pointer">{q.q}</summary>
+                    <p className="mt-2 text-sm text-muted-foreground">{designAvailable && i === 0 ? base.maestro.arrivalAnswer : q.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+    </>
+  );
 
   return (
     <>
@@ -182,7 +269,17 @@ const Gutschein = () => {
           </div>
         </section>
 
-        {/* Form + Summary */}
+        {designAvailable ? (
+          <>
+            {/* MAESTRO-Modus: Formular wie im freigegebenen Mockup, Vorschau mitlaufend */}
+            <section aria-label={t.heroTitle}>
+              <GutscheinMaestroFormular isDE={isDE} t={t} loading={loading} onSubmit={submitMaestro} />
+            </section>
+            <section className="container mx-auto px-4 pb-12 max-w-3xl">
+              {trustUndFaq}
+            </section>
+          </>
+        ) : (
         <section className="container mx-auto px-4 py-12 max-w-3xl">
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Betrag */}
@@ -226,44 +323,6 @@ const Gutschein = () => {
             {/* Empfänger / Nachricht */}
             <div>
               <h2 className="text-xl font-semibold mb-4">{t.stepRecipient}</h2>
-              {designAvailable && (
-                <div className="mb-6">
-                  <p id="designLabel" className="text-sm font-medium mb-2">{base.maestro.designLabel}</p>
-                  <RadioGroup
-                    value={design}
-                    onValueChange={(v) => setDesign(v as Design)}
-                    aria-labelledby="designLabel"
-                    className="grid gap-3 sm:grid-cols-3"
-                  >
-                    {DESIGNS.map((d) => (
-                      <Label
-                        key={d.value}
-                        htmlFor={`design-${d.value}`}
-                        className={`flex min-h-[52px] cursor-pointer items-center gap-3 rounded-lg border-2 px-4 py-3 text-base transition-all ${
-                          design === d.value ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"
-                        }`}
-                      >
-                        <RadioGroupItem value={d.value} id={`design-${d.value}`} className="shrink-0" />
-                        {base.maestro.designs[d.value]}
-                      </Label>
-                    ))}
-                  </RadioGroup>
-                  <div className="mt-4">
-                    <Label htmlFor="occasion">{base.maestro.occasionLabel} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
-                    <Input
-                      id="occasion"
-                      value={occasion}
-                      onChange={(e) => setOccasion(e.target.value)}
-                      maxLength={40}
-                      aria-describedby="occasionHelp"
-                      className="min-h-[44px]"
-                    />
-                    <p id="occasionHelp" className="text-xs text-muted-foreground mt-1">
-                      {base.maestro.occasionHelp} {isDE ? `„${defaultOccasion}“` : `“${defaultOccasion}”`}.
-                    </p>
-                  </div>
-                </div>
-              )}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="recipientName">{t.recipientName} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
@@ -286,13 +345,11 @@ const Gutschein = () => {
                 />
                 <div className="text-right text-xs text-muted-foreground mt-1">{message.length}/300</div>
               </div>
-              {!designAvailable && (
-                <div className="mt-4">
-                  <Label htmlFor="recipientEmail">{t.recipientEmail} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
-                  <Input id="recipientEmail" type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} maxLength={254} />
-                  <p className="text-xs text-muted-foreground mt-1">{t.recipientEmailHelp}</p>
-                </div>
-              )}
+              <div className="mt-4">
+                <Label htmlFor="recipientEmail">{t.recipientEmail} <span className="text-muted-foreground text-xs">{t.optional}</span></Label>
+                <Input id="recipientEmail" type="email" value={recipientEmail} onChange={(e) => setRecipientEmail(e.target.value)} maxLength={254} />
+                <p className="text-xs text-muted-foreground mt-1">{t.recipientEmailHelp}</p>
+              </div>
             </div>
 
             {/* Käufer */}
@@ -335,38 +392,9 @@ const Gutschein = () => {
             </div>
           </form>
 
-          {/* Trust */}
-          <div className="grid sm:grid-cols-3 gap-6 mt-12 pt-8 border-t border-border">
-            <div className="text-center">
-              <Mail className="mx-auto h-8 w-8 text-primary mb-2" aria-hidden="true" />
-              <h3 className="font-semibold mb-1">{t.trust1Title}</h3>
-              <p className="text-sm text-muted-foreground">{t.trust1Text}</p>
-            </div>
-            <div className="text-center">
-              <ShieldCheck className="mx-auto h-8 w-8 text-primary mb-2" aria-hidden="true" />
-              <h3 className="font-semibold mb-1">{t.trust2Title}</h3>
-              <p className="text-sm text-muted-foreground">{t.trust2Text}</p>
-            </div>
-            <div className="text-center">
-              <MapPin className="mx-auto h-8 w-8 text-primary mb-2" aria-hidden="true" />
-              <h3 className="font-semibold mb-1">{t.trust3Title}</h3>
-              <p className="text-sm text-muted-foreground">{t.trust3Text}</p>
-            </div>
-          </div>
-
-          {/* FAQ */}
-          <div className="mt-12">
-            <h2 className="text-2xl font-serif font-bold mb-6 text-center">{t.faqTitle}</h2>
-            <div className="space-y-4">
-              {t.faq.map((q, i) => (
-                <details key={i} className="rounded-lg border border-border bg-card p-4">
-                  <summary className="font-medium cursor-pointer">{q.q}</summary>
-                  <p className="mt-2 text-sm text-muted-foreground">{designAvailable && i === 0 ? base.maestro.arrivalAnswer : q.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
+          {trustUndFaq}
         </section>
+        )}
       </main>
     </>
   );
@@ -425,16 +453,9 @@ const COPY = {
     maestro: {
       metaDescription: "Geschenkgutschein für das STORIA in München. Betrag und Motiv frei wählbar, per E-Mail als PDF, einlösbar im Restaurant. 3 Jahre gültig.",
       heroSub: "Italienische Küche mitten in München. Wähle Betrag und Motiv, schreib eine persönliche Nachricht — der Gutschein kommt in wenigen Minuten per E-Mail.",
-      stepRecipient: "2. Motiv, Empfänger & Nachricht",
-      purchaserName: "Von (dein Name)",
-      purchaserEmailHelp: "An diese Adresse senden wir den Gutschein als PDF, zum Ausdrucken oder Weiterleiten. Die beschenkte Person erhält von uns keine E-Mail.",
       trust1Title: "Per E-Mail",
       trust1Text: "Du erhältst den Gutschein als PDF, in der Regel wenige Minuten nach der Zahlung.",
       arrivalAnswer: "In der Regel wenige Minuten nach erfolgreicher Zahlung. Wir senden das PDF an deine E-Mail-Adresse; du druckst es aus oder leitest es an die beschenkte Person weiter.",
-      designLabel: "Motiv",
-      designs: { festlich: "Festlich", schlicht: "Schlicht", geburtstag: "Geburtstag" },
-      occasionLabel: "Anlass",
-      occasionHelp: "Steht auf dem Gutschein. Ohne Angabe drucken wir",
       errDesignUnavailable: "Die Motivauswahl ist gerade nicht verfügbar. Der Gutschein kommt in unserer Standardgestaltung. Bitte prüfe deine Angaben und klicke noch einmal auf Bezahlen.",
     },
   },
@@ -489,16 +510,9 @@ const COPY = {
     maestro: {
       metaDescription: "Gift voucher for STORIA in Munich. Choose any amount and a design, delivered by email as a PDF, redeemable at the restaurant. Valid for 3 years.",
       heroSub: "Italian cuisine in the heart of Munich. Pick an amount and a design, add a personal note — the voucher arrives by email within a few minutes.",
-      stepRecipient: "2. Design, recipient & message",
-      purchaserName: "From (your name)",
-      purchaserEmailHelp: "We'll send the voucher PDF to this address, ready to print or forward. The recipient won't get an email from us. The voucher and the email are in German.",
       trust1Title: "By email",
       trust1Text: "You'll receive the voucher as a PDF, usually within a few minutes of payment.",
       arrivalAnswer: "Usually within a few minutes of successful payment. We send the PDF to your email address; you print it or forward it to the recipient.",
-      designLabel: "Design",
-      designs: { festlich: "Festive", schlicht: "Simple", geburtstag: "Birthday" },
-      occasionLabel: "Occasion",
-      occasionHelp: "Printed on the voucher. If left empty, we print",
       errDesignUnavailable: "Choosing a design isn't available right now. The voucher will come in our standard design. Please check your details and click pay again.",
     },
   },
