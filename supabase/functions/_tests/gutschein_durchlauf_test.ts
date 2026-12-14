@@ -142,6 +142,17 @@ durchlauf("(2) Schalter an: Kauf, Webhook, Zustellung; kein Code, kein PDF, kein
   assertEquals((await stelleAnMaestroZu()).body.claimed, 0);
 });
 
+durchlauf("(2) Schalter an: Grenzlängen mit Emojis passen durch Stripe, Tabelle und Vertrag", async () => {
+  schalter("an");
+  const lang = (n: number) => "🎁".repeat(n + 20);
+  const session = await kaufUndBezahlung({ ...NEUES_FORMULAR, purchaser_name: lang(80), recipient_name: lang(80), message: lang(300), occasion: lang(40) });
+  assertEquals((await stelleEreignisZu(ereignis("checkout.session.completed", session))).status, 200);
+  await stelleAnMaestroZu();
+  const { voucher } = JSON.parse(anZiel("maestro")[0].koerper);
+  const laenge = (s: string) => Array.from(s).length;
+  assertEquals([laenge(voucher.occasion), laenge(voucher.recipientName), laenge(voucher.fromName), laenge(voucher.dedication)], [40, 80, 80, 300]);
+});
+
 durchlauf("(2) Erstattung in zwei Teilen und Rückbuchung: Nummer, Käufer und Bestellsumme des Kaufs", async () => {
   schalter("an");
   const session = await kaufUndBezahlung(NEUES_FORMULAR);

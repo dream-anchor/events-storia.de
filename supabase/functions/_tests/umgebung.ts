@@ -553,10 +553,10 @@ export async function ruhe(): Promise<void> {
   }
 }
 
-async function rufe(handler: Handler, r: Request): Promise<{ status: number; body: any }> {
+async function rufe(handler: Handler, r: Request, abwarten = true): Promise<{ status: number; body: any }> {
   const antwort = await handler(r);
   const body = await antwort.json();
-  await ruhe();
+  if (abwarten) await ruhe();
   return { status: antwort.status, body };
 }
 
@@ -565,11 +565,11 @@ export const kaufe = (body: Record<string, unknown>) =>
     method: "POST", headers: { origin: "https://events-storia.de", "content-type": "application/json" }, body: JSON.stringify(body),
   }));
 
-/** Stellt ein Ereignis zu, gültig signiert wie von Stripe. */
-export async function stelleEreignisZu(roh: string): Promise<{ status: number; body: any }> {
+/** Stellt ein Ereignis zu, gültig signiert wie von Stripe. `abwarten` aus, wenn gleichzeitig eine andere Verarbeitung steht. */
+export async function stelleEreignisZu(roh: string, abwarten = true): Promise<{ status: number; body: any }> {
   const t = Math.floor(jetzt / 1000);
   const signatur = `t=${t},v1=${await hmac(geheim.webhook, `${t}.${roh}`)}`;
-  return rufe(webhook, new Request("https://shop.test/handle-stripe-webhook", { method: "POST", headers: { "stripe-signature": signatur }, body: roh }));
+  return rufe(webhook, new Request("https://shop.test/handle-stripe-webhook", { method: "POST", headers: { "stripe-signature": signatur }, body: roh }), abwarten);
 }
 
 export const stelleAnMaestroZu = () =>
