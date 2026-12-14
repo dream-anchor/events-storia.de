@@ -78,6 +78,15 @@ export function gedruckterAnlass(motiv: GutscheinMotiv, wahl: AnlassWahl, eigen:
 }
 
 /**
+ * Auswahl im Feld "Anlass" nach dem Klick auf ein Motiv (Mockup 03): ein eigener Anlass bleibt, sonst passt sich die Auswahl dem Motiv an
+ * (Geburtstag druckt "Alles Gute zum Geburtstag", die anderen ihren Vorgabetext). Auch die Kacheln zeigen so, was der Klick ergäbe.
+ */
+export function wahlNachMotivwechsel(motiv: GutscheinMotiv, wahl: AnlassWahl): AnlassWahl {
+  if (wahl === "eigen") return "eigen";
+  return motiv === "geburtstag" ? "geburtstag" : "standard";
+}
+
+/**
  * Was als `occasion` an den Server geht: `null`, wenn der Kaeufer die Vorgabe des Motivs nicht aendert (der Server druckt dann den
  * Standard), sonst der gewaehlte oder eigene Text.
  */

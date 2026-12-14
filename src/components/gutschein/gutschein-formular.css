@@ -41,6 +41,9 @@
 .gsf .wahl { position: relative; border: 2px solid var(--gsf-line); border-radius: 14px; background: #fff; padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: inherit; }
 .gsf .wahl.on { border-color: var(--gsf-primary); box-shadow: 0 0 0 3px rgba(147, 31, 35, .18); }
 .gsf .wahl .mini { pointer-events: none; border-radius: 8px; overflow: hidden; }
+/* Kachel = die große A4-Vorschau (Hochformat, 420 px breit gezeichnet), per transform: scale auf die Kachelbreite verkleinert; siehe GutscheinKachel.tsx */
+.gsf .wahl .mini-rahmen { display: block; position: relative; aspect-ratio: 210 / 297; overflow: hidden; }
+.gsf .wahl .mini-innen { display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .gsf .wahl .t { font-weight: 700; padding: 0 4px 4px; display: flex; gap: 8px; align-items: center; min-height: 32px; }
 .gsf .wahl .haken { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--gsf-primary); color: #fff; display: none; place-items: center; }
 .gsf .wahl.on .haken { display: grid; }

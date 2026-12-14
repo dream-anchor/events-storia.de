@@ -23,11 +23,12 @@ import {
   GRENZEN,
   GUTSCHEIN_MOTIVE,
   parseBetragCents,
-  STANDARD_ANLASS,
   vorschauBetragCents,
+  wahlNachMotivwechsel,
   type AnlassWahl,
   type GutscheinMotiv,
 } from "@/lib/gutscheinVorschau";
+import { GutscheinKachel } from "./GutscheinKachel";
 import { GutscheinVorschau, type GutscheinFormat } from "./GutscheinVorschau";
 import "./gutschein-formular.css";
 
@@ -65,9 +66,6 @@ interface Props {
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Beispiel der Kacheln (Mockup: Betrag 50 €, "Maria", "Thomas"), nur zum Zeigen der Gestaltung. */
-const KACHEL = { betragCents: 5000, name: "Maria", von: "Thomas", widmung: "" } as const;
-
 const Haken = () => (
   <svg className="ic klein" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M20 6 9 17l-5-5" />
@@ -115,7 +113,7 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
   const waehleMotiv = (m: GutscheinMotiv) => {
     setMotiv(m);
     // wie im Mockup: ein gewählter Anlass bleibt, sonst passt sich die Auswahl dem Motiv an
-    if (wahl !== "eigen") setWahl(m === "geburtstag" ? "geburtstag" : "standard");
+    setWahl(wahlNachMotivwechsel(m, wahl));
   };
 
   const absenden = (e: FormEvent) => {
@@ -170,7 +168,16 @@ const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
                     >
                       <span className="haken"><Haken /></span>
                       <span className="mini" aria-hidden="true">
-                        <GutscheinVorschau motiv={m} format="screen" anlass={STANDARD_ANLASS[m]} ausgestelltAm={ausgestelltAm} gueltigBis={gueltigBis} {...KACHEL} />
+                        <GutscheinKachel
+                          motiv={m}
+                          betragCents={vorschauCents}
+                          anlass={m === motiv ? anlass : gedruckterAnlass(m, wahlNachMotivwechsel(m, wahl), eigen)}
+                          name={name}
+                          von={von}
+                          widmung={widmung}
+                          ausgestelltAm={ausgestelltAm}
+                          gueltigBis={gueltigBis}
+                        />
                       </span>
                       <span className="t">{x.motive[m]}</span>
                     </button>

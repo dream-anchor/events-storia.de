@@ -11,6 +11,7 @@ import {
   parseBetragCents,
   STANDARD_ANLASS,
   vorschauBetragCents,
+  wahlNachMotivwechsel,
 } from "./gutscheinVorschau";
 
 test("Betrag: Komma und Punkt, ein bis zwei Nachkommastellen, Grenzen 10 und 500 Euro", () => {
@@ -70,4 +71,13 @@ test("Gültig bis: 31.12. des dritten Jahres nach der Ausstellung, wie auf dem g
   assert.equal(gueltigBisText(new Date("2026-12-13T10:00:00Z")), "31.12.2029");
   assert.equal(gueltigBisText(new Date("2027-01-01T00:00:00Z")), "31.12.2030");
   assert.equal(gueltigBisText(new Date("2026-12-31T23:59:59Z")), "31.12.2029");
+});
+
+test("Motivwechsel: eigener Anlass bleibt, sonst folgt die Auswahl dem Motiv (auch für die Kacheln)", () => {
+  assert.equal(wahlNachMotivwechsel("geburtstag", "standard"), "geburtstag");
+  assert.equal(wahlNachMotivwechsel("festlich", "geburtstag"), "standard");
+  assert.equal(wahlNachMotivwechsel("schlicht", "weihnachten"), "standard");
+  assert.equal(wahlNachMotivwechsel("geburtstag", "eigen"), "eigen");
+  assert.equal(gedruckterAnlass("festlich", wahlNachMotivwechsel("festlich", "eigen"), "Zum Einstand"), "Zum Einstand");
+  assert.equal(gedruckterAnlass("geburtstag", wahlNachMotivwechsel("geburtstag", "standard"), ""), "Alles Gute zum Geburtstag");
 });
