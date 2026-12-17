@@ -1,5 +1,6 @@
 import { Gift } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackEvent } from "@/lib/analytics";
 import { LocalizedLink } from "@/components/LocalizedLink";
 
 interface VoucherHintProps {
@@ -15,7 +16,7 @@ const VoucherHint = ({ variant = "catering" }: VoucherHintProps) => {
   if (variant === "basket") {
     return (
       <p className="mt-10 text-center text-base text-muted-foreground">
-        <LocalizedLink to="voucher" className="inline-flex items-center gap-2 text-primary underline underline-offset-4 hover:no-underline">
+        <LocalizedLink to="voucher" onClick={() => trackEvent("voucher_click", { location: "geschenkkoerbe" })} className="inline-flex items-center gap-2 text-primary underline underline-offset-4 hover:no-underline">
           <Gift className="h-4 w-4" aria-hidden="true" />
           {de ? "Lieber einen Gutschein?" : "Prefer a voucher?"}
         </LocalizedLink>
@@ -35,7 +36,7 @@ const VoucherHint = ({ variant = "catering" }: VoucherHintProps) => {
             : "With the STORIA gift voucher you give a visit to Ristorante STORIA at Karlstraße 47a. You choose the amount and design online, and the voucher arrives as a PDF by email."}
         </p>
         <p className="mt-4">
-          <LocalizedLink to="voucher" className="font-medium text-primary underline underline-offset-4 hover:no-underline">
+          <LocalizedLink to="voucher" onClick={() => trackEvent("voucher_click", { location: "catering-hinweis" })} className="font-medium text-primary underline underline-offset-4 hover:no-underline">
             {de ? "Zum STORIA Gutschein" : "To the STORIA gift voucher"}
           </LocalizedLink>
         </p>
