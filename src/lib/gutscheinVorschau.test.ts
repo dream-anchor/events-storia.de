@@ -3,6 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   anlassFuerServer,
+  betragAlsText,
+  betragAusUrlCents,
   ausgestelltAmText,
   formatEuro,
   gedruckterAnlass,
@@ -80,4 +82,23 @@ test("Motivwechsel: eigener Anlass bleibt, sonst folgt die Auswahl dem Motiv (au
   assert.equal(wahlNachMotivwechsel("geburtstag", "eigen"), "eigen");
   assert.equal(gedruckterAnlass("festlich", wahlNachMotivwechsel("festlich", "eigen"), "Zum Einstand"), "Zum Einstand");
   assert.equal(gedruckterAnlass("geburtstag", wahlNachMotivwechsel("geburtstag", "standard"), ""), "Alles Gute zum Geburtstag");
+});
+
+test("Betrag aus der Adresse: 10 bis 500 Euro, alles andere wird ignoriert", () => {
+  assert.equal(betragAusUrlCents("100"), 10000);
+  assert.equal(betragAusUrlCents("10"), 1000);
+  assert.equal(betragAusUrlCents("500"), 50000);
+  assert.equal(betragAusUrlCents("12,50"), 1250);
+  assert.equal(betragAusUrlCents(null), null);
+  assert.equal(betragAusUrlCents(""), null);
+  assert.equal(betragAusUrlCents("9"), null);
+  assert.equal(betragAusUrlCents("501"), null);
+  assert.equal(betragAusUrlCents("-50"), null);
+  assert.equal(betragAusUrlCents("abc"), null);
+  assert.equal(betragAusUrlCents("1e2"), null);
+});
+
+test("Betrag als Text fürs Freitextfeld", () => {
+  assert.equal(betragAlsText(10000), "100");
+  assert.equal(betragAlsText(1250), "12,50");
 });

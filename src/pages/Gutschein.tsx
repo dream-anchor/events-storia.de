@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import GutscheinMaestroFormular, { type MaestroKaufDaten } from "@/components/gutschein/GutscheinMaestroFormular";
 import { trackEvent } from "@/lib/analytics";
 import { savePendingPurchase } from "@/lib/purchaseTracking";
+import { betragAlsText, betragAusUrlCents } from "@/lib/gutscheinVorschau";
 import { Gift, Mail, ShieldCheck, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
@@ -69,8 +70,13 @@ const Gutschein = () => {
     },
   };
 
-  const [amountCents, setAmountCents] = useState<number>(5000);
-  const [customAmount, setCustomAmount] = useState<string>("");
+  // Vorgewählter Betrag aus der Adresse (?betrag=100, etwa von ristorantestoria.de/gutschein-muenchen/); ungültig = ignorieren
+  const startBetragCents = betragAusUrlCents(params.get("betrag"));
+  const startIstPreset = startBetragCents !== null && PRESETS.includes(startBetragCents);
+  const [amountCents, setAmountCents] = useState<number>(startIstPreset ? startBetragCents : 5000);
+  const [customAmount, setCustomAmount] = useState<string>(
+    startBetragCents !== null && !startIstPreset ? betragAlsText(startBetragCents) : "",
+  );
   const [purchaserEmail, setPurchaserEmail] = useState("");
   const [purchaserName, setPurchaserName] = useState("");
   const [recipientName, setRecipientName] = useState("");
@@ -322,7 +328,7 @@ const Gutschein = () => {
           <>
             {/* MAESTRO-Modus: Formular wie im freigegebenen Mockup, Vorschau mitlaufend */}
             <section aria-label={t.heroTitle}>
-              <GutscheinMaestroFormular isDE={isDE} t={t} loading={loading} onSubmit={submitMaestro} />
+              <GutscheinMaestroFormular isDE={isDE} t={t} loading={loading} onSubmit={submitMaestro} startBetragCents={startBetragCents} />
             </section>
             <section className="container mx-auto px-4 pb-12 max-w-3xl">
               {trustUndFaq}

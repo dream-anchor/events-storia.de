@@ -18,6 +18,7 @@ import {
   ausgestelltAmText,
   gueltigBisText,
   BETRAG_SCHNELLWAHL_CENTS,
+  betragAlsText,
   druckText,
   formatEuro,
   gedruckterAnlass,
@@ -64,6 +65,8 @@ interface Props {
   t: GemeinsameTexte;
   loading: boolean;
   onSubmit: (daten: MaestroKaufDaten) => void;
+  /** Vorgewählter Betrag (z. B. aus `?betrag=` in der Adresse), schon geprüft; ohne ihn startet das Formular mit 75 Euro. */
+  startBetragCents?: number | null;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -83,12 +86,12 @@ function pfeiltasten(e: KeyboardEvent<HTMLButtonElement>, index: number, anzahl:
   (e.currentTarget.closest('[role="radiogroup"]')?.querySelectorAll<HTMLElement>('[role="radio"]')[i])?.focus();
 }
 
-const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit }: Props) => {
+const GutscheinMaestroFormular = ({ isDE, t, loading, onSubmit, startBetragCents }: Props) => {
   const x = isDE ? TEXTE.de : TEXTE.en;
   const [motiv, setMotiv] = useState<GutscheinMotiv>("festlich");
   const [fmt, setFmt] = useState<GutscheinFormat>("a4");
-  const [betragText, setBetragText] = useState("75");
-  const [letzterBetrag, setLetzterBetrag] = useState(7500);
+  const [betragText, setBetragText] = useState(() => betragAlsText(startBetragCents ?? 7500));
+  const [letzterBetrag, setLetzterBetrag] = useState(startBetragCents ?? 7500);
   const [name, setName] = useState("");
   const [von, setVon] = useState("");
   const [wahl, setWahl] = useState<AnlassWahl>("standard");
