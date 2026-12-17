@@ -43,6 +43,8 @@ interface StructuredDataProps {
   howToName?: string;
   // NEW: ItemList name for menu categories
   itemListName?: string;
+  // Zusätzliche, fertig gebaute Schema-Knoten (ohne @context), z. B. Product für die Gutschein-Seite
+  extraSchemas?: object[];
 }
 
 const StructuredData = ({
@@ -55,6 +57,7 @@ const StructuredData = ({
   howToSteps,
   howToName,
   itemListName,
+  extraSchemas,
 }: StructuredDataProps) => {
   const { language } = useLanguage();
 
@@ -590,6 +593,8 @@ const StructuredData = ({
       const { '@context': _fc, ...faqWithoutContext } = faqSchema;
       schemas.push(faqWithoutContext);
     }
+
+    if (extraSchemas?.length) schemas.push(...extraSchemas);
 
     if (eventSchema) {
       const { '@context': _ec, ...eventWithoutContext } = eventSchema;

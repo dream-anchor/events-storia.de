@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import InternalLinks from "@/components/InternalLinks";
+import VoucherHint from "@/components/VoucherHint";
 import CateringCTA from "@/components/CateringCTA";
 import SEO from "@/components/SEO";
 import StructuredData from "@/components/StructuredData";
@@ -330,6 +331,8 @@ const GeburtstagCateringMuenchen = () => {
               {language === "de" ? "→ Geburtstagsfeier im STORIA planen" : "→ Plan your birthday at STORIA"}
             </a>
           </section>
+
+          <VoucherHint />
 
           <CateringCTA />
         </main>

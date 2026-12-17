@@ -20,6 +20,7 @@ export type RouteKey =
   | 'account.passwordReset'
   | 'account.orderSuccess'
   | 'faq'
+  | 'voucher'
   | 'seo.italienischesCatering'
   | 'seo.firmenfeier'
   | 'seo.weihnachtsfeier'
@@ -68,6 +69,10 @@ export const ROUTES: RouteConfig[] = [
 
   // Geschenkkörbe: Inhalt kommt live aus dem Katalog (kein Prerender), noindex; Landingpage liegt auf ristorantestoria.de
   { key: 'catering.giftBaskets', de: '/catering/geschenkkoerbe', en: '/catering/gift-baskets', languages: ['de', 'en'], prerender: false, noIndex: true },
+
+  // Gutschein-Kaufseite (Marke + Kauf). Generische Suchbegriffe (Restaurant-Gutschein München) gehören der Landingpage
+  // ristorantestoria.de/gutschein-muenchen/ — siehe docs/seo-strategy.md. Danke-Seiten (/gutschein/danke, /en/voucher/thanks) bewusst nicht aufgeführt.
+  { key: 'voucher', de: '/gutschein', en: '/voucher', languages: ['de', 'en'], prerender: true, priority: 0.8, changefreq: 'monthly' },
 
   // FAQ
   { key: 'faq', de: '/faq-catering-muenchen', en: '/catering-faq-munich', languages: ['de', 'en'], prerender: true, priority: 0.7, changefreq: 'monthly' },

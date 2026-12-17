@@ -135,6 +135,8 @@ const Footer = () => {
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="contact" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{t.footer.contact}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
+            <LocalizedLink to="voucher" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Gutschein' : 'Gift Voucher'}</LocalizedLink>
+            <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="seo.italienischesCatering" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Italienisches Catering' : 'Italian Catering'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="seo.firmenfeier" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Firmenfeier Catering' : 'Corporate Event Catering'}</LocalizedLink>

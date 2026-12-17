@@ -3,6 +3,7 @@ import Navigation from "@/components/Navigation";
 import Hero from "@/components/Hero";
 import CateringGrid from "@/components/CateringGrid";
 import GiftBasketBanner from "@/components/GiftBasketBanner";
+import VoucherBanner from "@/components/VoucherBanner";
 import lieferungMuenchen from "@/assets/catering-lieferservice-muenchen-storia.webp";
 import CateringCTA from "@/components/CateringCTA";
 import Footer from "@/components/Footer";
@@ -12,6 +13,7 @@ import StructuredData from "@/components/StructuredData";
 import ConsentElfsightReviews from "@/components/ConsentElfsightReviews";
 import { LocalizedLink } from "@/components/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { PHONE_DISPLAY } from "@/config/contact";
 
 const Index = () => {
   const { t, language } = useLanguage();
@@ -27,7 +29,7 @@ const Index = () => {
           {
             question: "Wie kann ich ein Catering-Angebot anfragen?",
             answer:
-              "Sie können ganz einfach über unser Kontaktformular oder telefonisch unter +49 89 515196 ein unverbindliches Angebot anfragen. Wir beraten Sie gerne zu Ihrem Event.",
+              `Sie können ganz einfach über unser Kontaktformular oder telefonisch unter ${PHONE_DISPLAY} ein unverbindliches Angebot anfragen. Wir beraten Sie gerne zu Ihrem Event.`,
           },
           {
             question: "Wohin liefert STORIA Catering?",
@@ -54,7 +56,7 @@ const Index = () => {
           {
             question: "How can I request a catering quote?",
             answer:
-              "You can easily request a non-binding quote via our contact form or by calling +49 89 515196. We are happy to advise you on your event.",
+              `You can easily request a non-binding quote via our contact form or by calling ${PHONE_DISPLAY}. We are happy to advise you on your event.`,
           },
           {
             question: "Where does STORIA Catering deliver?",
@@ -87,6 +89,7 @@ const Index = () => {
           <Hero />
           <CateringGrid />
           <GiftBasketBanner />
+          <VoucherBanner />
 
           {/* SEO Content Section — Glassmorphism Welcome Card */}
           <section className="py-12 md:py-20">

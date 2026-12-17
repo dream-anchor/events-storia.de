@@ -38,6 +38,15 @@ This document outlines the SEO and GEO (Generative Engine Optimization) strategy
 | Catering Menu | Fingerfood München, Buffet Catering | Implemented |
 | FAQ | FAQ Catering München | Implemented |
 | Kontakt | Catering Anfrage München | Implemented |
+| Gutschein (`/gutschein/`, `/en/voucher/`) | Marke + Kauf: „STORIA Gutschein“, „STORIA Gutschein kaufen“ | Implemented (prerendert, Dez. 2026) |
+
+### Gutschein: Keyword-Abgrenzung zu ristorantestoria.de
+- Generische Gutschein-Keywords („Restaurant Gutschein München“, „Gutschein Restaurant München“, „Essensgutschein München“)
+  gehören der Landingpage `https://www.ristorantestoria.de/gutschein-muenchen/` (EN: `/en/gift-voucher-munich/`).
+- Die Shop-Seite `/gutschein/` ist die Kaufseite der Marke: Title „STORIA Gutschein online kaufen“, H1 „STORIA Gutschein verschenken“,
+  kein „Restaurant-Gutschein München“ in Title/H1/Description. Textblock unter der FAQ bleibt kurz, verweist per Link auf die Landingpage.
+- Gutscheine gibt es nur online (nicht im Restaurant, nicht telefonisch).
+- Verweise von Catering-Seiten, Geschenkkörben und Startseite auf `/gutschein/` ändern Title/H1/Description dieser Seiten nicht.
 
 ---
 

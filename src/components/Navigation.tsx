@@ -67,6 +67,7 @@ const Navigation = () => {
       path: getPath('events'),
       icon: <Sparkles className="h-4 w-4" />,
     },
+    { label: language === 'de' ? "GUTSCHEIN" : "GIFT VOUCHER", path: getPath('voucher') },
     { label: language === 'de' ? "KONTAKT" : "CONTACT", path: getPath('contact') },
     {
       label: "RISTORANTE STORIA",
