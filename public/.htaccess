@@ -76,6 +76,11 @@ RewriteRule ^datenschutzerklaerung/?$ /datenschutz/ [R=301,L]
 RewriteRule ^catering/?$ /catering/pizze-napoletane/ [R=301,L]
 RewriteRule ^en/catering/?$ /en/catering/pizza-napoletana/ [R=301,L]
 
+# Alt-Adressen der Events-Seite (zeigten /events/, lieferten aber das HTML der Startseite
+# mit Canonical Startseite). Flying Buffet entfällt (Antoine, 10.12.2026). 17.12.2026
+RewriteRule ^catering/festmenus/?$ /events/ [R=301,L]
+RewriteRule ^catering/flying-buffet/?$ /events/ [R=301,L]
+
 # Legacy WordPress URLs → 410 Gone
 RewriteRule ^comments/feed(/.*)?$ - [G,L]
 RewriteRule ^feed(/.*)?$ - [G,L]
