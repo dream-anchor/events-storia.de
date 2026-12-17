@@ -1,6 +1,11 @@
 import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
+import SEO from "@/components/SEO";
+import StructuredData from "@/components/StructuredData";
+import Header from "@/components/Header";
+import Navigation from "@/components/Navigation";
+import Footer from "@/components/Footer";
+import { LocalizedLink } from "@/components/LocalizedLink";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/button";
@@ -43,6 +48,26 @@ const Gutschein = () => {
   const [designAvailable, setDesignAvailable] = useState(FORM_ENABLED || params.get("vorschau") === "maestro");
   const base = isDE ? COPY.de : COPY.en;
   const t = designAvailable ? { ...base, ...base.maestro } : base;
+  const faqList = t.faq.map((q, i) => ({ q: q.q, a: designAvailable && i === 0 ? base.maestro.arrivalAnswer : q.a }));
+  const pageUrl = `https://www.events-storia.de${isDE ? "/gutschein/" : "/en/voucher/"}`;
+  const productSchema = {
+    "@type": "Product",
+    "@id": `${pageUrl}#product`,
+    name: t.productName,
+    description: t.productDescription,
+    image: "https://events-storia.de/og-image.jpg",
+    brand: { "@type": "Brand", name: "STORIA" },
+    url: pageUrl,
+    offers: {
+      "@type": "AggregateOffer",
+      lowPrice: (MIN_CENTS / 100).toFixed(2),
+      highPrice: (MAX_CENTS / 100).toFixed(2),
+      priceCurrency: "EUR",
+      availability: "https://schema.org/InStock",
+      url: pageUrl,
+      seller: { "@id": "https://events-storia.de/#organization" },
+    },
+  };
 
   const [amountCents, setAmountCents] = useState<number>(5000);
   const [customAmount, setCustomAmount] = useState<string>("");
@@ -234,29 +259,53 @@ const Gutschein = () => {
               </div>
             </div>
 
-            {/* FAQ */}
+            {/* FAQ: immer offen (Antwort-Text muss im HTML stehen, nichts zugeklappt) */}
             <div className="mt-12">
               <h2 className="text-2xl font-serif font-bold mb-6 text-center">{t.faqTitle}</h2>
               <div className="space-y-4">
-                {t.faq.map((q, i) => (
-                  <details key={i} className="rounded-lg border border-border bg-card p-4">
-                    <summary className="font-medium cursor-pointer">{q.q}</summary>
-                    <p className="mt-2 text-sm text-muted-foreground">{designAvailable && i === 0 ? base.maestro.arrivalAnswer : q.a}</p>
-                  </details>
+                {faqList.map((q, i) => (
+                  <div key={i} className="rounded-lg border border-border bg-card p-4">
+                    <h3 className="font-medium">{q.q}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">{q.a}</p>
+                  </div>
                 ))}
               </div>
+            </div>
+
+            {/* Anlässe + Verweise: kurz halten, die ausführliche Seite liegt auf ristorantestoria.de */}
+            <div className="mt-12 text-center">
+              <h2 className="text-2xl font-serif font-bold mb-4">{t.occasionsTitle}</h2>
+              <p className="text-base text-muted-foreground max-w-2xl mx-auto">{t.occasionsText}</p>
+              <ul className="mt-6 space-y-2 text-base">
+                <li>
+                  <a href={t.landingUrl} className="text-primary underline underline-offset-4 hover:no-underline">
+                    {t.landingLink}
+                  </a>
+                </li>
+                <li>
+                  <LocalizedLink to="catering.giftBaskets" className="text-primary underline underline-offset-4 hover:no-underline">
+                    {t.basketsLink}
+                  </LocalizedLink>
+                </li>
+              </ul>
             </div>
     </>
   );
 
   return (
     <>
-      <Helmet>
-        <title>{t.metaTitle}</title>
-        <meta name="description" content={t.metaDescription} />
-        <link rel="canonical" href={`https://events-storia.de${isDE ? "/gutschein" : "/en/voucher"}`} />
-      </Helmet>
-
+      <SEO title={t.metaTitle} absoluteTitle description={t.metaDescription} />
+      <StructuredData
+        type="localbusiness"
+        breadcrumbs={[
+          { name: "Home", url: isDE ? "/" : "/en" },
+          { name: t.breadcrumb, url: isDE ? "/gutschein" : "/en/voucher" },
+        ]}
+        faqItems={faqList.map((q) => ({ question: q.q, answer: q.a }))}
+        extraSchemas={[productSchema]}
+      />
+      <Header />
+      <Navigation />
       <main className="min-h-screen bg-background">
         {/* Hero */}
         <section className="bg-gradient-to-br from-secondary/40 to-background border-b border-border">
@@ -396,14 +445,23 @@ const Gutschein = () => {
         </section>
         )}
       </main>
+      <Footer />
     </>
   );
 };
 
 const COPY = {
   de: {
-    metaTitle: "STORIA Gutschein verschenken | Restaurant-Gutschein München",
-    metaDescription: "Geschenkgutschein für das STORIA in München. Frei wählbarer Betrag, sofort per E-Mail, einlösbar im Restaurant. 3 Jahre gültig.",
+    metaTitle: "STORIA Gutschein online kaufen | Betrag wählen",
+    metaDescription: "Den STORIA Gutschein direkt online kaufen: Betrag von 10 bis 500 €, persönliche Nachricht wählen, PDF per E-Mail. Einlösbar im Restaurant in der Karlstraße 47a.",
+    breadcrumb: "Gutschein",
+    productName: "STORIA Restaurant-Gutschein",
+    productDescription: "Gutschein für das Ristorante STORIA, Karlstraße 47a, München. Betrag von 10 bis 500 €, als PDF per E-Mail, einlösbar im Restaurant. Der Restbetrag bleibt auf dem Gutschein, bis er auf 0 € steht.",
+    occasionsTitle: "Ein Gutschein für viele Anlässe",
+    occasionsText: "Ob zu Weihnachten, zum Geburtstag, zum Jubiläum oder Hochzeitstag, zum Valentinstag oder als Dankeschön für Mitarbeiter und Kunden: Eingelöst wird der Gutschein im Ristorante STORIA in der Karlstraße 47a, wenige Gehminuten vom Hauptbahnhof.",
+    landingUrl: "https://www.ristorantestoria.de/gutschein-muenchen/",
+    landingLink: "Restaurant-Gutschein für München: alles über das STORIA",
+    basketsLink: "Lieber etwas zum Auspacken: Geschenkkörbe",
     heroTitle: "STORIA Gutschein verschenken",
     heroSub: "Italienische Küche mitten in München. Wähle einen Betrag, schreib eine persönliche Nachricht — der Gutschein kommt sofort per E-Mail.",
     stepAmount: "1. Betrag wählen",
@@ -445,13 +503,15 @@ const COPY = {
       { q: "Wann kommt der Gutschein an?", a: "Sofort nach erfolgreicher Zahlung wird der Gutschein als PDF per E-Mail versendet — in der Regel innerhalb weniger Minuten." },
       { q: "Wie lange ist der Gutschein gültig?", a: "Bis zum 31. Dezember des dritten Jahres nach dem Kauf (gesetzliche Verjährungsfrist nach § 195 BGB)." },
       { q: "Kann ich den Gutschein online einlösen?", a: "Nein. Der Gutschein wird ausschließlich vor Ort im Restaurant STORIA in der Karlstraße 47a, München, eingelöst." },
-      { q: "Was passiert mit dem Restbetrag?", a: "Ein nicht vollständig genutzter Betrag bleibt bis zum Gültigkeitsende auf dem Code erhalten und kann beim nächsten Besuch verwendet werden." },
+      { q: "Muss ich den Gutschein auf einmal einlösen?", a: "Nein. Der Restbetrag bleibt auf dem Gutschein, bis er auf 0 € steht. Sie können ihn über mehrere Besuche verteilen, bis zum Ende der Gültigkeit (31. Dezember des dritten Jahres nach dem Kauf)." },
+      { q: "Kann ich den Gutschein auch im Restaurant kaufen?", a: "Nein, Gutscheine gibt es nur hier online. Eingelöst wird im Restaurant in der Karlstraße 47a." },
       { q: "Erhalte ich eine Rechnung?", a: "Beim Kauf erhältst du den Gutschein per E-Mail, aber noch keine Rechnung. Den Beleg mit ausgewiesener Umsatzsteuer gibt es bei der Einlösung im Restaurant." },
       { q: "Gilt das Widerrufsrecht?", a: "Ja. Als Verbraucher kannst du den Gutscheinkauf innerhalb von 14 Tagen widerrufen — das Widerrufsrecht erlischt nicht mit der Erstellung des Gutscheins. Details: AGB Teil E (Gutscheine) und Widerrufsbelehrung." },
     ],
     // Abweichende Texte, wenn MAESTRO ausstellt: eine Mail, nur an den Käufer, in der Regel nach wenigen Minuten
     maestro: {
-      metaDescription: "Geschenkgutschein für das STORIA in München. Betrag und Motiv frei wählbar, per E-Mail als PDF, einlösbar im Restaurant. 3 Jahre gültig.",
+      metaTitle: "STORIA Gutschein online kaufen | Betrag und Motiv wählen",
+      metaDescription: "Den STORIA Gutschein direkt online kaufen: Betrag von 10 bis 500 €, Motiv und persönliche Nachricht wählen, PDF per E-Mail. Einlösbar im Restaurant in der Karlstraße 47a.",
       heroSub: "Italienische Küche mitten in München. Wählen Sie Betrag und Motiv, schreiben Sie eine persönliche Nachricht — der Gutschein kommt in wenigen Minuten per E-Mail.",
       trust1Title: "Per E-Mail",
       trust1Text: "Sie erhalten den Gutschein als PDF, in der Regel wenige Minuten nach der Zahlung.",
@@ -463,15 +523,24 @@ const COPY = {
         { q: "Wann kommt der Gutschein an?", a: "Sofort nach erfolgreicher Zahlung wird der Gutschein als PDF per E-Mail versendet — in der Regel innerhalb weniger Minuten." },
         { q: "Wie lange ist der Gutschein gültig?", a: "Bis zum 31. Dezember des dritten Jahres nach dem Kauf (gesetzliche Verjährungsfrist nach § 195 BGB)." },
         { q: "Kann ich den Gutschein online einlösen?", a: "Nein. Der Gutschein wird ausschließlich vor Ort im Restaurant STORIA in der Karlstraße 47a, München, eingelöst." },
-        { q: "Was passiert mit dem Restbetrag?", a: "Ein nicht vollständig genutzter Betrag bleibt bis zum Gültigkeitsende auf dem Code erhalten und kann beim nächsten Besuch verwendet werden." },
+        { q: "Muss ich den Gutschein auf einmal einlösen?", a: "Nein. Der Restbetrag bleibt auf dem Gutschein, bis er auf 0 € steht. Sie können ihn über mehrere Besuche verteilen, bis zum Ende der Gültigkeit (31. Dezember des dritten Jahres nach dem Kauf)." },
+      { q: "Kann ich den Gutschein auch im Restaurant kaufen?", a: "Nein, Gutscheine gibt es nur hier online. Eingelöst wird im Restaurant in der Karlstraße 47a." },
         { q: "Erhalte ich eine Rechnung?", a: "Beim Kauf erhalten Sie den Gutschein per E-Mail, aber noch keine Rechnung. Den Beleg mit ausgewiesener Umsatzsteuer gibt es bei der Einlösung im Restaurant." },
         { q: "Gilt das Widerrufsrecht?", a: "Ja. Als Verbraucher können Sie den Gutscheinkauf innerhalb von 14 Tagen widerrufen — das Widerrufsrecht erlischt nicht mit der Erstellung des Gutscheins. Details: AGB Teil E (Gutscheine) und Widerrufsbelehrung." },
       ],
     },
   },
   en: {
-    metaTitle: "STORIA Gift Voucher | Restaurant voucher Munich",
-    metaDescription: "Gift voucher for STORIA in Munich. Choose any amount, delivered instantly by email, redeemable at the restaurant. Valid for 3 years.",
+    metaTitle: "Buy the STORIA Gift Voucher Online | Choose Amount",
+    metaDescription: "Buy the STORIA gift voucher online: amount from €10 to €500, personal message, PDF by email. Redeemable at the restaurant, Karlstraße 47a.",
+    breadcrumb: "Gift voucher",
+    productName: "STORIA Restaurant Gift Voucher",
+    productDescription: "Gift voucher for Ristorante STORIA, Karlstraße 47a, Munich. Amount from €10 to €500, delivered as a PDF by email, redeemable at the restaurant. The remaining balance stays on the voucher until it reaches €0.",
+    occasionsTitle: "One voucher for many occasions",
+    occasionsText: "Whether for Christmas, a birthday, an anniversary, Valentine's Day, or as a thank-you to employees and customers: the voucher is redeemed at Ristorante STORIA, Karlstraße 47a, a few minutes on foot from the main station.",
+    landingUrl: "https://www.ristorantestoria.de/en/gift-voucher-munich/",
+    landingLink: "Restaurant voucher for Munich: everything about STORIA",
+    basketsLink: "Prefer something to unwrap: gift baskets",
     heroTitle: "Give a STORIA gift voucher",
     heroSub: "Italian cuisine in the heart of Munich. Pick an amount, add a personal note — the voucher arrives by email instantly.",
     stepAmount: "1. Choose amount",
@@ -513,12 +582,14 @@ const COPY = {
       { q: "When does the voucher arrive?", a: "Right after successful payment — usually within a few minutes — as a PDF by email." },
       { q: "How long is the voucher valid?", a: "Until 31 December of the third year after purchase (statutory limitation period under § 195 BGB)." },
       { q: "Can I redeem the voucher online?", a: "No. The voucher can only be redeemed in person at STORIA, Karlstraße 47a, Munich." },
-      { q: "What happens to a remaining balance?", a: "Any unused balance remains on the code until the expiry date and can be used on your next visit." },
+      { q: "Do I have to redeem the voucher all at once?", a: "No. The remaining balance stays on the voucher until it reaches €0. You can spread it over several visits until the end of the validity period (31 December of the third year after purchase)." },
+      { q: "Can I also buy the voucher at the restaurant?", a: "No, vouchers are only available here online. They are redeemed at the restaurant, Karlstraße 47a." },
       { q: "Do I get an invoice?", a: "You receive the voucher by email when you buy it, but no invoice yet. The receipt showing VAT is issued when the voucher is redeemed at the restaurant." },
       { q: "Does the right of withdrawal apply?", a: "Yes. As a consumer you can withdraw from the voucher purchase within 14 days — the right of withdrawal does not expire when the voucher is created. Details: terms and conditions Part E (vouchers) and cancellation policy." },
     ],
     maestro: {
-      metaDescription: "Gift voucher for STORIA in Munich. Choose any amount and a design, delivered by email as a PDF, redeemable at the restaurant. Valid for 3 years.",
+      metaTitle: "Buy the STORIA Gift Voucher Online | Choose Amount and Design",
+      metaDescription: "Buy the STORIA gift voucher online: amount from €10 to €500, choose a design and a personal message, PDF by email. Redeemable at the restaurant, Karlstraße 47a.",
       heroSub: "Italian cuisine in the heart of Munich. Pick an amount and a design, add a personal note — the voucher arrives by email within a few minutes.",
       trust1Title: "By email",
       trust1Text: "You'll receive the voucher as a PDF, usually within a few minutes of payment.",

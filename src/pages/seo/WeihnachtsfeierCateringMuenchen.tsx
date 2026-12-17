@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import InternalLinks from "@/components/InternalLinks";
+import VoucherHint from "@/components/VoucherHint";
 import CateringCTA from "@/components/CateringCTA";
 import SEO from "@/components/SEO";
 import StructuredData from "@/components/StructuredData";
@@ -253,6 +254,8 @@ const WeihnachtsfeierCateringMuenchen = () => {
               {language === "de" ? "→ Weihnachtsfeier im STORIA reservieren" : "→ Reserve a Christmas party at STORIA"}
             </a>
           </section>
+
+          <VoucherHint />
 
           <CateringCTA />
         </main>

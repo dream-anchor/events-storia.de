@@ -18,6 +18,8 @@ interface SEOProps {
   availability?: 'InStock' | 'OutOfStock' | 'PreOrder';
   // Additional SEO fields
   keywords?: string;
+  // Title exakt so verwenden (ohne Suffix " | STORIA München")
+  absoluteTitle?: boolean;
   // i18n: Path to the alternate language version — auto-detected from route config if omitted
   alternateUrl?: string;
 }
@@ -34,6 +36,7 @@ const SEO = ({
   price,
   availability = 'InStock',
   keywords,
+  absoluteTitle = false,
   alternateUrl,
 }: SEOProps) => {
   const { language } = useLanguage();
@@ -41,7 +44,7 @@ const SEO = ({
   const baseUrl = 'https://www.events-storia.de';
 
   const siteTitle = 'STORIA – Italienisches Catering & Events München';
-  const fullTitle = title ? `${title} | STORIA München` : siteTitle;
+  const fullTitle = title ? (absoluteTitle ? title : `${title} | STORIA München`) : siteTitle;
 
   const defaultDescription = language === 'de'
     ? 'STORIA Catering München: Italienisches Fingerfood, Pizza, Buffets & Events. Frisch zubereitet aus der Maxvorstadt. Firmenfeiern, Weihnachtsfeiern, Business-Events. Jetzt anfragen!'

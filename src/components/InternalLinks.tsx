@@ -15,6 +15,7 @@ const SEO_LINKS = [
   { key: "seo.lieferservice" as const, de: "Catering Lieferservice", en: "Catering Delivery" },
   { key: "seo.italienischesCatering" as const, de: "Italienisches Catering", en: "Italian Catering" },
   { key: "events" as const, de: "Events im STORIA", en: "Events at STORIA" },
+  { key: "voucher" as const, de: "STORIA Gutschein", en: "STORIA Gift Voucher" },
   { key: "faq" as const, de: "FAQ Catering", en: "Catering FAQ" },
 ] as const;
 

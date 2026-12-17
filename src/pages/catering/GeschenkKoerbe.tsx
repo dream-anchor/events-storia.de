@@ -1,3 +1,4 @@
+import VoucherHint from "@/components/VoucherHint";
 import { useCallback, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
@@ -113,6 +114,7 @@ const GeschenkKoerbe = () => {
                 ))}
               </div>
             )}
+            <VoucherHint variant="basket" />
           </section>
         </main>
         <Footer />
