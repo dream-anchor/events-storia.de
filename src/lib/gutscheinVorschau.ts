@@ -55,6 +55,21 @@ export function parseBetragCents(text: string): number | null {
 }
 
 /**
+ * Vorgewählter Betrag aus der Adresse (`/gutschein/?betrag=100`, z. B. von der Betragswahl auf ristorantestoria.de/gutschein-muenchen/).
+ * Gilt nur, was auch im Freitextfeld bezahlt werden dürfte (10 bis 500 Euro); alles andere, auch ein fehlender Parameter, ergibt null
+ * und das Formular startet wie gewohnt.
+ */
+export function betragAusUrlCents(wert: string | null | undefined): number | null {
+  if (!wert) return null;
+  return parseBetragCents(wert);
+}
+
+/** Betrag in Cent als Text für das Freitextfeld: "100" bzw. "12,50". */
+export function betragAlsText(cents: number): string {
+  return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2).replace(".", ",");
+}
+
+/**
  * Betrag fuer die Anzeige im Gutschein: ein gueltiger Betrag wie eingegeben, ein zu kleiner oder zu grosser wird auf die Grenze gezogen,
  * bei unlesbarer Eingabe bleibt der zuletzt gueltige stehen. Nur Anzeige, bezahlt wird nur ein Betrag, den `parseBetragCents` annimmt.
  */
