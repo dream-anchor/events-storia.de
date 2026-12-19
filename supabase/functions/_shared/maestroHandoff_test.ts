@@ -3,6 +3,8 @@
 import { assert, assertEquals, assertFalse } from "https://deno.land/std@0.190.0/testing/asserts.ts";
 import {
   buildOrderPayload,
+  enqueueGiftOnSiteHandoff,
+  giftOnSiteDeliveryEventId,
   loadShopFields,
   SHOP_BODY_BUDGET_BYTES,
   SHOP_MAX_LINES,
@@ -268,4 +270,96 @@ Deno.test("Budget-Kürzung: Sammelzeile erhält die Summe", () => {
   const p = buildOrderPayload({ ...base, message: "m".repeat(4000), shop: shopFieldsFromCatering({ ...cateringRow, items }, null, "paid") });
   assertEquals(p.lines!.reduce((a, l) => a + l.qty * l.unitCents, 0), 10000);
   assert(p.lines!.at(-1)!.name.startsWith("weitere Positionen"));
+});
+
+// ── Geschenkkorb "Zahlung vor Ort": Übergabe nach Bestätigung ──
+const onSiteOrder = {
+  order_number: "GK-26-00013", status: "reserved", payment_method: "on_site",
+  customer_name: "Max Muster", customer_email: "max@example.com", customer_phone: "+49 170 1234567",
+  total_cents: 19800, handover: "pickup", handover_date: "2026-12-23", handover_time: "14:00-16:00",
+  gift_message: null, age_confirmed_at: "2026-12-19T10:00:00Z",
+};
+
+// deno-lint-ignore no-explicit-any
+type Ins = any[];
+// Fake mit Outbox: merkt sich Inserts, kennt vorhandene Einträge
+// deno-lint-ignore no-explicit-any
+function fakeOutbox(order: any, inserted: Ins, existing: boolean, insertError?: string): any {
+  return {
+    from(t: string) {
+      // deno-lint-ignore no-explicit-any
+      const q: any = {
+        select: () => q, eq: () => q, order: () => q,
+        maybeSingle: () => Promise.resolve({
+          data: t === "gift_orders" ? order : t === "maestro_handoff_outbox" ? (existing ? { id: "o1" } : null) : null, error: null,
+        }),
+        insert: (row: unknown) => { inserted.push(row); return Promise.resolve({ error: insertError ? { message: insertError } : null }); },
+        then: (f: (v: unknown) => unknown) => Promise.resolve({ data: t === "gift_order_items" ? giftItems : null, error: null }).then(f),
+      };
+      return q;
+    },
+  };
+}
+
+async function mitFlag<T>(wert: string | undefined, f: () => Promise<T>): Promise<T> {
+  const alt = Deno.env.get("MAESTRO_HANDOFF_ENABLED");
+  if (wert === undefined) Deno.env.delete("MAESTRO_HANDOFF_ENABLED"); else Deno.env.set("MAESTRO_HANDOFF_ENABLED", wert);
+  try { return await f(); } finally { if (alt === undefined) Deno.env.delete("MAESTRO_HANDOFF_ENABLED"); else Deno.env.set("MAESTRO_HANDOFF_ENABLED", alt); }
+}
+
+Deno.test("Vor-Ort-Übergabe: Payload mit Positionen, Abholung, Kunde, Betrag, Zahlstatus offen, ohne Transaktion", async () => {
+  const ins: Ins = [];
+  const r = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox(onSiteOrder, ins, false), "g1"));
+  assertEquals(r, { ok: true, status: "inserted" });
+  assertEquals(ins.length, 1);
+  assertEquals(ins[0].delivery_event_id, giftOnSiteDeliveryEventId("GK-26-00013"));
+  assertEquals(ins[0].delivery_event_id, "order_GK-26-00013_onsite");
+  assertEquals(ins[0].status, "pending");
+  const p = ins[0].payload;
+  assertEquals(p.sourceSystem, "events-storia-v1");
+  assertEquals(p.sourceOrderId, "GK-26-00013");
+  assertEquals(p.orderNumber, "GK-26-00013");
+  assertEquals(p.orderKind, "gift_basket");
+  assertEquals(p.handover, "pickup");
+  assertEquals(p.handoverDate, "2026-12-23");
+  assertEquals(p.handoverTime, "14:00");
+  assertEquals(p.paymentStatus, "unpaid");
+  assertEquals(p.amountTotalCents, 19800);
+  assertEquals(p.customerName, "Max Muster");
+  assertEquals(p.customerEmail, "max@example.com");
+  assertEquals(p.phone, "+49 170 1234567");
+  assertEquals(p.lines, [{ name: "Korb Klassik", variant: "Geschenkkorb – Rotwein", qty: 2, unitCents: 9900 }]);
+  assertFalse("transaction" in p);
+  assertFalse("deliveryAddress" in p);
+  assert(noNulls(p));
+  assertEquals(ins[0].raw_body.includes('"paymentStatus":"unpaid"'), true);
+});
+
+Deno.test("Vor-Ort-Übergabe: idempotent, vorhandener Outbox-Eintrag -> kein zweiter Insert", async () => {
+  const ins: Ins = [];
+  const r = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox(onSiteOrder, ins, true), "g1"));
+  assertEquals(r, { ok: true, status: "duplicate" });
+  assertEquals(ins.length, 0);
+});
+
+Deno.test("Vor-Ort-Übergabe: Flag aus -> nichts; nicht reserviert / online -> übersprungen", async () => {
+  const ins: Ins = [];
+  assertEquals(await mitFlag(undefined, () => enqueueGiftOnSiteHandoff(fakeOutbox(onSiteOrder, ins, false), "g1")), { ok: true, status: "disabled" });
+  assertEquals(await mitFlag("TRUE", () => enqueueGiftOnSiteHandoff(fakeOutbox(onSiteOrder, ins, false), "g1")), { ok: true, status: "disabled" });
+  const expired = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox({ ...onSiteOrder, status: "expired" }, ins, false), "g1"));
+  assertEquals(expired.ok && expired.status, "skipped");
+  const online = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox({ ...onSiteOrder, payment_method: "online" }, ins, false), "g1"));
+  assertEquals(online.ok && online.status, "skipped");
+  const missing = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox(null, ins, false), "g1"));
+  assertEquals(missing.ok && missing.status, "skipped");
+  assertEquals(ins.length, 0);
+});
+
+Deno.test("Vor-Ort-Übergabe: DB-Fehler -> ok:false, wirft nie", async () => {
+  const ins: Ins = [];
+  const r = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox(onSiteOrder, ins, false, "boom"), "g1"));
+  assertEquals(r.ok, false);
+  const thrower = { from() { throw new Error("netz"); } };
+  const r2 = await mitFlag("true", () => enqueueGiftOnSiteHandoff(thrower, "g1"));
+  assertEquals(r2.ok, false);
 });

@@ -529,6 +529,63 @@ export async function enqueueMaestroHandoff(
   return { ok: false, status: "conflict", existingId: existing.id as string };
 }
 
+// ─── Geschenkkorb "Zahlung vor Ort": Übergabe nach bestätigter Reservierung ──
+// Vor-Ort-Bestellungen laufen nicht über Stripe, der Webhook sieht sie nie. Sobald der Gast den Bestätigungslink einlöst
+// (gift_confirm_reservation -> 'reserved'), geht die Bestellung hierüber in dieselbe Outbox wie die Stripe-Bestellungen.
+// Zahlstatus "unpaid" (MAESTRO zeigt "Offen"), keine Transaktion (im MAESTRO-Schema optional).
+// Idempotent: feste Delivery-ID je Bestellnummer; existiert der Eintrag schon, wird nichts neu gebaut (kein Hash-Konflikt).
+export type GiftOnSiteHandoffResult =
+  | { ok: true; status: "inserted" | "duplicate" | "disabled" | "skipped"; reason?: string }
+  | { ok: false; status: "conflict" | "error"; error?: string };
+
+export const giftOnSiteDeliveryEventId = (orderNumber: string): string => `order_${orderNumber}_onsite`;
+
+/** Wirft nie: Aufrufer (Bestätigung durch den Gast) darf an der Übergabe nie scheitern. Retry der Zustellung macht die Outbox. */
+export async function enqueueGiftOnSiteHandoff(
+  // deno-lint-ignore no-explicit-any
+  supabase: any,
+  orderId: string,
+): Promise<GiftOnSiteHandoffResult> {
+  if (!handoffEnabled()) return { ok: true, status: "disabled" };
+  try {
+    const { data: order, error } = await supabase.from("gift_orders").select(
+      "order_number, status, payment_method, customer_name, customer_email, customer_phone, total_cents, handover, handover_date, handover_time, gift_message, age_confirmed_at",
+    ).eq("id", orderId).maybeSingle();
+    if (error) throw new Error(`gift_orders: ${error.message}`);
+    if (!order) return { ok: true, status: "skipped", reason: "order_not_found" };
+    // Nur bestätigte Vor-Ort-Reservierungen (Stripe-Bestellungen gehen über den Webhook)
+    if (order.payment_method !== "on_site" || order.status !== "reserved") return { ok: true, status: "skipped", reason: "not_reserved_on_site" };
+
+    const deliveryEventId = giftOnSiteDeliveryEventId(String(order.order_number));
+    const { data: already, error: aErr } = await supabase
+      .from("maestro_handoff_outbox").select("id").eq("delivery_event_id", deliveryEventId).maybeSingle();
+    if (aErr) throw new Error(`maestro_handoff_outbox: ${aErr.message}`);
+    if (already) return { ok: true, status: "duplicate" };
+
+    // Stabile Reihenfolge wie in loadShopFields
+    const { data: items, error: iErr } = await supabase.from("gift_order_items")
+      .select("basket_name, variant_label, qty, unit_price_cents").eq("order_id", orderId)
+      .order("created_at", { ascending: true }).order("id", { ascending: true });
+    if (iErr) throw new Error(`gift_order_items: ${iErr.message}`);
+
+    const payload = buildOrderPayload({
+      deliveryEventId,
+      sourceOrderId: String(order.order_number),
+      orderNumber: String(order.order_number),
+      customerName: order.customer_name ?? "",
+      customerEmail: order.customer_email ?? "",
+      phone: order.customer_phone ?? null,
+      amountTotalCents: Number.isFinite(Number(order.total_cents)) ? Math.trunc(Number(order.total_cents)) : 0,
+      shop: shopFieldsFromGift(order, (items ?? []) as Row[], "unpaid"),
+    });
+    const result = await enqueueMaestroHandoff(supabase, payload);
+    if (result.ok) return { ok: true, status: result.status };
+    return result.status === "conflict" ? { ok: false, status: "conflict" } : { ok: true, status: "disabled" };
+  } catch (err) {
+    return { ok: false, status: "error", error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 // ─── HTTP-Zustellung an MAESTRO ─────────────────────────────────────────
 export interface DeliveryResult {
   ok: boolean;
