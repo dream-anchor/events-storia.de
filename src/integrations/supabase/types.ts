@@ -8629,6 +8629,14 @@ export type Database = {
         Returns: undefined
       }
       gift_restock_order: { Args: { p_order_id: string }; Returns: Json }
+      gift_service_set_status: {
+        Args: { p_order_number: string; p_status: string }
+        Returns: Json
+      }
+      gift_set_status_core: {
+        Args: { p_order_id: string; p_status: string }
+        Returns: Json
+      }
       gift_set_stock_mode: {
         Args: { p_mode: string; p_qty?: number; p_variant_id: string }
         Returns: Json

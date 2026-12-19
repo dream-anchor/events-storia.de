@@ -106,6 +106,20 @@
       "when": 1797260547013,
       "tag": "0014_maestro_outbox_bereinigung",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797720527406,
+      "tag": "0015_gift_status_service",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797720533762,
+      "tag": "0016_gift_expired_on_site_handover",
+      "breakpoints": true
     }
   ]
 }
