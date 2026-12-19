@@ -39,7 +39,7 @@ const Index = () => {
           {
             question: "Für wie viele Personen kann ich Catering bestellen?",
             answer:
-              "Unser Catering ist flexibel – von kleinen Team-Lunches ab 5 Personen bis hin zu großen Events mit mehreren hundert Gästen.",
+              "Unser Catering ist flexibel – von kleinen Team-Lunches (viele Fingerfood-Portionen sind ab 4 Personen bestellbar) bis hin zu großen Events mit mehreren hundert Gästen.",
           },
           {
             question: "Bietet STORIA auch Business Lunch und Office Catering an?",
@@ -65,7 +65,7 @@ const Index = () => {
           {
             question: "For how many people can I order catering?",
             answer:
-              "Our catering is flexible – from small team lunches starting at 5 people to large events with several hundred guests.",
+              "Our catering is flexible – from small team lunches (many finger food portions can be ordered from 4 people) to large events with several hundred guests.",
           },
           {
             question: "Does STORIA also offer business lunch and office catering?",

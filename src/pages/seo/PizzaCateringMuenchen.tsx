@@ -108,7 +108,7 @@ const PizzaCateringMuenchen = () => {
                       Sie möchten nur ein paar Pizzen bestellen? Kein Problem! Über <strong>Lieferando</strong> und{" "}
                       <strong>Wolt</strong> können Sie auch einzelne Pizzen und Pasta-Gerichte bestellen –
                       direkt aus unserem Steinofen zu Ihnen nach Hause oder ins Büro geliefert. Für
-                      Catering-Bestellungen ab 10 Pizzen liefern wir direkt und bieten attraktive Gruppenpreise.
+                      Pizza ab 9,90 € je Pizza liefern wir bei größeren Bestellungen direkt über unseren Online-Shop; Pizza bestellen Sie mit mindestens 1 Stunde Vorlauf.
                       <strong> Selbstabholung</strong> in unserem Restaurant in der Karlstraße 47a ist
                       ebenfalls jederzeit möglich.
                     </p>
@@ -206,7 +206,7 @@ const PizzaCateringMuenchen = () => {
                       Want to order just a few pizzas? No problem! Via <strong>Lieferando</strong> and{" "}
                       <strong>Wolt</strong> you can also order individual pizzas and pasta dishes –
                       delivered directly from our stone oven to your home or office. For catering orders
-                      of 10+ pizzas, we deliver directly with attractive group pricing.
+                      we deliver directly through our online shop, with pizza from €9.90 each; pizza needs at least 1 hour's notice.
                       <strong> Self-pickup</strong> from our restaurant at Karlstraße 47a is also available.
                     </p>
 
@@ -289,7 +289,7 @@ const PizzaCateringMuenchen = () => {
                   { icon: Flame, title: language === "de" ? "Echter Steinofen" : "Real stone oven", desc: language === "de" ? "Jede Pizza wird bei über 450°C im Steinofen gebacken — wie in Neapel." : "Every pizza is baked at over 450°C in a stone oven — just like in Naples." },
                   { icon: Pizza, title: language === "de" ? "25+ Sorten" : "25+ varieties", desc: language === "de" ? "Von Margherita über Diavola bis zu Gourmet-Varianten mit Trüffel und Burrata." : "From Margherita to Diavola to gourmet options with truffle and burrata." },
                   { icon: Truck, title: language === "de" ? "Heiß geliefert" : "Delivered hot", desc: language === "de" ? "Spezielle Thermoboxen sorgen dafür, dass Ihre Pizza knusprig und heiß ankommt." : "Special thermal boxes ensure your pizza arrives crispy and hot." },
-                  { icon: Clock, title: language === "de" ? "Auch kurzfristig" : "Also short notice", desc: language === "de" ? "Pizza-Catering ab 10 Pizzen, Einzelbestellung über Lieferando & Wolt." : "Pizza catering from 10 pizzas, individual orders via Lieferando & Wolt." },
+                  { icon: Clock, title: language === "de" ? "Auch kurzfristig" : "Also short notice", desc: language === "de" ? "Pizza mit mindestens 1 Stunde Vorlauf, Einzelbestellung auch über Lieferando & Wolt." : "Pizza with at least 1 hour's notice, individual orders also via Lieferando & Wolt." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung möglich" : "Self-pickup available", desc: language === "de" ? "Holen Sie Ihre Bestellung frisch aus dem Steinofen in der Karlstraße 47a ab." : "Pick up your order fresh from the stone oven at Karlstraße 47a." },
                   { icon: UtensilsCrossed, title: language === "de" ? "Mehr als nur Pizza" : "More than just pizza", desc: language === "de" ? "Ergänzen Sie mit Pasta, Antipasti, Salaten und hausgemachtem Tiramisù." : "Add pasta, antipasti, salads and homemade tiramisù." },
                 ].map((usp, i) => (

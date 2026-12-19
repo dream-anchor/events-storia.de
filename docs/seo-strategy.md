@@ -121,3 +121,7 @@ This document outlines the SEO and GEO (Generative Engine Optimization) strategy
 ---
 
 *Last updated: February 2026*
+
+## Fakten-Angleichung 20.12.2026
+
+Alle Preis-, Mindestmengen-, Liefergebiet-, Vorlauf- und Aufbau/Service-Angaben auf events-storia.de richten sich nach den verbindlichen Catering-Fakten (Shop-Artikel, MAESTRO-Pakete, Shop-Logik `cateringPricing.ts`/`orderSchedule.ts`). Erlaubte Formulierungen: „Fingerfood ab 4,90 € je Portion“, „Platten für 6–8 Personen ab 35 €“, „Ofengerichte für 6–8 Personen ab 72 €“, „Pizza ab 9,90 €“, „Desserts ab 5,50 €“, „Buffets 65 bis 110 € pro Person“ (Buffet Classico Italiano 65 €, STORIA 85 €, Premium STORIA 110 €). Liefergebiet ohne Kilometerangabe („München und Umgebung“, Kosten im Warenkorb). Keine Mindestgästezahl für Buffets nennen. Aufbau und Service sind nicht inklusive, sondern nach Stunden buchbar. Neuer Title `/catering-preise-muenchen/`: „Catering Preise München – Fingerfood ab 4,90 €, Buffets 65–110 € | STORIA“. Vor neuen Preisangaben immer die Fakten prüfen, nichts „ab …“ erfinden.

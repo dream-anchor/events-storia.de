@@ -43,8 +43,8 @@ const GeburtstagCateringMuenchen = () => {
           name: language === "de" ? "Geburtstag Catering München" : "Birthday Catering Munich",
           description:
             language === "de"
-              ? "Italienisches Catering für Geburtstagsfeiern in München: Pizza-Party, Buffet und Fingerfood ab 8 € pro Person."
-              : "Italian catering for birthday parties in Munich: pizza party, buffet and finger food from €8 per person.",
+              ? "Italienisches Catering für Geburtstagsfeiern in München: Pizza-Party, Buffet und Fingerfood. Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €."
+              : "Italian catering for birthday parties in Munich: pizza party, buffet and finger food. Finger food from €4.90 per portion, pizza from €9.90.",
           serviceType: "Birthday Party Catering",
           areaServed: "München",
         }}
@@ -59,7 +59,7 @@ const GeburtstagCateringMuenchen = () => {
             <div className="container mx-auto px-4 text-center">
               <div className="flex flex-wrap justify-center gap-2 mb-6">
                 <Badge variant="secondary" className="text-sm">Geburtstags-Catering</Badge>
-                <Badge variant="secondary" className="text-sm">Pizza-Party ab 12 €</Badge>
+                <Badge variant="secondary" className="text-sm">Pizza ab 9,90 €</Badge>
                 <Badge variant="secondary" className="text-sm">Lieferung & Abholung</Badge>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-medium mb-6">
@@ -106,7 +106,7 @@ const GeburtstagCateringMuenchen = () => {
                         Pizza-Party
                       </LocalizedLink>{" "}
                       bietet echte neapolitanische Steinofen-Pizza in über 25 Sorten —
-                      ab ca. 12 € pro Person. Dazu optional Getränke und Mini-Desserts.
+                      ab 9,90 € je Pizza. Dazu optional Getränke und Desserts ab 5,50 € je Portion.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
@@ -118,7 +118,7 @@ const GeburtstagCateringMuenchen = () => {
                       <LocalizedLink to="catering.casseroles" className="underline hover:text-foreground transition-colors">
                         warmen Buffet
                       </LocalizedLink>{" "}
-                      mit Lasagne, Ossobuco, Risotto und mehr. Unsere Buffets kosten 45 bis 110 € pro Person.
+                      mit Lasagne, Ossobuco, Risotto und mehr. Unsere Buffets kosten 65 bis 110 € pro Person.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
@@ -140,10 +140,10 @@ const GeburtstagCateringMuenchen = () => {
                       Preise für Geburtstags-Catering
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Fingerfood ab ca. 8 € p.P.</strong> — Bruschette, Häppchen, Mini-Portionen</li>
-                      <li><strong>Pizza-Party ab ca. 12 € p.P.</strong> — Neapolitanische Pizza aus dem Steinofen</li>
-                      <li><strong>Antipasti & Pizza ab ca. 18 € p.P.</strong> — Kombiniert, ideal für Gartenpartys</li>
-                      <li><strong>Buffets von 45 bis 110 € p.P.</strong> — Für festliche Geburtstagsfeiern, ab 10 Personen</li>
+                      <li><strong>Fingerfood ab 4,90 € je Portion</strong> — Bruschette, Häppchen, Mini-Portionen</li>
+                      <li><strong>Pizza ab 9,90 € je Pizza</strong> — Neapolitanische Pizza aus dem Steinofen</li>
+                      <li><strong>Platten für 6–8 Personen ab 35 €</strong> — Zum Teilen, ideal für Gartenpartys</li>
+                      <li><strong>Buffets von 65 bis 110 € pro Person</strong> — Für festliche Geburtstagsfeiern</li>
                     </ul>
                     <p>
                       Alle Preise auf einen Blick:{" "}
@@ -188,7 +188,7 @@ const GeburtstagCateringMuenchen = () => {
                         pizza party
                       </LocalizedLink>{" "}
                       features authentic Neapolitan stone-oven pizza in over 25 varieties —
-                      from approx. €12 per person. Plus optional drinks and mini desserts.
+                      from €9.90 per pizza. Plus optional drinks and desserts from €5.50 per portion.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
@@ -200,7 +200,7 @@ const GeburtstagCateringMuenchen = () => {
                       <LocalizedLink to="catering.casseroles" className="underline hover:text-foreground transition-colors">
                         hot buffet
                       </LocalizedLink>{" "}
-                      with lasagna, ossobuco, risotto and more. Our buffets cost €45 to €110 per person.
+                      with lasagna, ossobuco, risotto and more. Our buffets cost €65 to €110 per person.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
@@ -222,10 +222,10 @@ const GeburtstagCateringMuenchen = () => {
                       Birthday Catering Prices
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Finger food from approx. €8 p.p.</strong> — Bruschetta, bites, mini portions</li>
-                      <li><strong>Pizza party from approx. €12 p.p.</strong> — Neapolitan stone-oven pizza</li>
-                      <li><strong>Antipasti & pizza from approx. €18 p.p.</strong> — Combined, ideal for garden parties</li>
-                      <li><strong>Buffets from €45 to €110 p.p.</strong> — For festive birthday celebrations, from 10 guests</li>
+                      <li><strong>Finger food from €4.90 per portion</strong> — Bruschetta, bites, mini portions</li>
+                      <li><strong>Pizza from €9.90 per pizza</strong> — Neapolitan stone-oven pizza</li>
+                      <li><strong>Platters for 6–8 people from €35</strong> — For sharing, ideal for garden parties</li>
+                      <li><strong>Buffets from €65 to €110 per person</strong> — For festive birthday celebrations</li>
                     </ul>
                     <p>
                       All prices at a glance:{" "}
@@ -258,8 +258,8 @@ const GeburtstagCateringMuenchen = () => {
                 {[
                   { icon: Pizza, title: language === "de" ? "Pizza-Party" : "Pizza party", desc: language === "de" ? "Über 25 Sorten neapolitanische Steinofen-Pizza — der Hit bei Groß und Klein." : "Over 25 varieties of Neapolitan stone-oven pizza — a hit with young and old." },
                   { icon: Cake, title: language === "de" ? "Dessert-Station" : "Dessert station", desc: language === "de" ? "Tiramisù, Panna Cotta und mehr — süßer Abschluss für Ihre Feier." : "Tiramisù, panna cotta and more — sweet finale for your celebration." },
-                  { icon: Users, title: language === "de" ? "5 bis 200+ Gäste" : "5 to 200+ guests", desc: language === "de" ? "Von der kleinen Feier bis zur großen Geburtstagsparty." : "From small gatherings to large birthday parties." },
-                  { icon: Truck, title: language === "de" ? "Lieferung & Aufbau" : "Delivery & setup", desc: language === "de" ? "Wir liefern in ganz München — auch am Wochenende." : "We deliver throughout Munich — also on weekends." },
+                  { icon: Users, title: language === "de" ? "Klein bis 200+ Gäste" : "Small to 200+ guests", desc: language === "de" ? "Von der kleinen Feier bis zur großen Geburtstagsparty." : "From small gatherings to large birthday parties." },
+                  { icon: Truck, title: language === "de" ? "Lieferung & Abholung" : "Delivery & pickup", desc: language === "de" ? "Wir liefern in München und Umgebung — auch am Wochenende." : "We deliver in Munich and the surrounding area — also on weekends." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung" : "Self-pickup", desc: language === "de" ? "Abholen in der Karlstraße 47a — ohne Lieferkosten." : "Pick up at Karlstraße 47a — no delivery costs." },
                   { icon: PartyPopper, title: language === "de" ? "Für jedes Alter" : "For every age", desc: language === "de" ? "Kindergeburtstag, runder Geburtstag oder Gartenparty — wir haben das passende Paket." : "Children's birthday, milestone or garden party — we have the right package." },
                 ].map((usp, i) => (

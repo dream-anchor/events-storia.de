@@ -172,7 +172,7 @@ const ItalienischesCateringMuenchen = () => {
                       Liefergebiet & Bestellung
                     </h2>
                     <p>
-                      Wir liefern in ganz München und im Umkreis von ca. 50 km – einschließlich Messe München/Riem.
+                      Wir liefern in München und Umgebung – einschließlich Messe München/Riem. Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt.
                       Bestellen Sie bequem online oder{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         kontaktieren Sie uns
@@ -271,7 +271,7 @@ const ItalienischesCateringMuenchen = () => {
                       Delivery Area & Ordering
                     </h2>
                     <p>
-                      We deliver throughout Munich and within a radius of approx. 50 km – including Messe München/Riem.
+                      We deliver in Munich and the surrounding area – including Messe München/Riem. Delivery costs depend on the distance and are shown in the cart before you order.
                       Order conveniently online or{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         contact us
@@ -296,7 +296,7 @@ const ItalienischesCateringMuenchen = () => {
                   { icon: ChefHat, title: language === "de" ? "Frisch & hausgemacht" : "Fresh & homemade", desc: language === "de" ? "Täglich frisch zubereitet in unserer Küche in der Maxvorstadt — keine Fertigprodukte." : "Freshly prepared daily in our Maxvorstadt kitchen — no ready-made products." },
                   { icon: MapPin, title: language === "de" ? "Authentisch süditalienisch" : "Authentically Southern Italian", desc: language === "de" ? "Traditionelle Rezepte aus Kampanien mit importierten Zutaten direkt aus Italien." : "Traditional recipes from Campania with ingredients imported directly from Italy." },
                   { icon: Users, title: language === "de" ? "5 bis 200+ Gäste" : "5 to 200+ guests", desc: language === "de" ? "Flexible Menüzusammenstellung für kleine Teams bis große Firmenfeiern." : "Flexible menu composition for small teams to large corporate events." },
-                  { icon: Truck, title: language === "de" ? "Lieferung in ganz München" : "Delivery throughout Munich", desc: language === "de" ? "Zuverlässig, pünktlich und servierfertig — auch zur Messe München/Riem." : "Reliably, on time and ready to serve — including Messe München/Riem." },
+                  { icon: Truck, title: language === "de" ? "Lieferung in München und Umgebung" : "Delivery in Munich and surroundings", desc: language === "de" ? "Zuverlässig, pünktlich und servierfertig — auch zur Messe München/Riem." : "Reliably, on time and ready to serve — including Messe München/Riem." },
                   { icon: Clock, title: language === "de" ? "Über 15 Jahre Erfahrung" : "Over 15 years of experience", desc: language === "de" ? "Seit über 15 Jahren vertrauen Münchner Unternehmen und Privatpersonen auf unseren Service." : "Munich businesses and private clients have trusted our service for over 15 years." },
                   { icon: Leaf, title: language === "de" ? "Vegetarisch & vegan" : "Vegetarian & vegan", desc: language === "de" ? "Umfangreiche vegetarische und vegane Optionen — individuell zusammengestellt." : "Extensive vegetarian and vegan options — individually composed." },
                 ].map((usp, i) => (

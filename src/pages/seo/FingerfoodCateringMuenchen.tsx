@@ -58,7 +58,7 @@ const FingerfoodCateringMuenchen = () => {
             <div className="container mx-auto px-4 text-center">
               <div className="flex flex-wrap justify-center gap-2 mb-6">
                 <Badge variant="secondary" className="text-sm">Handgemachtes Fingerfood</Badge>
-                <Badge variant="secondary" className="text-sm">Ab 5 Personen</Badge>
+                <Badge variant="secondary" className="text-sm">Online bestellbar</Badge>
                 <Badge variant="secondary" className="text-sm">Lieferung & Abholung</Badge>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-medium mb-6">
@@ -88,7 +88,7 @@ const FingerfoodCateringMuenchen = () => {
                     <p>
                       Ob Firmenempfang, Vernissage, Hochzeitsempfang oder Geburtstagsfeier:
                       Unser Fingerfood verbindet italienische Tradition mit kreativer Präsentation
-                      und eignet sich für Gruppen ab 5 Personen.
+                      und lässt sich für kleine wie große Gruppen bestellen — viele Portionen schon ab 4 Personen.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -143,9 +143,9 @@ const FingerfoodCateringMuenchen = () => {
                       Preisübersicht Fingerfood
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Fingerfood ab ca. 8 € p.P.</strong> – Einfache Auswahl mit Bruschette und kalten Häppchen</li>
-                      <li><strong>Premium-Fingerfood ab ca. 15 € p.P.</strong> – Kalte und warme Häppchen, größere Auswahl</li>
-                      <li><strong>Flying Buffet ab ca. 20 € p.P.</strong> – Komplett betreuter Service mit Fingerfood und kleinen Gängen</li>
+                      <li><strong>Fingerfood ab 4,90 € je Portion</strong> – Gläser, Schälchen und Portionen von 4,90 bis 15,50 €</li>
+                      <li><strong>Platten für 6–8 Personen ab 35 €</strong> – Zum Teilen, z. B. Spieße, Gemüse, Salate und Aufschnitt</li>
+                      <li><strong>Viele Portionen ab 4 Personen bestellbar</strong> – Den Mindestbestellwert bei Lieferung sehen Sie im Warenkorb</li>
                     </ul>
                     <p>
                       Detaillierte Preisinformationen finden Sie auf unserer{" "}
@@ -175,7 +175,7 @@ const FingerfoodCateringMuenchen = () => {
                     <p>
                       Whether corporate reception, vernissage, wedding reception or birthday party:
                       our finger food combines Italian tradition with creative presentation
-                      and is available for groups from 5 people.
+                      and can be ordered for small and large groups alike — many portions from just 4 people.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -224,9 +224,9 @@ const FingerfoodCateringMuenchen = () => {
                       Finger Food Pricing
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Finger food from approx. €8 p.p.</strong> – Simple selection with bruschetta and cold bites</li>
-                      <li><strong>Premium finger food from approx. €15 p.p.</strong> – Cold and warm bites, wider selection</li>
-                      <li><strong>Flying buffet from approx. €20 p.p.</strong> – Full attended service with finger food and small courses</li>
+                      <li><strong>Finger food from €4.90 per portion</strong> – Jars, small bowls and portions from €4.90 to €15.50</li>
+                      <li><strong>Platters for 6–8 people from €35</strong> – For sharing, e.g. skewers, vegetables, salads and cold cuts</li>
+                      <li><strong>Many portions can be ordered from 4 people</strong> – You see the minimum order value for delivery in the cart</li>
                     </ul>
                     <p>
                       Find detailed pricing on our{" "}
@@ -258,8 +258,8 @@ const FingerfoodCateringMuenchen = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
                 {[
                   { icon: ChefHat, title: language === "de" ? "Handgemacht" : "Handmade", desc: language === "de" ? "Jedes Häppchen wird frisch in unserer Küche zubereitet — keine Massenware." : "Every bite freshly prepared in our kitchen — no mass production." },
-                  { icon: Truck, title: language === "de" ? "Lieferung & Aufbau" : "Delivery & setup", desc: language === "de" ? "Wir liefern, bauen auf und räumen auf Wunsch auch wieder ab." : "We deliver, set up and optionally clear away." },
-                  { icon: Users, title: language === "de" ? "Flexible Mengen" : "Flexible quantities", desc: language === "de" ? "Ab 5 Personen bis 200+ Gäste — für jede Gruppengröße." : "From 5 people to 200+ guests — for any group size." },
+                  { icon: Truck, title: language === "de" ? "Lieferung & Service" : "Delivery & service", desc: language === "de" ? "Wir liefern; Auf- und Abbau sowie Servicepersonal sind buchbar und werden nach Stunden berechnet." : "We deliver; setup, cleanup and service staff can be booked and are charged by the hour." },
+                  { icon: Users, title: language === "de" ? "Flexible Mengen" : "Flexible quantities", desc: language === "de" ? "Viele Portionen ab 4 Personen, Platten für 6–8 Personen — bis 200+ Gäste." : "Many portions from 4 people, platters for 6–8 people — up to 200+ guests." },
                   { icon: Leaf, title: language === "de" ? "Vegetarisch & vegan" : "Vegetarian & vegan", desc: language === "de" ? "Große Auswahl an vegetarischem Fingerfood, vegane Optionen auf Anfrage." : "Wide selection of vegetarian finger food, vegan options on request." },
                   { icon: Flame, title: language === "de" ? "Kalt & warm" : "Cold & warm", desc: language === "de" ? "Kalte Häppchen servierfertig, warme Optionen in Chafing Dishes." : "Cold bites ready to serve, warm options in chafing dishes." },
                   { icon: MessageSquare, title: language === "de" ? "Persönliche Beratung" : "Personal consultation", desc: language === "de" ? "Wir beraten Sie individuell und stellen Ihr Wunsch-Menü zusammen." : "We consult individually and put together your ideal menu." },

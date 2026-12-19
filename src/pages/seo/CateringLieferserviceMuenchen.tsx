@@ -134,7 +134,7 @@ const CateringLieferserviceMuenchen = () => {
                       Sie möchten einfach <strong>Pizza bestellen</strong>? STORIA bietet echte
                       neapolitanische Steinofen-Pizza — geliefert oder zur Abholung.
                       Für Einzelbestellungen nutzen Sie <strong>Lieferando</strong> oder{" "}
-                      <strong>Wolt</strong>. Für größere Bestellungen ab 10 Pizzen empfehlen
+                      <strong>Wolt</strong>. Für größere Bestellungen empfehlen
                       wir unseren{" "}
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         Pizza-Catering-Service
@@ -153,7 +153,7 @@ const CateringLieferserviceMuenchen = () => {
                       Liefergebiet
                     </h2>
                     <p>
-                      Wir liefern in <strong>ganz München</strong> und die umliegenden Gemeinden:
+                      Wir liefern in <strong>München und Umgebung</strong>. Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt. Dazu gehören:
                     </p>
                     <ul className="list-disc pl-6 space-y-1">
                       <li>München Innenstadt, Maxvorstadt, Schwabing, Lehel, Isarvorstadt</li>
@@ -162,7 +162,7 @@ const CateringLieferserviceMuenchen = () => {
                       <li>Grünwald, Pullach, Oberhaching und weitere auf Anfrage</li>
                     </ul>
                     <p>
-                      Detaillierte Infos zu Lieferkosten und -zonen finden Sie auf unserer{" "}
+                      Weitere Informationen zu den Preisen finden Sie auf unserer{" "}
                       <LocalizedLink to="seo.cateringPreise" className="underline hover:text-foreground transition-colors">
                         Preise-Seite
                       </LocalizedLink>.
@@ -190,9 +190,11 @@ const CateringLieferserviceMuenchen = () => {
                       Lieferbedingungen
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Mindestbestellwert</strong> — abhängig von der Lieferzone (im Shop hinterlegt)</li>
+                      <li><strong>Lieferkosten</strong> — bis 1 km kostenlos; von 1 bis 8 km 50 € je Fahrt, darüber 50 € je Fahrt zuzüglich 1,20 € je Kilometer (netto, zzgl. 19 % USt). Catering mit Mehrweggeschirr berechnen wir mit Hin- und Rückfahrt, Pizza mit einer Fahrt</li>
+                      <li><strong>Mindestbestellwert</strong> — je einfache Strecke bis 1 km 50 €, bis 8 km 150 €, darüber 200 €; darunter berechnen wir einen Mindermengenzuschlag. Bei Selbstabholung gibt es keinen</li>
+                      <li><strong>Vorlauf</strong> — Catering mindestens 24 Stunden, Pizza mindestens 1 Stunde; Lieferungen am Wochenende bis Donnerstag, 23:59 Uhr, bestellen</li>
                       <li><strong>Lieferzeiten</strong> — Catering wird zum vereinbarten Termin geliefert</li>
-                      <li><strong>Aufbau-Service</strong> — optional buchbar für größere Events</li>
+                      <li><strong>Aufbau und Service</strong> — Servicepersonal sowie Auf- und Abbau sind buchbar und werden nach Stunden berechnet</li>
                       <li><strong>Warmhaltung</strong> — Warme Gerichte in Thermoboxen oder Chafing Dishes</li>
                     </ul>
 
@@ -261,7 +263,7 @@ const CateringLieferserviceMuenchen = () => {
                       Just want to <strong>order pizza</strong>? STORIA offers authentic
                       Neapolitan stone-oven pizza — delivered or for pickup.
                       For individual orders use <strong>Lieferando</strong> or{" "}
-                      <strong>Wolt</strong>. For larger orders from 10 pizzas, we recommend
+                      <strong>Wolt</strong>. For larger orders, we recommend
                       our{" "}
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         pizza catering service
@@ -280,7 +282,7 @@ const CateringLieferserviceMuenchen = () => {
                       Delivery Area
                     </h2>
                     <p>
-                      We deliver throughout <strong>Munich</strong> and surrounding municipalities:
+                      We deliver in <strong>Munich and the surrounding area</strong>. Delivery costs depend on the distance and are shown in the cart before you order. This includes:
                     </p>
                     <ul className="list-disc pl-6 space-y-1">
                       <li>Munich city centre, Maxvorstadt, Schwabing, Lehel, Isarvorstadt</li>
@@ -289,7 +291,7 @@ const CateringLieferserviceMuenchen = () => {
                       <li>Grünwald, Pullach, Oberhaching and more on request</li>
                     </ul>
                     <p>
-                      Detailed info on delivery costs and zones on our{" "}
+                      You will find more information on prices on our{" "}
                       <LocalizedLink to="seo.cateringPreise" className="underline hover:text-foreground transition-colors">
                         prices page
                       </LocalizedLink>.
@@ -317,9 +319,11 @@ const CateringLieferserviceMuenchen = () => {
                       Delivery Terms
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Minimum order</strong> — depends on delivery zone (listed in shop)</li>
+                      <li><strong>Delivery costs</strong> — free up to 1 km; from 1 to 8 km €50 per trip, beyond that €50 per trip plus €1.20 per kilometre (net, plus 19% VAT). Catering with reusable tableware is charged for the round trip, pizza for one trip</li>
+                      <li><strong>Minimum order value</strong> — per one-way trip €50 up to 1 km, €150 up to 8 km, €200 beyond; below that we charge a small-order surcharge. There is none for self-pickup</li>
+                      <li><strong>Lead time</strong> — catering at least 24 hours, pizza at least 1 hour; weekend deliveries must be ordered by Thursday, 11:59 pm</li>
                       <li><strong>Delivery times</strong> — catering delivered at the agreed time</li>
-                      <li><strong>Setup service</strong> — optionally bookable for larger events</li>
+                      <li><strong>Setup and service</strong> — service staff as well as setup and cleanup can be booked and are charged by the hour</li>
                       <li><strong>Keeping warm</strong> — hot dishes in thermal boxes or chafing dishes</li>
                     </ul>
 
@@ -370,8 +374,8 @@ const CateringLieferserviceMuenchen = () => {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
                 {[
-                  { title: language === "de" ? "Pizza Catering" : "Pizza Catering", desc: language === "de" ? "Steinofen-Pizza ab 12 € p.P." : "Stone-oven pizza from €12 p.p.", to: "seo.pizzaCatering" as const },
-                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Häppchen ab 8 € p.P." : "Bites from €8 p.p.", to: "seo.fingerfoodCatering" as const },
+                  { title: language === "de" ? "Pizza Catering" : "Pizza Catering", desc: language === "de" ? "Steinofen-Pizza ab 9,90 €" : "Stone-oven pizza from €9.90", to: "seo.pizzaCatering" as const },
+                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Fingerfood ab 4,90 € je Portion" : "Finger food from €4.90 per portion", to: "seo.fingerfoodCatering" as const },
                   { title: language === "de" ? "Partyservice" : "Party Service", desc: language === "de" ? "Fertige Gerichte zum Liefern" : "Ready meals for delivery", to: "seo.partyservice" as const },
                   { title: language === "de" ? "Catering-Preise" : "Catering Prices", desc: language === "de" ? "Alle Preise im Überblick" : "All prices at a glance", to: "seo.cateringPreise" as const },
                 ].map((item, i) => (

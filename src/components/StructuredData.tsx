@@ -291,10 +291,11 @@ const StructuredData = ({
       { '@type': 'AdministrativeArea', name: 'Sendling' },
       { '@type': 'AdministrativeArea', name: 'Haidhausen' },
       {
-        '@type': 'GeoCircle',
-        geoMidpoint: baseBusinessInfo.geo,
-        geoRadius: '50000',
-        description: language === 'de' ? 'München und 50km Umkreis' : 'Munich and 50km radius',
+        '@type': 'AdministrativeArea',
+        name: language === 'de' ? 'München und Umgebung' : 'Munich and surrounding area',
+        description: language === 'de'
+          ? 'Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt.'
+          : 'Delivery costs depend on the distance and are shown in the cart before you order.',
       },
     ],
     // containedInPlace for location hierarchy
