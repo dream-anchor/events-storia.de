@@ -539,6 +539,21 @@ dreifach im Repo, P6.4 hat nur eine der drei Kopien verkleinert:
       (15.180B) — Original ist für dieses flache Logo-Motiv bereits optimal komprimiert, kein
       Gewinn erzielbar. Summe der 8 gefixten Assets: 640.652B → 470.346B (−170.306B / −26,6%).
 
+## P7 — Nachtrag 19.12.2026: Zuordnung „Catering München“ (nach Audit revidiert)
+
+> **Revidiert am 19.12.2026 nach dem Audit:** „Catering München“ und „italienisches Catering München“ gehören
+> `ristorantestoria.de/catering/` (Pos. 22,5 vs. 37,8 bzw. 9,6 vs. 40,4). Der Shop zielt auf Bestell-Absicht
+> (Catering bestellen, Lieferung, Preise, Anlass-Catering) und „STORIA Catering“. Ein Umzug des Shops auf
+> ristorantestoria.de (301) wird mit dem Betreiber besprochen, offen. Die ursprüngliche Zuordnung in P7.1
+> (Shop besitzt beide Begriffe) ist überholt; die alte P1-Festlegung „reine Catering-Keywords → ausschließlich
+> events-storia.de“ (KONZEPT § P1) ebenfalls. Titles und Seiteninhalte der Shop-Seiten wurden dadurch nicht
+> geändert (Footer-Links und KI-Badge bleiben).
+
+- [x] **P7.1** Zuordnung festgehalten (`docs/seo-strategy.md`). ~~Startseite = „Catering München“, `/italienisches-catering-muenchen/` = „italienisches Catering München“, `ristorantestoria.de/catering/` konkurriert nicht mehr~~ — überholt 19.12.2026 (siehe Kasten oben): die Begriffe gehören `ristorantestoria.de/catering/`. Titles von Startseite und `/italienisches-catering-muenchen/`, Title „Ab 8 € pro Person“ auf `/catering-preise-muenchen/`, `/anfrage` und der `/admin/`-Link bleiben unverändert.
+- [x] **P7.2** Footer: Links auf `/catering-preise-muenchen/`, `/fingerfood-catering-muenchen/`, `/catering-lieferservice-muenchen/` (EN-Gegenstücke über `LocalizedLink`).
+- [x] **P7.3** `/catering/geschenkkoerbe/` nicht in die Sitemap: Route ist `prerender: false`, `noIndex: true`, live per SPA-Fallback mit Startseiten-Title und Canonical auf `/`. Keine eigene Seite, daher nichts aufzunehmen.
+- [x] **P7.4** KI-Badge: Text per CSS (`after:content-[attr(data-label)]`) statt im DOM, damit er nicht im Linktext der Startseiten-Karten („KI-bearbeitet Fingerfood & Mini…“) landet. Sichtbar unverändert, Alt-Text mit „(KI-bearbeitet)“ bleibt.
+
 ## SEO-FIXES-LOOP VOLLSTÄNDIG ABGESCHLOSSEN (P0–P4, 01.09.2026)
 
 ---

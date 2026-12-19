@@ -33,7 +33,8 @@ This document outlines the SEO and GEO (Generative Engine Optimization) strategy
 
 | Page | Primary Keywords | Status |
 |------|------------------|--------|
-| Homepage | Catering München, Event Catering | Implemented |
+| Homepage | STORIA Catering, Catering bestellen, Event Catering („Catering München“ gehört seit Audit 19.12.2026 `ristorantestoria.de/catering/`) | Implemented |
+| `/italienisches-catering-muenchen/` | Italienisches Catering bestellen, STORIA Catering („italienisches Catering München“ gehört `ristorantestoria.de/catering/`) | Implemented |
 | Events | Firmenfeier Catering, Geburtstag Catering | Implemented |
 | Catering Menu | Fingerfood München, Buffet Catering | Implemented |
 | FAQ | FAQ Catering München | Implemented |
@@ -47,6 +48,15 @@ This document outlines the SEO and GEO (Generative Engine Optimization) strategy
   kein „Restaurant-Gutschein München“ in Title/H1/Description. Textblock unter der FAQ bleibt kurz, verweist per Link auf die Landingpage.
 - Gutscheine gibt es nur online (nicht im Restaurant, nicht telefonisch).
 - Verweise von Catering-Seiten, Geschenkkörben und Startseite auf `/gutschein/` ändern Title/H1/Description dieser Seiten nicht.
+
+
+### Zuordnung „Catering München“ (Entscheidung Antoine 19.12.2026, nach Audit revidiert)
+- **Audit 19.12.2026:** `ristorantestoria.de/catering/` rankt für „Catering München“ (Pos. 22,5 vs. 37,8 beim Shop) und „italienisches Catering München“ (Pos. 9,6 vs. 40,4) deutlich besser. Beide Begriffe gehören dort hin. Die frühere Zuordnung an die Startseite bzw. `/italienisches-catering-muenchen/` und die alte P1-Festlegung „reine Catering-Keywords → ausschließlich events-storia.de“ sind überholt (stehen aus Gründen der Nachvollziehbarkeit weiter in `docs/KONZEPT-SEO-FIXES.md` bzw. `docs/LOOP-SEO-FIXES.md`, mit Vermerk).
+- **Der Shop zielt auf Bestell-Absicht** (Catering bestellen, Lieferung, Preise, Anlass-Catering) und auf Marke + Catering („STORIA Catering“). Titles der Startseite, von `/italienisches-catering-muenchen/` und `/catering-preise-muenchen/` bleiben vorerst unverändert; eine Anpassung hin zu Bestell-Begriffen wäre ein eigener Schritt.
+- **Offen:** Umzug des Shops auf ristorantestoria.de (301) wird mit dem Betreiber besprochen.
+- `ristorantestoria.de/catering/` verweist mit beschreibenden Links auf die Shop-Landingpages, die Anlass-Seiten des Restaurants (Hochzeit, Firmenfeier, Weihnachtsfeier, Geburtstag, Pizza, Lunch, Messe) tun es mit je einem Satz.
+- Interne Verlinkung: Footer führt jetzt auch `/catering-preise-muenchen/`, `/fingerfood-catering-muenchen/` und `/catering-lieferservice-muenchen/`. `/catering/geschenkkoerbe/` bleibt bewusst aus der Sitemap (nicht vorgerendert, `noIndex`, Geschenkkorb-Keywords gehören ristorantestoria.de/geschenkkoerbe-muenchen/).
+- KI-Badge: Der Text „KI-bearbeitet“ steht per CSS im Badge, nicht im DOM, damit er nicht im Linktext von Bildkarten landet. Die Kennzeichnung bleibt sichtbar, der Alt-Text nennt sie weiter.
 
 ---
 

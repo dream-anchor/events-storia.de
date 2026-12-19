@@ -103,6 +103,11 @@ Marken-Suche, i.d.R. Tisch/Standort/Öffnungszeiten-Intent) → **ristorantestor
 → **events-storia.de soll gewinnen.** Reine Catering-Keywords ohne Marke → ausschließlich
 events-storia.de (unstrittig, kein Overlap).
 
+> **ÜBERHOLT (19.12.2026):** Die Festlegung „reine Catering-Keywords → ausschließlich events-storia.de“ gilt nicht mehr.
+> Das Search-Console-Audit zeigt, dass `ristorantestoria.de/catering/` für „Catering München“ (Pos. 22,5 vs. 37,8) und
+> „italienisches Catering München“ (Pos. 9,6 vs. 40,4) deutlich besser rankt; diese Begriffe gehören dort hin.
+> Der Shop zielt auf Bestell-Absicht und „STORIA Catering“. Siehe `docs/LOOP-SEO-FIXES.md` § P7 und `docs/seo-strategy.md`.
+
 **Wichtig:** ristorantestoria.de ist ein separates Repo/Projekt — dieser Loop fasst dort keinen
 Code an. Alle Hebel hier wirken nur auf events-storia.de: das Ziel ist, dass events-storia.de
 aufhört, sich selbst als Restaurant-Entität zu präsentieren, nicht ristorantestoria.de zu verändern.

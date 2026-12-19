@@ -31,6 +31,8 @@ const TEXT: Record<KiBadgeLang, { full: string; short: string }> = {
  * Einheitlicher KI-Hinweis für alle Shop-/Produktbilder (Inhaber-Entscheidung 22.11.2026).
  * Kleiner Badge (Standard oben rechts, per `corner` verlegbar), nicht anklickbar, keine Bildunterschrift.
  * Für Screenreader unsichtbar (aria-hidden): die Info steht im Alt-Text des Bildes (kiAltSuffix).
+ * Der Text kommt per CSS (`after:content-[attr(data-label)]`) und steht nicht im DOM: sonst landet er im Linktext,
+ * wenn das Bild in einem Link liegt („KI-bearbeitet Fingerfood & Mini…“ als Anker, Crawl 19.12.2026). Sichtbar unverändert.
  * Absolut positioniert: das Elternelement des Bildes muss `relative` sein.
  * Rein statisch (kein State/Effect), damit er im vorgerenderten HTML steht.
  */
@@ -42,17 +44,11 @@ export const KiBadge = ({ size = "normal", lang, corner = "tr", className = "" }
   return (
     <span
       data-ki-badge="bearbeitet"
+      data-label={mini ? text.short : text.full}
       aria-hidden="true"
-      className={`absolute ${CORNER[corner][size]} z-10 inline-flex items-center gap-0.5 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-medium leading-none text-white pointer-events-none select-none ${className}`}
+      className={`absolute ${CORNER[corner][size]} z-10 inline-flex items-center gap-0.5 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-medium leading-none text-white pointer-events-none select-none after:content-[attr(data-label)] ${className}`}
     >
-      {mini ? (
-        text.short
-      ) : (
-        <>
-          <Sparkles className="h-2.5 w-2.5" />
-          {text.full}
-        </>
-      )}
+      {!mini && <Sparkles className="h-2.5 w-2.5" />}
     </span>
   );
 };

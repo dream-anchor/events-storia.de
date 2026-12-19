@@ -139,6 +139,8 @@ const Footer = () => {
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="seo.italienischesCatering" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Italienisches Catering' : 'Italian Catering'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
+            <LocalizedLink to="seo.cateringPreise" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Catering Preise' : 'Catering Prices'}</LocalizedLink>
+            <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="seo.firmenfeier" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Firmenfeier Catering' : 'Corporate Event Catering'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="seo.pizzaCatering" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Pizza Catering' : 'Pizza Catering'}</LocalizedLink>
@@ -154,6 +156,10 @@ const Footer = () => {
             <LocalizedLink to="seo.partyservice" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Partyservice' : 'Party Service'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="seo.messeCatering" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Messe Catering' : 'Trade Fair Catering'}</LocalizedLink>
+            <span className="opacity-50 hidden sm:inline">·</span>
+            <LocalizedLink to="seo.fingerfoodCatering" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Fingerfood-Catering München' : 'Finger Food Catering Munich'}</LocalizedLink>
+            <span className="opacity-50 hidden sm:inline">·</span>
+            <LocalizedLink to="seo.lieferservice" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Catering Lieferservice' : 'Catering Delivery Service'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
             <LocalizedLink to="catering.fingerfood" className="py-2 min-h-[44px] md:min-h-0 inline-flex items-center hover:text-primary-foreground transition-colors touch-manipulation">{language === 'de' ? 'Fingerfood Catering' : 'Finger Food Catering'}</LocalizedLink>
             <span className="opacity-50 hidden sm:inline">·</span>
