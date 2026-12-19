@@ -96,7 +96,7 @@ export function handoffEnabled(): boolean {
 }
 
 // ─── HMAC-Signatur ───────────────────────────────────────────────────────
-async function hmacSha256Hex(secret: string, message: string): Promise<string> {
+export async function hmacSha256Hex(secret: string, message: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
@@ -117,6 +117,34 @@ export async function signBody(rawBody: string, secret: string): Promise<{ heade
   const timestamp = Math.floor(Date.now() / 1000);
   const sig = await hmacSha256Hex(secret, `${timestamp}.${rawBody}`);
   return { header: `t=${timestamp},v1=${sig}`, timestamp };
+}
+
+/** Zeitfenster gegen Wiederholung (Replay) bei eingehenden signierten Anfragen von MAESTRO. */
+export const INBOUND_SIGNATURE_TOLERANCE_SECONDS = 300;
+export const INBOUND_FUTURE_TOLERANCE_SECONDS = 60;
+
+export type SignatureCheck = { ok: true } | { ok: false; reason: "missing_header" | "malformed_header" | "stale_timestamp" | "bad_signature" };
+
+/**
+ * Prüft eine Signatur im selben Verfahren wie signBody (`t=<unix>,v1=<hex>`, HMAC-SHA256 über `${t}.${rawBody}`),
+ * hier in Gegenrichtung (MAESTRO -> Shop). Zeitstempel außerhalb des Fensters (in beide Richtungen) wird abgelehnt.
+ */
+export async function verifyBodySignature(
+  rawBody: string,
+  header: string | null | undefined,
+  secret: string,
+  nowSeconds: number = Math.floor(Date.now() / 1000),
+  toleranceSeconds: number = INBOUND_SIGNATURE_TOLERANCE_SECONDS,
+): Promise<SignatureCheck> {
+  if (!header) return { ok: false, reason: "missing_header" };
+  const m = /^t=(\d{1,12}),v1=([0-9a-f]{64})$/.exec(header.trim());
+  if (!m) return { ok: false, reason: "malformed_header" };
+  const t = Number(m[1]);
+  // Vergangenheit bis 300 s (Laufzeit, Wiederholung), Zukunft nur 60 s (Uhrenabweichung): ein weit vorausdatierter Zeitstempel bliebe sonst lange als Wiederholung gültig.
+  const delta = nowSeconds - t;
+  if (!Number.isFinite(t) || delta > toleranceSeconds || -delta > INBOUND_FUTURE_TOLERANCE_SECONDS) return { ok: false, reason: "stale_timestamp" };
+  const expected = await hmacSha256Hex(secret, `${t}.${rawBody}`);
+  return timingSafeEqualStr(expected, m[2]) ? { ok: true } : { ok: false, reason: "bad_signature" };
 }
 
 // ─── Konstante-Zeit-Vergleich für Secrets ────────────────────────────────
@@ -549,12 +577,14 @@ export async function enqueueGiftOnSiteHandoff(
   if (!handoffEnabled()) return { ok: true, status: "disabled" };
   try {
     const { data: order, error } = await supabase.from("gift_orders").select(
-      "order_number, status, payment_method, customer_name, customer_email, customer_phone, total_cents, handover, handover_date, handover_time, gift_message, age_confirmed_at",
+      "order_number, status, payment_method, is_test, customer_name, customer_email, customer_phone, total_cents, handover, handover_date, handover_time, gift_message, age_confirmed_at",
     ).eq("id", orderId).maybeSingle();
     if (error) throw new Error(`gift_orders: ${error.message}`);
     if (!order) return { ok: true, status: "skipped", reason: "order_not_found" };
     // Nur bestätigte Vor-Ort-Reservierungen (Stripe-Bestellungen gehen über den Webhook)
     if (order.payment_method !== "on_site" || order.status !== "reserved") return { ok: true, status: "skipped", reason: "not_reserved_on_site" };
+    // Testbestellungen gehören nicht in die Buchhaltung von MAESTRO
+    if (order.is_test === true) return { ok: true, status: "skipped", reason: "test_order" };
 
     const deliveryEventId = giftOnSiteDeliveryEventId(String(order.order_number));
     const { data: already, error: aErr } = await supabase

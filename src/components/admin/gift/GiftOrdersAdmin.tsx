@@ -1,3 +1,4 @@
+import { giftNextActions } from "./giftNext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -14,13 +15,6 @@ type Item = Tables<"gift_order_items">;
 
 const STATUS_LABEL: Record<string, string> = {
   pending: "Zahlung offen", awaiting_confirmation: "Wartet auf Bestätigung", reserved: "Reserviert (vor Ort)", paid: "Bezahlt", ready: "Bereit", handed_over: "Übergeben", cancelled: "Storniert", expired: "Abgelaufen", refunded: "Erstattet",
-};
-const NEXT: Record<string, { to: string; label: string }[]> = {
-  paid: [{ to: "ready", label: "Bereit" }, { to: "handed_over", label: "Übergeben" }, { to: "cancelled", label: "Stornieren" }],
-  reserved: [{ to: "ready", label: "Bereit" }, { to: "handed_over", label: "Übergeben + bezahlt" }, { to: "cancelled", label: "Stornieren" }],
-  ready: [{ to: "handed_over", label: "Übergeben" }, { to: "cancelled", label: "Stornieren" }],
-  pending: [{ to: "cancelled", label: "Stornieren" }],
-  awaiting_confirmation: [{ to: "cancelled", label: "Stornieren" }],
 };
 
 /** „Mit Catering #…“ als Link zur Catering-Bestellung (Fallback: reiner Text, falls Bestellung nicht auffindbar). */
@@ -190,7 +184,7 @@ function OrderDialog({ order, windowLabel, cateringId, onClose, onChanged }: { o
 
         <DialogFooter className="flex-wrap gap-2 sm:justify-start">
           <Button type="button" variant="outline" onClick={() => printSlip()}><Printer className="mr-2 h-4 w-4" />Lieferzettel drucken</Button>
-          {(NEXT[order.status] ?? []).map((n) => <Button key={n.to} type="button" disabled={busy} variant={n.to === "cancelled" ? "destructive" : "default"} onClick={() => setStatus(n.to)}>{n.label}</Button>)}
+          {giftNextActions(order).map((n) => <Button key={n.to} type="button" disabled={busy} variant={n.to === "cancelled" ? "destructive" : "default"} onClick={() => setStatus(n.to)}>{n.label}</Button>)}
           {canRestock && <Button type="button" variant="outline" disabled={busy} onClick={restock}>Bestand wieder einbuchen</Button>}
         </DialogFooter>
       </DialogContent>
