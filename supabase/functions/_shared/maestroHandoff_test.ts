@@ -5,6 +5,8 @@ import {
   buildOrderPayload,
   enqueueGiftOnSiteHandoff,
   giftOnSiteDeliveryEventId,
+  signBody,
+  verifyBodySignature,
   loadShopFields,
   SHOP_BODY_BUDGET_BYTES,
   SHOP_MAX_LINES,
@@ -362,4 +364,38 @@ Deno.test("Vor-Ort-Übergabe: DB-Fehler -> ok:false, wirft nie", async () => {
   const thrower = { from() { throw new Error("netz"); } };
   const r2 = await mitFlag("true", () => enqueueGiftOnSiteHandoff(thrower, "g1"));
   assertEquals(r2.ok, false);
+});
+
+Deno.test("Vor-Ort-Übergabe: Testbestellung (is_test) wird übersprungen, nichts in der Outbox", async () => {
+  const ins: Ins = [];
+  const r = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox({ ...onSiteOrder, is_test: true }, ins, false), "g1"));
+  assertEquals(r, { ok: true, status: "skipped", reason: "test_order" });
+  assertEquals(ins.length, 0);
+  // is_test=false bleibt unverändert
+  const r2 = await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox({ ...onSiteOrder, is_test: false }, ins, false), "g1"));
+  assertEquals(r2, { ok: true, status: "inserted" });
+});
+
+// ── Signatur in Gegenrichtung (MAESTRO -> Shop), gleiches Verfahren wie signBody ──
+Deno.test("verifyBodySignature: gültige Signatur von signBody wird akzeptiert", async () => {
+  const body = JSON.stringify({ orderNumber: "GK-26-00013", status: "handed_over" });
+  const { header } = await signBody(body, "geheim");
+  assertEquals(await verifyBodySignature(body, header, "geheim"), { ok: true });
+});
+
+Deno.test("verifyBodySignature: falsches Geheimnis, veränderter Body, fehlender oder kaputter Header werden abgelehnt", async () => {
+  const body = '{"a":1}';
+  const { header } = await signBody(body, "geheim");
+  assertEquals(await verifyBodySignature(body, header, "anderes"), { ok: false, reason: "bad_signature" });
+  assertEquals(await verifyBodySignature('{"a":2}', header, "geheim"), { ok: false, reason: "bad_signature" });
+  assertEquals(await verifyBodySignature(body, null, "geheim"), { ok: false, reason: "missing_header" });
+  assertEquals(await verifyBodySignature(body, "t=abc,v1=zz", "geheim"), { ok: false, reason: "malformed_header" });
+});
+
+Deno.test("verifyBodySignature: Zeitstempel außerhalb von 300 Sekunden wird abgelehnt (Replay), beide Richtungen", async () => {
+  const body = "{}";
+  const { header, timestamp } = await signBody(body, "geheim");
+  assertEquals(await verifyBodySignature(body, header, "geheim", timestamp + 299), { ok: true });
+  assertEquals(await verifyBodySignature(body, header, "geheim", timestamp + 301), { ok: false, reason: "stale_timestamp" });
+  assertEquals(await verifyBodySignature(body, header, "geheim", timestamp - 301), { ok: false, reason: "stale_timestamp" });
 });

@@ -16,7 +16,9 @@ const steps = [
   "../migrations/20261120100100_gift_baskets_rpcs.sql",
   "../migrations/20261121120000_gift_orders_with_catering.sql",
   "../migrations/20261123100000_gift_stock_hold_window.sql",
+  "../migrations/20261219120000_gift_status_service.sql",
   "gift_stock.sql",
+  "gift_status_service.sql",
 ];
 for (const path of steps) {
   try {
