@@ -18,6 +18,8 @@ export interface RpcClient {
   rpc(fn: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: { message: string } | null }>;
 }
 
+export const MAX_BODY = MAX_BODY_BYTES;
+
 export interface HandlerDeps {
   secret: string | undefined;
   supabase: RpcClient;
@@ -41,7 +43,10 @@ export async function handleGiftStatusRequest(
   if (rawBody.length > MAX_BODY_BYTES) return respond({ error: "payload_too_large" }, 413);
 
   const sig = await verifyBodySignature(rawBody, signatureHeader, deps.secret, deps.nowSeconds);
-  if (!sig.ok) return respond({ error: "unauthorized", reason: sig.reason }, 401);
+  if (!sig.ok) {
+    deps.onError?.(`maestro-gift-status: Signatur abgelehnt (${sig.reason})`, {});   // Grund nur ins Log, nie an den Aufrufer
+    return respond({ error: "unauthorized" }, 401);
+  }
 
   let body: { orderNumber?: unknown; status?: unknown };
   try {

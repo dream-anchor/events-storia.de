@@ -23,7 +23,7 @@
 -- ── 1) Kern: Uebergaenge und Nebenwirkungen (unveraendert aus 20261123100000, ohne Rollenpruefung) ──
 CREATE OR REPLACE FUNCTION public.gift_set_status_core(p_order_id uuid, p_status text)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   o public.gift_orders%ROWTYPE;
   v_consume jsonb;
@@ -67,7 +67,7 @@ GRANT EXECUTE ON FUNCTION public.gift_set_status_core(uuid, text) TO service_rol
 -- Basis: sql 20261123100000 (gift_admin_set_status)
 CREATE OR REPLACE FUNCTION public.gift_admin_set_status(p_order_id uuid, p_status text)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
   IF NOT (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'staff')) THEN
     RAISE EXCEPTION 'forbidden';
@@ -81,7 +81,7 @@ GRANT EXECUTE ON FUNCTION public.gift_admin_set_status(uuid, text) TO authentica
 -- ── 3) Dienst-Weg fuer MAESTRO (Edge Function maestro-gift-status, service_role) ──
 CREATE OR REPLACE FUNCTION public.gift_service_set_status(p_order_number text, p_status text)
 RETURNS jsonb
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
   o public.gift_orders%ROWTYPE;
   v_res jsonb;

@@ -121,6 +121,7 @@ export async function signBody(rawBody: string, secret: string): Promise<{ heade
 
 /** Zeitfenster gegen Wiederholung (Replay) bei eingehenden signierten Anfragen von MAESTRO. */
 export const INBOUND_SIGNATURE_TOLERANCE_SECONDS = 300;
+export const INBOUND_FUTURE_TOLERANCE_SECONDS = 60;
 
 export type SignatureCheck = { ok: true } | { ok: false; reason: "missing_header" | "malformed_header" | "stale_timestamp" | "bad_signature" };
 
@@ -139,7 +140,9 @@ export async function verifyBodySignature(
   const m = /^t=(\d{1,12}),v1=([0-9a-f]{64})$/.exec(header.trim());
   if (!m) return { ok: false, reason: "malformed_header" };
   const t = Number(m[1]);
-  if (!Number.isFinite(t) || Math.abs(nowSeconds - t) > toleranceSeconds) return { ok: false, reason: "stale_timestamp" };
+  // Vergangenheit bis 300 s (Laufzeit, Wiederholung), Zukunft nur 60 s (Uhrenabweichung): ein weit vorausdatierter Zeitstempel bliebe sonst lange als Wiederholung gültig.
+  const delta = nowSeconds - t;
+  if (!Number.isFinite(t) || delta > toleranceSeconds || -delta > INBOUND_FUTURE_TOLERANCE_SECONDS) return { ok: false, reason: "stale_timestamp" };
   const expected = await hmacSha256Hex(secret, `${t}.${rawBody}`);
   return timingSafeEqualStr(expected, m[2]) ? { ok: true } : { ok: false, reason: "bad_signature" };
 }

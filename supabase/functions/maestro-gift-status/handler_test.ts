@@ -40,6 +40,7 @@ Deno.test("fehlende, falsche oder veraltete Signatur: 401, nichts wird gerufen",
   const { header, timestamp } = await signBody(raw, SECRET);
   assertEquals((await call(raw, db, { header, now: timestamp + 400 })).status, 401);
   assertEquals((await call(raw + " ", db, { header })).status, 401); // Body nach dem Signieren verändert
+  assertEquals((await call(raw, db, { header: null })).body, { error: "unauthorized" }); // kein Grund im Körper
   assertEquals(db.calls.length, 0);
 });
 

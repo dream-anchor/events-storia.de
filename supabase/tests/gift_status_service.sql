@@ -78,6 +78,37 @@ BEGIN
      AND position('FOR UPDATE' IN upper(pg_get_functiondef('public.gift_service_set_status(text,text)'::regprocedure)))
        < position('UNCHANGED' IN upper(pg_get_functiondef('public.gift_service_set_status(text,text)'::regprocedure))), 'Zeile wird vor der Idempotenzpruefung gesperrt';
 
+  -- 12) Abgelaufene Vor-Ort-Bestellung (Antoine 19.12.2026): expired -> handed_over, Bestand genau einmal abgebucht, paid_at gesetzt
+  DECLARE
+    o5 uuid; n5 text; o6 uuid; n6 text; v_before int; v_after int;
+  BEGIN
+    INSERT INTO gift_orders (customer_name,customer_email,handover,handover_date,items_total_cents,total_cents,payment_method,status)
+      VALUES ('e','e@x.de','pickup',current_date,9900,9900,'on_site','reserved') RETURNING id, order_number INTO o5, n5;
+    PERFORM gift_reserve_stock(o5, jsonb_build_array(jsonb_build_object('variant_id',v_var,'qty',2)), now() + interval '35 minutes');
+    PERFORM gift_release_stock(o5);   -- Ablauf wie im Betrieb: Hold freigegeben, Status expired
+    UPDATE gift_orders SET status = 'expired' WHERE id = o5;
+    SELECT stock_qty INTO v_before FROM gift_basket_variants WHERE id = v_var;
+    r := gift_service_set_status(n5, 'handed_over');
+    ASSERT (r->>'ok')::boolean AND r->>'status' = 'handed_over' AND (r->>'paid')::boolean AND r->>'paymentMethod' = 'on_site', 'expired on_site -> uebergeben + bezahlt';
+    SELECT stock_qty INTO v_after FROM gift_basket_variants WHERE id = v_var;
+    ASSERT v_before - v_after = 2, 'Bestand genau einmal abgebucht (2 Stueck)';
+    ASSERT (SELECT status FROM gift_stock_holds WHERE order_id = o5) = 'consumed', 'Hold verbraucht';
+    ASSERT (SELECT paid_at IS NOT NULL AND handed_over_at IS NOT NULL FROM gift_orders WHERE id = o5), 'paid_at und handed_over_at';
+    r := gift_service_set_status(n5, 'handed_over');
+    ASSERT (r->>'unchanged')::boolean, 'Wiederholung unveraendert';
+    SELECT stock_qty INTO v_after FROM gift_basket_variants WHERE id = v_var;
+    ASSERT v_before - v_after = 2, 'kein zweiter Abzug';
+    INSERT INTO gift_orders (customer_name,customer_email,handover,handover_date,items_total_cents,total_cents,payment_method,status)
+      VALUES ('f','f@x.de','pickup',current_date,9900,9900,'online','expired') RETURNING id, order_number INTO o6, n6;
+    r := gift_service_set_status(n6, 'handed_over');
+    ASSERT r->>'error' = 'invalid_transition' AND r->>'status' = 'expired', 'online expired bleibt gesperrt';
+    UPDATE gift_orders SET payment_method = 'on_site' WHERE id = o6;
+    r := gift_service_set_status(n6, 'ready');
+    ASSERT r->>'error' = 'invalid_transition', 'expired -> ready bleibt gesperrt';
+    r := gift_service_set_status(n6, 'cancelled');
+    ASSERT r->>'error' = 'invalid_transition', 'expired -> cancelled bleibt gesperrt';
+  END;
+
   RAISE NOTICE 'gift_status_service.sql: alle Assertions gruen';
 END $$;
 

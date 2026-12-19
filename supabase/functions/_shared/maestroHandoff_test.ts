@@ -392,10 +392,11 @@ Deno.test("verifyBodySignature: falsches Geheimnis, veränderter Body, fehlender
   assertEquals(await verifyBodySignature(body, "t=abc,v1=zz", "geheim"), { ok: false, reason: "malformed_header" });
 });
 
-Deno.test("verifyBodySignature: Zeitstempel außerhalb von 300 Sekunden wird abgelehnt (Replay), beide Richtungen", async () => {
+Deno.test("verifyBodySignature: Zeitstempel: 300 s Vergangenheit, nur 60 s Zukunft", async () => {
   const body = "{}";
   const { header, timestamp } = await signBody(body, "geheim");
   assertEquals(await verifyBodySignature(body, header, "geheim", timestamp + 299), { ok: true });
   assertEquals(await verifyBodySignature(body, header, "geheim", timestamp + 301), { ok: false, reason: "stale_timestamp" });
-  assertEquals(await verifyBodySignature(body, header, "geheim", timestamp - 301), { ok: false, reason: "stale_timestamp" });
+  assertEquals(await verifyBodySignature(body, header, "geheim", timestamp - 60), { ok: true });
+  assertEquals(await verifyBodySignature(body, header, "geheim", timestamp - 61), { ok: false, reason: "stale_timestamp" });
 });

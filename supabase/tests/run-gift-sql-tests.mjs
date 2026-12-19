@@ -17,6 +17,7 @@ const steps = [
   "../migrations/20261121120000_gift_orders_with_catering.sql",
   "../migrations/20261123100000_gift_stock_hold_window.sql",
   "../migrations/20261219120000_gift_status_service.sql",
+  "../migrations/20261219130000_gift_expired_on_site_handover.sql",
   "gift_stock.sql",
   "gift_status_service.sql",
 ];
