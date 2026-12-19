@@ -86,7 +86,9 @@ DECLARE
   o public.gift_orders%ROWTYPE;
   v_res jsonb;
 BEGIN
-  SELECT * INTO o FROM public.gift_orders WHERE order_number = p_order_number;
+  -- Zeile ZUERST sperren: ein gleichzeitiger Wiederholungsaufruf wartet hier und sieht danach den neuen Status (-> unveraendert statt 409).
+  -- Die Kernfunktion sperrt dieselbe Zeile erneut; in derselben Transaktion ist das ein No-op (kein Doppel-Lock-Problem).
+  SELECT * INTO o FROM public.gift_orders WHERE order_number = p_order_number FOR UPDATE;
   IF NOT FOUND THEN
     RETURN jsonb_build_object('ok', false, 'error', 'order_not_found');
   END IF;

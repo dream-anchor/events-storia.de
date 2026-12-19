@@ -73,6 +73,11 @@ BEGIN
   END;
   ASSERT caught, 'Admin-Weg meldet invalid_transition wie bisher';
 
+  -- 11) Sperre vor der Idempotenzpruefung: der Dienst-Weg haelt die Zeilensperre bis zum Ende der Transaktion (Wiederholung wartet, sieht den neuen Status)
+  ASSERT position('FOR UPDATE' IN upper(pg_get_functiondef('public.gift_service_set_status(text,text)'::regprocedure))) > 0
+     AND position('FOR UPDATE' IN upper(pg_get_functiondef('public.gift_service_set_status(text,text)'::regprocedure)))
+       < position('UNCHANGED' IN upper(pg_get_functiondef('public.gift_service_set_status(text,text)'::regprocedure))), 'Zeile wird vor der Idempotenzpruefung gesperrt';
+
   RAISE NOTICE 'gift_status_service.sql: alle Assertions gruen';
 END $$;
 
