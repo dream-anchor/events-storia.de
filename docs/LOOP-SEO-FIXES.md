@@ -554,6 +554,8 @@ dreifach im Repo, P6.4 hat nur eine der drei Kopien verkleinert:
 - [x] **P7.3** `/catering/geschenkkoerbe/` nicht in die Sitemap: Route ist `prerender: false`, `noIndex: true`, live per SPA-Fallback mit Startseiten-Title und Canonical auf `/`. Keine eigene Seite, daher nichts aufzunehmen.
 - [x] **P7.4** KI-Badge: Text per CSS (`after:content-[attr(data-label)]`) statt im DOM, damit er nicht im Linktext der Startseiten-Karten („KI-bearbeitet Fingerfood & Mini…“) landet. Sichtbar unverändert, Alt-Text mit „(KI-bearbeitet)“ bleibt.
 
+- [x] **P8 Fakten-Angleichung 20.12.2026** — Alle Preis-, Mindestmengen-, Liefergebiet-, Vorlauf- und Aufbau/Service-Angaben auf den Seiten, in FAQ, Meta-Texten, JSON-LD und `public/llm*` auf die verbindlichen Catering-Fakten (Freigabe Antoine) gebracht. Entfernt: erfundene Ab-Preise („ab 8 €“, „Pizza-Party ab 12 €“, „Antipasti ab 18 €“, „Business Lunch ab 15 €“, „Festmenüs ab 55 €“), „Kleines Buffet 45 €“ (jetzt Buffet Classico Italiano 65 €), „Buffets ab 10 Personen“, „ab 5 Personen“, „30 km“/„50 km“, „5–7 Werktage“, „Aufbau inklusive“. Neu: Fingerfood ab 4,90 € je Portion, Platten (6–8 Personen) ab 35 €, Pizza ab 9,90 €, Buffets 65/85/110 €, Vorlauf 24 Stunden (Pizza 1 Stunde), Aufbau und Service nach Stunden buchbar. Title `/catering-preise-muenchen/`: „Catering Preise München – Fingerfood ab 4,90 €, Buffets 65–110 € | STORIA“ (löst die frühere Festlegung „Title bleibt“ ab).
+
 ## SEO-FIXES-LOOP VOLLSTÄNDIG ABGESCHLOSSEN (P0–P4, 01.09.2026)
 
 ---

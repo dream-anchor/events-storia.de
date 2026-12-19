@@ -24,23 +24,23 @@ const CateringPreiseMuenchen = () => {
   const faqItems = t.seo.cateringPreise.faq;
 
   const priceCategories = language === "de" ? [
-    { category: "Fingerfood", price: "ab 8 €", ideal: "Empfänge, Networking", to: "seo.fingerfoodCatering" as const },
-    { category: "Pizza-Party", price: "ab 12 €", ideal: "Geburtstage, lockere Feiern", to: "seo.pizzaCatering" as const },
-    { category: "Antipasti-Platten", price: "ab 18 €", ideal: "Familienfeiern, Gartenpartys", to: "catering.platters" as const },
-    { category: "Business Lunch", price: "ab 15 €", ideal: "Büro, Meetings, Seminare", to: "seo.bueroCatering" as const },
-    { category: "Kleines Buffet (ab 10 Pers.)", price: "45 €", ideal: "Kleinere Feiern, Büro-Events", to: "catering.casseroles" as const },
-    { category: "STORIA – Italian Catering Buffet (13 Positionen)", price: "85 €", ideal: "Firmenfeiern, Hochzeiten", to: "catering.casseroles" as const },
-    { category: "Premium STORIA – Italian Catering Buffet", price: "110 €", ideal: "Hochzeiten, Jubiläen, Galas", to: "catering.casseroles" as const },
-    { category: "Premium (5 Gänge)", price: "ab 55 €", ideal: "Gala-Dinner, exklusive Events", to: "events" as const },
+    { category: "Fingerfood", price: "ab 4,90 € je Portion", ideal: "Empfänge, Networking", to: "seo.fingerfoodCatering" as const },
+    { category: "Pizza", price: "ab 9,90 € je Pizza", ideal: "Geburtstage, lockere Feiern", to: "seo.pizzaCatering" as const },
+    { category: "Buffet-Platten (6–8 Personen)", price: "ab 35 € je Platte", ideal: "Familienfeiern, Gartenpartys", to: "catering.platters" as const },
+    { category: "Ofengerichte (6–8 Personen)", price: "ab 72 €", ideal: "Warme Buffets, Büro-Events", to: "catering.casseroles" as const },
+    { category: "Desserts", price: "ab 5,50 € je Portion", ideal: "Zum Abschluss jeder Feier", to: "catering.desserts" as const },
+    { category: "Buffet Classico Italiano (10 Positionen)", price: "65 € pro Person", ideal: "Firmenfeiern, Familienfeste", to: "catering.casseroles" as const },
+    { category: "STORIA – Italian Catering Buffet (13 Positionen)", price: "85 € pro Person", ideal: "Firmenfeiern, Hochzeiten", to: "catering.casseroles" as const },
+    { category: "Premium STORIA – Italian Catering Buffet (20 Positionen)", price: "110 € pro Person", ideal: "Hochzeiten, Jubiläen, Galas", to: "catering.casseroles" as const },
   ] : [
-    { category: "Finger Food", price: "from €8", ideal: "Receptions, networking", to: "seo.fingerfoodCatering" as const },
-    { category: "Pizza Party", price: "from €12", ideal: "Birthdays, casual parties", to: "seo.pizzaCatering" as const },
-    { category: "Antipasti Platters", price: "from €18", ideal: "Family celebrations, garden parties", to: "catering.platters" as const },
-    { category: "Business Lunch", price: "from €15", ideal: "Office, meetings, seminars", to: "seo.bueroCatering" as const },
-    { category: "Small Buffet (from 10 guests)", price: "€45", ideal: "Smaller parties, office events", to: "catering.casseroles" as const },
-    { category: "STORIA – Italian Catering Buffet (13 items)", price: "€85", ideal: "Corporate events, weddings", to: "catering.casseroles" as const },
-    { category: "Premium STORIA – Italian Catering Buffet", price: "€110", ideal: "Weddings, anniversaries, galas", to: "catering.casseroles" as const },
-    { category: "Premium (5 courses)", price: "from €55", ideal: "Gala dinners, exclusive events", to: "events" as const },
+    { category: "Finger Food", price: "from €4.90 per portion", ideal: "Receptions, networking", to: "seo.fingerfoodCatering" as const },
+    { category: "Pizza", price: "from €9.90 per pizza", ideal: "Birthdays, casual parties", to: "seo.pizzaCatering" as const },
+    { category: "Buffet Platters (6–8 people)", price: "from €35 per platter", ideal: "Family celebrations, garden parties", to: "catering.platters" as const },
+    { category: "Oven Dishes (6–8 people)", price: "from €72", ideal: "Hot buffets, office events", to: "catering.casseroles" as const },
+    { category: "Desserts", price: "from €5.50 per portion", ideal: "A sweet finish to any party", to: "catering.desserts" as const },
+    { category: "Buffet Classico Italiano (10 items)", price: "€65 per person", ideal: "Corporate events, family celebrations", to: "catering.casseroles" as const },
+    { category: "STORIA – Italian Catering Buffet (13 items)", price: "€85 per person", ideal: "Corporate events, weddings", to: "catering.casseroles" as const },
+    { category: "Premium STORIA – Italian Catering Buffet (20 items)", price: "€110 per person", ideal: "Weddings, anniversaries, galas", to: "catering.casseroles" as const },
   ];
 
   return (
@@ -62,8 +62,8 @@ const CateringPreiseMuenchen = () => {
           name: language === "de" ? "Catering Preise München" : "Catering Prices Munich",
           description:
             language === "de"
-              ? "Transparente Catering-Preise in München: Fingerfood, Pizza, Buffet und Festmenüs ab 8 € pro Person."
-              : "Transparent catering prices in Munich: finger food, pizza, buffet and set menus from €8 per person.",
+              ? "Transparente Catering-Preise in München: Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €, Buffets von 65 bis 110 € pro Person."
+              : "Transparent catering prices in Munich: finger food from €4.90 per portion, pizza from €9.90, buffets from €65 to €110 per person.",
           serviceType: "Catering Service",
           areaServed: "München",
         }}
@@ -79,15 +79,15 @@ const CateringPreiseMuenchen = () => {
               <div className="flex flex-wrap justify-center gap-2 mb-6">
                 <Badge variant="secondary" className="text-sm">Transparente Preise</Badge>
                 <Badge variant="secondary" className="text-sm">Individuelle Angebote</Badge>
-                <Badge variant="secondary" className="text-sm">Lieferung inklusive</Badge>
+                <Badge variant="secondary" className="text-sm">Selbstabholung möglich</Badge>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-medium mb-6">
                 {language === "de" ? "Catering Preise München — Was kostet Catering pro Person?" : "Catering Prices Munich — How Much Does Catering Cost Per Person?"}
               </h1>
               <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
                 {language === "de"
-                  ? "Faire und transparente Preise für italienisches Catering — von einfachem Fingerfood bis zum exklusiven Festmenü."
-                  : "Fair and transparent prices for Italian catering — from simple finger food to exclusive set menus."}
+                  ? "Faire und transparente Preise für italienisches Catering — von einzelnen Fingerfood-Portionen bis zum Premium-Buffet."
+                  : "Fair and transparent prices for Italian catering — from single finger food portions to the premium buffet."}
               </p>
             </div>
           </section>
@@ -106,7 +106,7 @@ const CateringPreiseMuenchen = () => {
                     <p>
                       Unsere Preise richten sich nach der Art des Caterings, der Personenzahl
                       und dem gewünschten Service-Level. Hier finden Sie eine Übersicht
-                      unserer Ab-Preise pro Person.
+                      unserer Preise.
                     </p>
                   </>
                 ) : (
@@ -119,7 +119,7 @@ const CateringPreiseMuenchen = () => {
                     <p>
                       Our prices depend on the type of catering, number of guests
                       and desired service level. Here you'll find an overview
-                      of our starting prices per person.
+                      of our prices.
                     </p>
                   </>
                 )}
@@ -128,14 +128,14 @@ const CateringPreiseMuenchen = () => {
               {/* Price Table */}
               <div className="mt-12">
                 <h2 className="text-2xl md:text-3xl font-serif font-medium text-center mb-8">
-                  {language === "de" ? "Preisübersicht — Ab-Preise pro Person" : "Price Overview — Starting Prices Per Person"}
+                  {language === "de" ? "Preisübersicht — Ab-Preise" : "Price Overview — Starting Prices"}
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="border-b-2 border-primary/20">
                         <th className="text-left py-4 px-4 font-medium">{language === "de" ? "Kategorie" : "Category"}</th>
-                        <th className="text-left py-4 px-4 font-medium">{language === "de" ? "Ab-Preis / Person" : "From / Person"}</th>
+                        <th className="text-left py-4 px-4 font-medium">{language === "de" ? "Preis" : "Price"}</th>
                         <th className="text-left py-4 px-4 font-medium hidden sm:table-cell">{language === "de" ? "Ideal für" : "Ideal for"}</th>
                         <th className="text-right py-4 px-4 font-medium"></th>
                       </tr>
@@ -171,10 +171,10 @@ const CateringPreiseMuenchen = () => {
                       Was beeinflusst den Preis?
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Personenzahl</strong> — Größere Gruppen profitieren von besseren Konditionen</li>
+                      <li><strong>Personenzahl</strong> — Sie bestimmt die Menge und damit den Gesamtpreis</li>
                       <li><strong>Menüwahl</strong> — Von einfachem Fingerfood bis zum mehrgängigen Festmenü</li>
-                      <li><strong>Lieferentfernung</strong> — Im Münchner Stadtgebiet Pauschale, außerhalb nach km</li>
-                      <li><strong>Service-Level</strong> — Lieferung, Aufbau, Service-Personal, Abbau</li>
+                      <li><strong>Lieferentfernung</strong> — Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt</li>
+                      <li><strong>Service</strong> — Servicepersonal sowie Auf- und Abbau sind buchbar und werden nach Stunden berechnet</li>
                       <li><strong>Geschirr & Ausstattung</strong> — Einweg oder Porzellan/Glas</li>
                     </ul>
 
@@ -183,9 +183,9 @@ const CateringPreiseMuenchen = () => {
                     </h2>
                     <div className="not-prose grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
                       {[
-                        { variant: "Einfach", menu: "Fingerfood & Bruschette", price: "ab ca. 160 €", detail: "8 € × 20 Pers." },
-                        { variant: "Mittel", menu: "Pizza-Party mit Salat", price: "ab ca. 300 €", detail: "15 € × 20 Pers." },
-                        { variant: "Premium", menu: "STORIA – Italian Catering Buffet", price: "1.700 €", detail: "85 € × 20 Pers." },
+                        { variant: "Einfach", menu: "Buffet Classico Italiano", price: "1.300 €", detail: "65 € × 20 Pers." },
+                        { variant: "Mittel", menu: "STORIA – Italian Catering Buffet", price: "1.700 €", detail: "85 € × 20 Pers." },
+                        { variant: "Premium", menu: "Premium STORIA – Italian Catering Buffet", price: "2.200 €", detail: "110 € × 20 Pers." },
                       ].map((ex, i) => (
                         <div key={i} className="rounded-2xl border bg-card p-6 text-center">
                           <p className="text-sm font-medium text-primary mb-1">{ex.variant}</p>
@@ -196,7 +196,7 @@ const CateringPreiseMuenchen = () => {
                       ))}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Preise sind Richtwerte. Lieferkosten und Service-Aufschläge kommen ggf. hinzu.{" "}
+                      Die Beträge sind Gesamtpreise für 20 Personen (Buffetpreis pro Person × 20), inkl. MwSt. und ohne Lieferung. Lieferkosten sowie Aufbau und Service kommen hinzu.{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         Kontaktieren Sie uns
                       </LocalizedLink>{" "}
@@ -222,7 +222,7 @@ const CateringPreiseMuenchen = () => {
                     <p>
                       Sie möchten Lieferkosten sparen? Holen Sie Ihre Bestellung einfach in
                       unserem Restaurant in der <strong>Karlstraße 47a, München Maxvorstadt</strong> ab.
-                      Alles wird frisch zubereitet und sorgfältig verpackt — inklusive
+                      Alles wird frisch zubereitet und sorgfältig verpackt — mit
                       Aufwärm-Anleitung wo nötig.
                     </p>
                   </>
@@ -232,10 +232,10 @@ const CateringPreiseMuenchen = () => {
                       What Influences the Price?
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Number of guests</strong> — Larger groups benefit from better rates</li>
+                      <li><strong>Number of guests</strong> — It determines the quantity and therefore the total price</li>
                       <li><strong>Menu choice</strong> — From simple finger food to multi-course set menus</li>
-                      <li><strong>Delivery distance</strong> — Flat rate within Munich, per km outside</li>
-                      <li><strong>Service level</strong> — Delivery, setup, service staff, cleanup</li>
+                      <li><strong>Delivery distance</strong> — Delivery costs depend on the distance and are shown in the cart before you order</li>
+                      <li><strong>Service</strong> — Service staff as well as setup and cleanup can be booked and are charged by the hour</li>
                       <li><strong>Tableware & equipment</strong> — Disposable or porcelain/glass</li>
                     </ul>
 
@@ -244,9 +244,9 @@ const CateringPreiseMuenchen = () => {
                     </h2>
                     <div className="not-prose grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
                       {[
-                        { variant: "Simple", menu: "Finger food & bruschetta", price: "from approx. €160", detail: "€8 × 20 ppl." },
-                        { variant: "Medium", menu: "Pizza party with salad", price: "from approx. €300", detail: "€15 × 20 ppl." },
-                        { variant: "Premium", menu: "STORIA – Italian Catering Buffet", price: "€1,700", detail: "€85 × 20 ppl." },
+                        { variant: "Simple", menu: "Buffet Classico Italiano", price: "€1,300", detail: "€65 × 20 ppl." },
+                        { variant: "Medium", menu: "STORIA – Italian Catering Buffet", price: "€1,700", detail: "€85 × 20 ppl." },
+                        { variant: "Premium", menu: "Premium STORIA – Italian Catering Buffet", price: "€2,200", detail: "€110 × 20 ppl." },
                       ].map((ex, i) => (
                         <div key={i} className="rounded-2xl border bg-card p-6 text-center">
                           <p className="text-sm font-medium text-primary mb-1">{ex.variant}</p>
@@ -257,7 +257,7 @@ const CateringPreiseMuenchen = () => {
                       ))}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Prices are indicative. Delivery costs and service charges may apply.{" "}
+                      The amounts are total prices for 20 guests (buffet price per person × 20), incl. VAT and excluding delivery. Delivery costs as well as setup and service are charged in addition.{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         Contact us
                       </LocalizedLink>{" "}
@@ -302,7 +302,7 @@ const CateringPreiseMuenchen = () => {
                 {[
                   { icon: Euro, title: language === "de" ? "Faire Preise" : "Fair prices", desc: language === "de" ? "Transparente Kalkulation ohne versteckte Kosten." : "Transparent pricing with no hidden costs." },
                   { icon: FileText, title: language === "de" ? "Individuelle Angebote" : "Custom quotes", desc: language === "de" ? "Jedes Event ist anders — wir erstellen Ihr maßgeschneidertes Angebot." : "Every event is different — we create your tailored quote." },
-                  { icon: Truck, title: language === "de" ? "Lieferung & Aufbau" : "Delivery & setup", desc: language === "de" ? "Lieferung im Münchner Stadtgebiet, Aufbau und Abbau optional." : "Delivery within Munich, setup and cleanup optional." },
+                  { icon: Truck, title: language === "de" ? "Lieferung & Service" : "Delivery & service", desc: language === "de" ? "Lieferung in München und Umgebung; Aufbau, Abbau und Servicepersonal sind buchbar." : "Delivery in Munich and the surrounding area; setup, cleanup and service staff can be booked." },
                   { icon: Calculator, title: language === "de" ? "Netto für Firmen" : "Net for businesses", desc: language === "de" ? "Netto-Rechnungen mit ausgewiesener USt für Geschäftskunden." : "Net invoices with separate VAT for business customers." },
                   { icon: Building2, title: language === "de" ? "Im Restaurant feiern" : "Celebrate at the restaurant", desc: language === "de" ? "Alternativ: Event im Ristorante STORIA für 100 Gäste sitzend oder 200 stehend." : "Alternative: event at Ristorante STORIA for 100 seated or 200 standing guests." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung möglich" : "Self-pickup available", desc: language === "de" ? "Abholen in der Karlstraße 47a — ohne Lieferkosten." : "Pick up at Karlstraße 47a — no delivery costs." },
@@ -325,10 +325,10 @@ const CateringPreiseMuenchen = () => {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
                 {[
-                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Häppchen ab 8 € p.P." : "Bites from €8 p.p.", to: "seo.fingerfoodCatering" as const },
-                  { title: language === "de" ? "Pizza Catering" : "Pizza Catering", desc: language === "de" ? "Pizza-Party ab 12 € p.P." : "Pizza party from €12 p.p.", to: "seo.pizzaCatering" as const },
+                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Fingerfood ab 4,90 € je Portion" : "Finger food from €4.90 per portion", to: "seo.fingerfoodCatering" as const },
+                  { title: language === "de" ? "Pizza Catering" : "Pizza Catering", desc: language === "de" ? "Pizza ab 9,90 €" : "Pizza from €9.90", to: "seo.pizzaCatering" as const },
                   { title: language === "de" ? "Firmenfeier" : "Corporate Event", desc: language === "de" ? "Business Events & Feiern" : "Business events & celebrations", to: "seo.firmenfeier" as const },
-                  { title: language === "de" ? "Büro-Catering" : "Office Catering", desc: language === "de" ? "Business Lunch ab 15 € p.P." : "Business lunch from €15 p.p.", to: "seo.bueroCatering" as const },
+                  { title: language === "de" ? "Büro-Catering" : "Office Catering", desc: language === "de" ? "Platten für 6–8 Personen ab 35 €" : "Platters for 6–8 people from €35", to: "seo.bueroCatering" as const },
                 ].map((item, i) => (
                   <LocalizedLink key={i} to={item.to} className="group block p-6 rounded-2xl border bg-card hover:shadow-lg transition-all">
                     <h3 className="font-medium text-lg mb-2 group-hover:text-primary transition-colors">{item.title}</h3>

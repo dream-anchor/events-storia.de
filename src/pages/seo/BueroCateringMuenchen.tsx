@@ -59,7 +59,7 @@ const BueroCateringMuenchen = () => {
               <div className="flex flex-wrap justify-center gap-2 mb-6">
                 <Badge variant="secondary" className="text-sm">Business Lunch</Badge>
                 <Badge variant="secondary" className="text-sm">Lieferung ins Büro</Badge>
-                <Badge variant="secondary" className="text-sm">Ab 5 Personen</Badge>
+                <Badge variant="secondary" className="text-sm">Für kleine Teams</Badge>
               </div>
               <h1 className="text-4xl md:text-5xl font-serif font-medium mb-6">
                 {language === "de" ? "Büro Catering in München" : "Office Catering in Munich"}
@@ -226,7 +226,7 @@ const BueroCateringMuenchen = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
                 {[
                   { icon: Clock, title: language === "de" ? "Pünktlich geliefert" : "Delivered on time", desc: language === "de" ? "Lieferung zur gewünschten Uhrzeit — verlässlich wie ein Uhrwerk." : "Delivery at your preferred time — reliable as clockwork." },
-                  { icon: Users, title: language === "de" ? "Ab 5 Personen" : "From 5 people", desc: language === "de" ? "Ideal für kleine Teams, Meetings und Workshops." : "Ideal for small teams, meetings and workshops." },
+                  { icon: Users, title: language === "de" ? "Für kleine Teams" : "For small teams", desc: language === "de" ? "Viele Portionen ab 4 Personen — ideal für Meetings und Workshops." : "Many portions from 4 people — ideal for meetings and workshops." },
                   { icon: Repeat, title: language === "de" ? "Stammkunden-Konditionen" : "Regular customer rates", desc: language === "de" ? "Sonderkonditionen für regelmäßige Bestellungen." : "Special rates for regular orders." },
                   { icon: Truck, title: language === "de" ? "Auch zur Messe" : "Also to trade fairs", desc: language === "de" ? "Lieferung zur Messe München/Riem, ICM und MOC." : "Delivery to Messe München/Riem, ICM and MOC." },
                   { icon: Receipt, title: language === "de" ? "Netto-Rechnungen" : "Net invoices", desc: language === "de" ? "Netto-Rechnungen für Geschäftskunden auf Wunsch." : "Net invoices for business customers on request." },

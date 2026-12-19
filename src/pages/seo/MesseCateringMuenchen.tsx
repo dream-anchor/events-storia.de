@@ -151,7 +151,7 @@ const MesseCateringMuenchen = () => {
                     </h2>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Standverpflegung (ab 12 € p.P.)
+                      Standverpflegung (Fingerfood ab 4,90 € je Portion)
                     </h3>
                     <p>
                       Snacks, belegte Brötchen und{" "}
@@ -162,7 +162,7 @@ const MesseCateringMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Kundenempfang (ab 18 € p.P.)
+                      Kundenempfang (Platten für 6–8 Personen ab 35 €)
                     </h3>
                     <p>
                       Hochwertige{" "}
@@ -174,7 +174,7 @@ const MesseCateringMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Team-Lunch (ab 15 € p.P.)
+                      Team-Lunch (Ofengerichte für 6–8 Personen ab 72 €)
                     </h3>
                     <p>
                       Warme{" "}
@@ -186,7 +186,7 @@ const MesseCateringMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      After-Fair-Dinner (ab 30 € p.P.)
+                      After-Fair-Dinner (Buffets 65 bis 110 € pro Person)
                     </h3>
                     <p>
                       Das Highlight nach dem Messetag: Ein komplettes italienisches Dinner
@@ -220,7 +220,7 @@ const MesseCateringMuenchen = () => {
                     </h2>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Stand Catering (from €12 p.p.)
+                      Stand Catering (finger food from €4.90 per portion)
                     </h3>
                     <p>
                       Snacks, filled rolls and{" "}
@@ -231,7 +231,7 @@ const MesseCateringMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Client Reception (from €18 p.p.)
+                      Client Reception (platters for 6–8 people from €35)
                     </h3>
                     <p>
                       Premium{" "}
@@ -243,7 +243,7 @@ const MesseCateringMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Team Lunch (from €15 p.p.)
+                      Team Lunch (oven dishes for 6–8 people from €72)
                     </h3>
                     <p>
                       Hot{" "}
@@ -255,7 +255,7 @@ const MesseCateringMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      After-Fair Dinner (from €30 p.p.)
+                      After-Fair Dinner (buffets €65 to €110 per person)
                     </h3>
                     <p>
                       The highlight after the trade fair day: a complete Italian dinner

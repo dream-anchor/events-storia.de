@@ -132,14 +132,14 @@ const PartyserviceMuenchen = () => {
                     {(language === "de" ? [
                       { label: "Was?", ps: "Fertige Gerichte", cat: "Planung + Lieferung", rest: "Location + Küche + Service" },
                       { label: "Personal?", ps: "Nein", cat: "Optional", rest: "Inklusive" },
-                      { label: "Lieferung?", ps: "Lieferung oder Abholung", cat: "Lieferung + Aufbau", rest: "Vor Ort" },
-                      { label: "Preis", ps: "Ab 8 € p.P.", cat: "Ab 15 € p.P.", rest: "Ab 35 € p.P." },
+                      { label: "Lieferung?", ps: "Lieferung oder Abholung", cat: "Lieferung, Aufbau buchbar", rest: "Vor Ort" },
+                      { label: "Preis", ps: "Fingerfood ab 4,90 € je Portion", cat: "Buffets 65–110 € p.P.", rest: "Gruppenmenüs ab 25 € p.P. (ab 20 Personen)" },
                       { label: "Ideal für", ps: "Lockere Feiern", cat: "Business & Events", rest: "Premium-Erlebnis" },
                     ] : [
                       { label: "What?", ps: "Ready-made dishes", cat: "Planning + delivery", rest: "Venue + kitchen + service" },
                       { label: "Staff?", ps: "No", cat: "Optional", rest: "Included" },
-                      { label: "Delivery?", ps: "Delivery or pickup", cat: "Delivery + setup", rest: "On site" },
-                      { label: "Price", ps: "From €8 p.p.", cat: "From €15 p.p.", rest: "From €35 p.p." },
+                      { label: "Delivery?", ps: "Delivery or pickup", cat: "Delivery, setup bookable", rest: "On site" },
+                      { label: "Price", ps: "Finger food from €4.90 per portion", cat: "Buffets €65–110 p.p.", rest: "Group menus from €25 p.p. (from 20 guests)" },
                       { label: "Ideal for", ps: "Casual parties", cat: "Business & events", rest: "Premium experience" },
                     ]).map((row, i) => (
                       <tr key={i} className="border-b border-border">
@@ -161,19 +161,19 @@ const PartyserviceMuenchen = () => {
                     </h2>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Pizza-Party (ab 12 € p.P.)
+                      Pizza (ab 9,90 € je Pizza)
                     </h3>
                     <p>
                       Der Klassiker für lockere Feiern:{" "}
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         Neapolitanische Steinofen-Pizza
                       </LocalizedLink>{" "}
-                      in über 25 Sorten. Bestellen Sie ab 10 Pizzen und wählen Sie Ihre
+                      in über 25 Sorten. Wählen Sie Ihre
                       Lieblingssorten — heiß geliefert oder frisch abgeholt.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Antipasti-Buffet (ab 18 € p.P.)
+                      Antipasti-Platten (für 6–8 Personen ab 35 €)
                     </h3>
                     <p>
                       Mediterrane{" "}
@@ -185,7 +185,7 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Fingerfood-Paket (ab 8 € p.P.)
+                      Fingerfood (ab 4,90 € je Portion)
                     </h3>
                     <p>
                       Handgemachte{" "}
@@ -197,10 +197,10 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Buffets (45 bis 110 € p.P., ab 10 Personen)
+                      Buffets (65 bis 110 € pro Person)
                     </h3>
                     <p>
-                      Kleines Buffet 45 €, STORIA – Italian Catering Buffet 85 € (13 Positionen) und Premium STORIA – Italian Catering Buffet 110 € pro Person inkl. MwSt., ab 10 Personen. Lieferung je nach Entfernung und Servicepersonal werden separat berechnet. Dazu passen unsere{" "}
+                      Buffet Classico Italiano 65 € (10 Positionen), STORIA – Italian Catering Buffet 85 € (13 Positionen) und Premium STORIA – Italian Catering Buffet 110 € (20 Positionen) pro Person inkl. MwSt. Lieferung je nach Entfernung und Servicepersonal werden separat berechnet. Dazu passen unsere{" "}
                       <LocalizedLink to="catering.desserts" className="underline hover:text-foreground transition-colors">
                         Desserts
                       </LocalizedLink>
@@ -230,19 +230,19 @@ const PartyserviceMuenchen = () => {
                     </h2>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Pizza Party (from €12 p.p.)
+                      Pizza (from €9.90 per pizza)
                     </h3>
                     <p>
                       The classic for casual parties:{" "}
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         Neapolitan stone-oven pizza
                       </LocalizedLink>{" "}
-                      in over 25 varieties. Order from 10 pizzas and choose your
+                      in over 25 varieties. Choose your
                       favourites — delivered hot or freshly picked up.
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Antipasti Buffet (from €18 p.p.)
+                      Antipasti Platters (for 6–8 people from €35)
                     </h3>
                     <p>
                       Mediterranean{" "}
@@ -254,7 +254,7 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Finger Food Package (from €8 p.p.)
+                      Finger Food (from €4.90 per portion)
                     </h3>
                     <p>
                       Handmade{" "}
@@ -266,10 +266,10 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Buffets (€45 to €110 p.p., from 10 guests)
+                      Buffets (€65 to €110 per person)
                     </h3>
                     <p>
-                      Small Buffet €45, STORIA – Italian Catering Buffet €85 (13 items) and Premium STORIA – Italian Catering Buffet €110 per person incl. VAT, from 10 guests. Delivery (depending on distance) and service staff are charged separately. Our{" "}
+                      Buffet Classico Italiano €65 (10 items), STORIA – Italian Catering Buffet €85 (13 items) and Premium STORIA – Italian Catering Buffet €110 (20 items) per person incl. VAT. Delivery (depending on distance) and service staff are charged separately. Our{" "}
                       <LocalizedLink to="catering.desserts" className="underline hover:text-foreground transition-colors">
                         desserts
                       </LocalizedLink>
@@ -307,8 +307,8 @@ const PartyserviceMuenchen = () => {
                 {[
                   { icon: ChefHat, title: language === "de" ? "Frisch zubereitet" : "Freshly prepared", desc: language === "de" ? "Alles wird am Tag Ihrer Feier frisch in unserer Küche gekocht." : "Everything is freshly cooked in our kitchen on the day of your party." },
                   { icon: Pizza, title: language === "de" ? "25+ Pizza-Sorten" : "25+ pizza varieties", desc: language === "de" ? "Echte neapolitanische Steinofen-Pizza — der Party-Klassiker." : "Authentic Neapolitan stone-oven pizza — the party classic." },
-                  { icon: Users, title: language === "de" ? "Ab 5 Personen" : "From 5 people", desc: language === "de" ? "Kleine Runde oder große Feier — wir haben das passende Paket." : "Small gathering or large party — we have the right package." },
-                  { icon: Truck, title: language === "de" ? "Lieferung möglich" : "Delivery available", desc: language === "de" ? "Frisch geliefert in ganz München und Umgebung." : "Freshly delivered throughout Munich and surrounding areas." },
+                  { icon: Users, title: language === "de" ? "Für jede Runde" : "For every group", desc: language === "de" ? "Kleine Runde oder große Feier — wir haben das passende Paket." : "Small gathering or large party — we have the right package." },
+                  { icon: Truck, title: language === "de" ? "Lieferung möglich" : "Delivery available", desc: language === "de" ? "Frisch geliefert in München und Umgebung." : "Freshly delivered in Munich and the surrounding area." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung" : "Self-pickup", desc: language === "de" ? "Abholen in der Karlstraße 47a — ohne Lieferkosten." : "Pick up at Karlstraße 47a — no delivery costs." },
                   { icon: PartyPopper, title: language === "de" ? "Flexibel kombinieren" : "Flexible combinations", desc: language === "de" ? "Pizza, Antipasti, Fingerfood — stellen Sie Ihr Wunsch-Menü zusammen." : "Pizza, antipasti, finger food — put together your ideal menu." },
                 ].map((usp, i) => (

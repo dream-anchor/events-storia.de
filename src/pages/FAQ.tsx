@@ -86,11 +86,11 @@ const faqCategories: FAQCategory[] = [
     questions: [
       {
         question: "In welcher Preisspanne liegt das Catering?",
-        answer: "Unsere Preise variieren je nach Kategorie: Fingerfood ab ca. 3-5 € pro Stück, Buffet-Platten ab ca. 25-45 € pro Platte, Pizzen ab 12-18 € pro Pizza (für 2-3 Personen). Für größere Events erstellen wir individuelle Angebote."
+        answer: "Unsere Preise variieren je nach Kategorie: Fingerfood ab 4,90 € je Portion, Platten für 6–8 Personen ab 35 €, Ofengerichte für 6–8 Personen ab 72 €, Pizza ab 9,90 €, Desserts ab 5,50 € je Portion. Unsere Buffets kosten 65 bis 110 € pro Person. Für größere Events erstellen wir individuelle Angebote."
       },
       {
         question: "Gibt es einen Mindestbestellwert?",
-        answer: "Ja. Der Mindestbestellwert für Lieferungen hängt von der Entfernung ab und wird Ihnen im Warenkorb angezeigt. Liegt der Warenwert darunter, können Sie trotzdem bestellen – wir berechnen dann die Differenz als Mindermengenzuschlag, der ebenfalls vorher angezeigt wird. Bei Selbstabholung fallen keine Lieferkosten an."
+        answer: "Ja. Der Mindestbestellwert für Lieferungen hängt von der Entfernung ab (je einfache Strecke bis 1 km 50 €, bis 8 km 150 €, darüber 200 €) und wird Ihnen im Warenkorb angezeigt. Liegt der Warenwert darunter, können Sie trotzdem bestellen – wir berechnen dann die Differenz als Mindermengenzuschlag, der ebenfalls vorher angezeigt wird. Bei Selbstabholung gibt es keinen Mindestbestellwert und keine Lieferkosten."
       },
       {
         question: "Sind die Preise inkl. oder exkl. MwSt.?",
@@ -132,7 +132,7 @@ const faqCategories: FAQCategory[] = [
     questions: [
       {
         question: "In welche Gebiete liefert STORIA Catering?",
-        answer: "Wir liefern in ganz München und Umgebung (ca. 30 km Radius). Dazu gehören u.a.: Schwabing, Maxvorstadt, Bogenhausen, Haidhausen, Sendling, Pasing, Freising, Unterschleißheim, Garching, Unterföhring, Ismaning, Grünwald und Pullach. Bei Fragen zu Ihrem Standort kontaktieren Sie uns."
+        answer: "Wir liefern in München und Umgebung; die Lieferkosten richten sich nach der Entfernung und werden Ihnen im Warenkorb vorab angezeigt. Dazu gehören u.a.: Schwabing, Maxvorstadt, Bogenhausen, Haidhausen, Sendling, Pasing, Freising, Unterschleißheim, Garching, Unterföhring, Ismaning, Grünwald und Pullach. Bei Fragen zu Ihrem Standort kontaktieren Sie uns."
       },
       {
         question: "Kann ich die Bestellung auch selbst abholen?",
@@ -157,7 +157,7 @@ const faqCategories: FAQCategory[] = [
       },
       {
         question: "Bieten Sie Full-Service-Catering mit Personal an?",
-        answer: "Für größere Events bieten wir auf Anfrage Full-Service-Catering mit Servicepersonal, Aufbau und Abbau. Kontaktieren Sie uns für ein individuelles Angebot."
+        answer: "Für größere Events bieten wir auf Anfrage Full-Service-Catering mit Servicepersonal sowie Auf- und Abbau. Diese Leistungen werden nach Stunden berechnet und stehen in Ihrem Angebot. Kontaktieren Sie uns für ein individuelles Angebot."
       }
     ]
   },
@@ -166,7 +166,7 @@ const faqCategories: FAQCategory[] = [
     questions: [
       {
         question: "Kann ich Servicepersonal dazubuchen?",
-        answer: "Ja, für größere Events bieten wir professionelles Servicepersonal an. Die Kosten richten sich nach Dauer, Personenzahl und Umfang des Services. Sprechen Sie uns bei der Bestellung darauf an."
+        answer: "Ja, Servicepersonal sowie Auf- und Abbau sind buchbar. Sie werden nach Stunden berechnet und stehen in Ihrem Angebot. Sprechen Sie uns bei der Bestellung darauf an."
       },
       {
         question: "Stellen Sie Equipment wie Geschirr oder Wärmeplatten bereit?",

@@ -119,7 +119,7 @@ const FirmenfeierCateringMuenchen = () => {
                     <p>
                       STORIA Catering übernimmt auf Wunsch die komplette Organisation: Von der individuellen
                       Menüplanung über die Lieferung bis zum Aufbau am Veranstaltungsort. Auch Service-Personal
-                      für Betreuung und Abbau stellen wir gerne bereit. So können Sie sich voll und ganz
+                      für Betreuung und Abbau stellen wir gerne bereit; beides wird nach Stunden berechnet. So können Sie sich voll und ganz
                       auf Ihre Gäste konzentrieren.
                     </p>
 
@@ -177,7 +177,7 @@ const FirmenfeierCateringMuenchen = () => {
                     </h2>
                     <p>
                       On request, STORIA Catering takes care of the complete organisation: from menu planning
-                      to delivery and setup. We also provide service staff for attendance and cleanup.
+                      to delivery and setup. We also provide service staff for attendance and cleanup; both are charged by the hour.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -210,7 +210,7 @@ const FirmenfeierCateringMuenchen = () => {
                   { icon: Star, title: language === "de" ? "15+ Jahre Erfahrung" : "15+ years experience", desc: language === "de" ? "Über 15 Jahre Erfahrung mit Firmenfeiern in München." : "Over 15 years of experience with corporate events in Munich." },
                   { icon: Users, title: language === "de" ? "5 bis 200+ Gäste" : "5 to 200+ guests", desc: language === "de" ? "Flexible Menüzusammenstellung für jede Gruppengröße." : "Flexible menu composition for any group size." },
                   { icon: ChefHat, title: language === "de" ? "Individuelle Menüs" : "Custom menus", desc: language === "de" ? "Persönliche Beratung und maßgeschneiderte Angebote." : "Personal consultation and tailored offers." },
-                  { icon: ClipboardCheck, title: language === "de" ? "Komplett-Service" : "Full service", desc: language === "de" ? "Aufbau, Betreuung und Abbau — alles aus einer Hand." : "Setup, service and cleanup — all from one source." },
+                  { icon: ClipboardCheck, title: language === "de" ? "Komplett-Service" : "Full service", desc: language === "de" ? "Aufbau, Betreuung und Abbau sind buchbar — alles aus einer Hand." : "Setup, service and cleanup can be booked — all from one source." },
                   { icon: Truck, title: language === "de" ? "Lieferung überall hin" : "Delivery anywhere", desc: language === "de" ? "Ganz München und Umgebung — auch zu Ihrem Veranstaltungsort." : "Throughout Munich — including your event venue." },
                   { icon: Building2, title: language === "de" ? "Auch im Restaurant" : "Also at the restaurant", desc: language === "de" ? "Exklusive Events im Ristorante STORIA für 100 Gäste sitzend oder 200 stehend." : "Exclusive events at Ristorante STORIA for 100 seated or 200 standing guests." },
                 ].map((usp, i) => (
