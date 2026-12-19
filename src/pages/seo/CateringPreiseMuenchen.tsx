@@ -196,7 +196,7 @@ const CateringPreiseMuenchen = () => {
                       ))}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Alle Beträge pro Person inkl. MwSt. und ohne Lieferung. Lieferkosten sowie Aufbau und Service kommen hinzu.{" "}
+                      Die Beträge sind Gesamtpreise für 20 Personen (Buffetpreis pro Person × 20), inkl. MwSt. und ohne Lieferung. Lieferkosten sowie Aufbau und Service kommen hinzu.{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         Kontaktieren Sie uns
                       </LocalizedLink>{" "}
@@ -257,7 +257,7 @@ const CateringPreiseMuenchen = () => {
                       ))}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      All amounts per person incl. VAT and excluding delivery. Delivery costs as well as setup and service are charged in addition.{" "}
+                      The amounts are total prices for 20 guests (buffet price per person × 20), incl. VAT and excluding delivery. Delivery costs as well as setup and service are charged in addition.{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         Contact us
                       </LocalizedLink>{" "}
