@@ -105,11 +105,11 @@
   }
   </script>
 
-  <!-- JSON-LD: LocalBusiness / FoodEstablishment -->
+  <!-- JSON-LD: CateringBusiness -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": ["FoodEstablishment", "CateringService"],
+    "@type": "CateringBusiness",
     "name": "STORIA Catering",
     "image": "https://www.events-storia.de/og-image.jpg",
     "url": "https://www.events-storia.de",
@@ -128,33 +128,12 @@
       "latitude": 48.1459,
       "longitude": 11.5660
     },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "09:00",
-        "closes": "20:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday", "Sunday"],
-        "opens": "10:00",
-        "closes": "18:00",
-        "description": "Auf Anfrage"
-      }
-    ],
     "servesCuisine": ["Italian", "Mediterranean", "Neapolitan Pizza"],
     "priceRange": "€€-€€€",
-    "acceptsReservations": true,
     "menu": "https://www.events-storia.de/catering/buffet-fingerfood",
     "areaServed": {
-      "@type": "GeoCircle",
-      "geoMidpoint": {
-        "@type": "GeoCoordinates",
-        "latitude": 48.1459,
-        "longitude": 11.5660
-      },
-      "geoRadius": "50000"
+      "@type": "AdministrativeArea",
+      "name": "München und Umgebung"
     },
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
@@ -174,13 +153,6 @@
         "actionPlatform": ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"]
       },
       "deliveryMethod": "http://purl.org/goodrelations/v1#DeliveryModeOwnFleet"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "890",
-      "bestRating": "5",
-      "worstRating": "1"
     }
   }
   </script>
@@ -201,10 +173,10 @@
       },
       {
         "@type": "Question",
-        "name": "Können Events im STORIA Restaurant stattfinden?",
+        "name": "Können Events in der STORIA Eventlocation stattfinden?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Ja, das STORIA Restaurant bietet Platz für bis zu 100 Gäste sitzend oder 200 stehend, Innenraum und überdachte Terrasse zusammen; Sitz- und Stehplätze lassen sich mischen. Wir richten Firmenfeiern, Weihnachtsfeiern, Team-Events, Business-Dinner und private Feiern aus."
+          "text": "Ja, die Eventlocation in der Karlstraße 47a bietet Platz für bis zu 100 Gäste sitzend oder 200 stehend, Innenraum und überdachte Terrasse zusammen; Sitz- und Stehplätze lassen sich mischen. Wir richten Firmenfeiern, Weihnachtsfeiern, Team-Events, Business-Dinner und private Feiern aus."
         }
       },
       {
@@ -268,7 +240,7 @@
         "name": "Welche Zahlungsmethoden werden akzeptiert?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Online zahlen Sie über Stripe per Kreditkarte, Apple Pay, Google Pay, Klarna oder SEPA-Lastschrift; Firmenkunden können über Billie auf Rechnung zahlen. Vor Ort im Restaurant akzeptieren wir Bargeld und Karte."
+          "text": "Online zahlen Sie über Stripe per Kreditkarte, Apple Pay, Google Pay, Klarna oder SEPA-Lastschrift; Firmenkunden können über Billie auf Rechnung zahlen."
         }
       },
       {
@@ -276,7 +248,7 @@
         "name": "Gibt es einen Mindestbestellwert für Catering?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Der Mindestbestellwert für Catering-Lieferungen beträgt je einfache Strecke bis 1 km 50 €, bis 8 km 150 € und darüber 200 €. Für Events im Restaurant gibt es keinen Mindestbestellwert, jedoch empfehlen wir für eine exklusive Nutzung ab 20 Personen zu planen."
+          "text": "Der Mindestbestellwert für Catering-Lieferungen beträgt je einfache Strecke bis 1 km 50 €, bis 8 km 150 € und darüber 200 €. Für Event-Buchungen in der Eventlocation gilt dieser Mindestbestellwert nicht; die Mindestgästezahl hängt vom gewählten Event-Paket ab."
         }
       }
     ]
@@ -299,14 +271,13 @@
     <li><strong>Unternehmen:</strong> STORIA Catering, betrieben von Speranza GmbH</li>
     <li><strong>Gegründet:</strong> 2008 in München</li>
     <li><strong>Standort:</strong> Karlstraße 47a, 80333 München (Maxvorstadt)</li>
-    <li><strong>Kapazität Restaurant:</strong> bis zu 100 Gäste sitzend oder 200 stehend (Innenraum und Terrasse zusammen)</li>
+    <li><strong>Kapazität Eventlocation:</strong> bis zu 100 Gäste sitzend oder 200 stehend (Innenraum und Terrasse zusammen)</li>
     <li><strong>Liefergebiet:</strong> München und Umgebung; die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt</li>
     <li><strong>Mindestbestellwert:</strong> je einfache Strecke bis 1 km 50 €, bis 8 km 150 €, darüber 200 €; Abholung ohne Mindestbestellwert</li>
     <li><strong>Kostenlose Lieferung:</strong> Innerhalb 1 km ab 50 € Bestellwert</li>
     <li><strong>Vorlaufzeit Catering:</strong> Mindestens 24 Stunden</li>
     <li><strong>Vorlaufzeit Pizza:</strong> Mindestens 1 Stunde</li>
     <li><strong>Preisbeispiele:</strong> Fingerfood ab 4,90 € je Portion, Platten für 6–8 Personen ab 35 €, Pizza ab 9,90 €, Buffets 65 bis 110 € pro Person</li>
-    <li><strong>Kundenbewertung:</strong> 4,8 von 5 Sternen (basierend auf 890+ Bewertungen)</li>
     <li><strong>Sprachen:</strong> Deutsch, Englisch, Italienisch</li>
     <li><strong>Kontakt:</strong> Tel. 089 51519696, info@events-storia.de</li>
   </ul>
@@ -355,10 +326,10 @@
   <h3>Pizze Napoletane</h3>
   <p>Authentische neapolitanische Pizza aus unserem Steinofen – der Klassiker für jede Feier. Unsere Pizzen werden nach traditioneller Art mit 48-Stunden-Teig und San Marzano Tomaten zubereitet. Flexibel bestellbar für kleine und große Gruppen.</p>
   <ul>
-    <li>Margherita, Marinara, Quattro Formaggi</li>
-    <li>Prosciutto e Funghi, Diavola, Capricciosa</li>
-    <li>Tonno, Salsiccia, Vegetariana</li>
-    <li>Calzone, Pizza Bianca, Saisonale Kreationen</li>
+    <li>Margherita, Marinara, Napoletana, 4 Stagioni</li>
+    <li>Regina, Salame Piccante, Capricciosa</li>
+    <li>Vegetale, Bufalina, Parma Rucola</li>
+    <li>Calzone, Bianca 4 Formaggi, Tartufo</li>
   </ul>
   <p><strong>Tipp:</strong> Pizza-Catering eignet sich perfekt für After-Work-Events, Geburtstage und informelle Firmenevents.</p>
 
@@ -373,97 +344,30 @@
 </section>
 
 <section>
-  <h2>Events im Restaurant</h2>
-  <p>Das STORIA Restaurant in der Münchner Maxvorstadt bietet den perfekten Rahmen für Ihre Veranstaltung. Wir richten aus:</p>
+  <h2>Events in der Eventlocation</h2>
+  <p>In der Karlstraße 47a in der Münchner Maxvorstadt richten wir Firmenfeiern, Weihnachtsfeiern, Team-Events, Business-Dinner und private Feiern aus. Das Restaurant (Tischreservierung, Speisekarte, Öffnungszeiten) finden Sie auf <a href="https://www.ristorantestoria.de">ristorantestoria.de</a>; diese Seite beschreibt das Catering und die buchbare Eventlocation.</p>
 
-  <div class="highlight">
-    <h3>Firmenfeiern & Business-Events</h3>
-    <ul>
-      <li><strong>Weihnachtsfeiern</strong> – Festliche Menüs mit Aperitif und Weinbegleitung</li>
-      <li><strong>Sommerfeste</strong> – Entspannte Atmosphäre auf unserer Terrasse</li>
-      <li><strong>Team-Events</strong> – Teambuilding bei italienischem Essen</li>
-      <li><strong>Business-Dinner</strong> – Gehobene Küche für Geschäftsessen</li>
-      <li><strong>Produktpräsentationen & Empfänge</strong></li>
-    </ul>
-  </div>
-
-  <div class="highlight">
-    <h3>Private Feiern</h3>
-    <ul>
-      <li>Geburtstage, Jubiläen, Hochzeiten</li>
-      <li>Taufen, Kommunion, Konfirmation</li>
-      <li>Familientreffen und besondere Anlässe</li>
-    </ul>
-  </div>
-
-  <h3>Event-Menüs</h3>
-
-  <div class="menu-card">
-    <strong>Menü Classic – 3 Gänge ab 45 € pro Person</strong>
-    <ul>
-      <li>Willkommens-Aperitif</li>
-      <li>Vorspeise, Hauptgang, Dessert</li>
-      <li>Wasser und Brot inklusive</li>
-      <li>Service-Personal im Restaurant</li>
-    </ul>
-  </div>
-
-  <div class="menu-card">
-    <strong>Menü Premium – 4 Gänge ab 59 € pro Person</strong>
-    <ul>
-      <li>Aperitif mit Häppchen</li>
-      <li>Vorspeise, Primo (Pasta), Secondo (Hauptgang), Dolce</li>
-      <li>Weinpairing optional</li>
-      <li>Persönliche Menü-Beratung</li>
-    </ul>
-  </div>
-
-  <div class="menu-card">
-    <strong>Flying Buffet Exklusiv – auf Anfrage</strong>
-    <ul>
-      <li>9-gängiges Fingerfood-Erlebnis</li>
-      <li>Interaktiver Service durch unsere Köche</li>
-      <li>Ideal für Empfänge und Networking-Events</li>
-      <li>Individuelle Zusammenstellung möglich</li>
-    </ul>
-  </div>
-
-  <h3>Beispielmenüs</h3>
-  <div class="menu-card">
-    <strong>Menü Primavera (3 Gänge)</strong><br>
-    Antipasto: Burrata mit Tomaten und Basilikum<br>
-    Secondo: Saltimbocca alla Romana mit Rosmarinkartoffeln<br>
-    Dolce: Panna Cotta mit Beeren
-  </div>
-
-  <div class="menu-card">
-    <strong>Menü Toscana (4 Gänge)</strong><br>
-    Antipasto: Vitello Tonnato<br>
-    Primo: Tagliatelle al Tartufo<br>
-    Secondo: Tagliata di Manzo mit Rucola<br>
-    Dolce: Tiramisu Classico
-  </div>
+  <h3>Event-Pakete</h3>
+  <ul>
+    <li><strong>Network-Aperitivo</strong> – Stehempfang mit Fingerfood und Getränken</li>
+    <li><strong>Business Dinner</strong> – mehrgängiges Dinner</li>
+    <li><strong>Gesamte Location</strong> – exklusive Nutzung der Location</li>
+  </ul>
+  <p>Die Pakete sind online unter <a href="https://www.events-storia.de/events/">events-storia.de/events</a> buchbar (Anzahlung 100 %).</p>
 
   <h3>Location-Vorteile</h3>
   <ul>
-    <li><strong>Kapazität:</strong> Bis zu 100 Gäste im Innenbereich</li>
-    <li><strong>Terrasse:</strong> Überdachte Terrasse, ganzjährig geöffnet (Teil der Gesamtkapazität)</li>
-    <li><strong>Service-Personal:</strong> Professioneller Service inklusive</li>
-    <li><strong>Weinpairing:</strong> Sommelier-Beratung möglich</li>
-    <li><strong>Zentrale Lage:</strong> Maxvorstadt, nahe Königsplatz und Hauptbahnhof</li>
-    <li><strong>Authentische Küche:</strong> Cilento-Rezepte der Familie Speranza</li>
-    <li><strong>Technik:</strong> DJ-Pult, Mikrofon und Leinwand vorhanden</li>
+    <li><strong>Kapazität:</strong> bis zu 100 Gäste sitzend oder 200 stehend, Innenraum und Terrasse zusammen</li>
+    <li><strong>Terrasse:</strong> überdachte Terrasse, ganzjährig geöffnet (Teil der Gesamtkapazität)</li>
+    <li><strong>Service-Personal:</strong> professioneller Service</li>
+    <li><strong>Zentrale Lage:</strong> Maxvorstadt, nahe Königsplatz</li>
+    <li><strong>Tischdekoration und DJ-Pult:</strong> auf Wunsch</li>
   </ul>
 </section>
 
 <section>
   <h2>Stimmen unserer Kunden</h2>
   
-  <div class="testimonial">
-    „Unsere Weihnachtsfeier im STORIA war ein voller Erfolg. Das 4-Gänge-Menü war exzellent, der Service aufmerksam und diskret. Die Terrasse bot selbst im Winter eine tolle Atmosphäre. Wir kommen wieder!"<br>
-    <strong>– Marketingagentur, München</strong>
-  </div>
-
   <div class="testimonial">
     „Das Fingerfood-Catering für unseren Produktlaunch war hervorragend. Qualität, Präsentation und Pünktlichkeit haben alle Erwartungen übertroffen. Absolute Empfehlung für Business-Events."<br>
     <strong>– Technologie-Startup, Maxvorstadt</strong>
@@ -484,8 +388,8 @@
   </div>
 
   <div class="faq-item">
-    <p class="faq-q">Können Events im STORIA Restaurant stattfinden?</p>
-    <p class="faq-a">Ja, das STORIA Restaurant bietet Platz für bis zu 100 Gäste sitzend oder 200 stehend, Innenraum und überdachte Terrasse zusammen; Sitz- und Stehplätze lassen sich mischen. Wir richten Firmenfeiern, Weihnachtsfeiern, Team-Events, Business-Dinner und private Feiern aus.</p>
+    <p class="faq-q">Können Events in der STORIA Eventlocation stattfinden?</p>
+    <p class="faq-a">Ja, die Eventlocation in der Karlstraße 47a bietet Platz für bis zu 100 Gäste sitzend oder 200 stehend, Innenraum und überdachte Terrasse zusammen; Sitz- und Stehplätze lassen sich mischen. Wir richten Firmenfeiern, Weihnachtsfeiern, Team-Events, Business-Dinner und private Feiern aus.</p>
   </div>
 
   <div class="faq-item">
@@ -525,12 +429,12 @@
 
   <div class="faq-item">
     <p class="faq-q">Welche Zahlungsmethoden werden akzeptiert?</p>
-    <p class="faq-a">Online zahlen Sie über Stripe per Kreditkarte, Apple Pay, Google Pay, Klarna oder SEPA-Lastschrift; Firmenkunden können über Billie auf Rechnung zahlen. Vor Ort im Restaurant akzeptieren wir Bargeld und Karte.</p>
+    <p class="faq-a">Online zahlen Sie über Stripe per Kreditkarte, Apple Pay, Google Pay, Klarna oder SEPA-Lastschrift; Firmenkunden können über Billie auf Rechnung zahlen.</p>
   </div>
 
   <div class="faq-item">
     <p class="faq-q">Gibt es einen Mindestbestellwert für Catering?</p>
-    <p class="faq-a">Der Mindestbestellwert für Catering-Lieferungen beträgt je einfache Strecke bis 1 km 50 €, bis 8 km 150 € und darüber 200 €. Für Events im Restaurant gibt es keinen Mindestbestellwert, jedoch empfehlen wir für eine exklusive Nutzung ab 20 Personen zu planen.</p>
+    <p class="faq-a">Der Mindestbestellwert für Catering-Lieferungen beträgt je einfache Strecke bis 1 km 50 €, bis 8 km 150 € und darüber 200 €. Für Event-Buchungen in der Eventlocation gilt dieser Mindestbestellwert nicht; die Mindestgästezahl hängt vom gewählten Event-Paket ab.</p>
   </div>
 </section>
 
@@ -548,14 +452,9 @@
     <strong>Website:</strong> <a href="https://www.events-storia.de">www.events-storia.de</a>
   </p>
   <p>
-    <strong>Öffnungszeiten:</strong><br>
-    Montag – Freitag: 09:00 – 01:00 Uhr<br>
-    Samstag – Sonntag: 12:00 – 01:00 Uhr
-  </p>
-  <p>
     <strong>Lieferzeiten:</strong><br>
-    Catering: Mo–Fr 09:00–20:00 Uhr, Wochenende auf Anfrage<br>
-    Pizza-Lieferung: 12:00–14:30 & 18:00–22:30 Uhr
+    Lieferung und Abholung täglich frühestens ab 11:00 Uhr; Lieferungen für Samstag und Sonntag bis Donnerstag 23:59 Uhr bestellen<br>
+    Pizza-Lieferung: 12:00–14:30 & 18:00–22:30 Uhr, Pizza-Abholung täglich 11:00–22:00 Uhr
   </p>
   <p><strong>Lage:</strong> Zentral in München Maxvorstadt, 5 Min. zum Königsplatz, 10 Min. zum Hauptbahnhof</p>
 </section>

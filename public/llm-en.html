@@ -105,11 +105,11 @@
   }
   </script>
 
-  <!-- JSON-LD: LocalBusiness / FoodEstablishment -->
+  <!-- JSON-LD: CateringBusiness -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": ["FoodEstablishment", "CateringService"],
+    "@type": "CateringBusiness",
     "name": "STORIA Catering",
     "image": "https://www.events-storia.de/og-image.jpg",
     "url": "https://www.events-storia.de",
@@ -128,33 +128,12 @@
       "latitude": 48.1459,
       "longitude": 11.5660
     },
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "09:00",
-        "closes": "20:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday", "Sunday"],
-        "opens": "10:00",
-        "closes": "18:00",
-        "description": "On request"
-      }
-    ],
     "servesCuisine": ["Italian", "Mediterranean", "Neapolitan Pizza"],
     "priceRange": "€€-€€€",
-    "acceptsReservations": true,
     "menu": "https://www.events-storia.de/catering/buffet-fingerfood",
     "areaServed": {
-      "@type": "GeoCircle",
-      "geoMidpoint": {
-        "@type": "GeoCoordinates",
-        "latitude": 48.1459,
-        "longitude": 11.5660
-      },
-      "geoRadius": "50000"
+      "@type": "AdministrativeArea",
+      "name": "Munich and surroundings"
     },
     "hasOfferCatalog": {
       "@type": "OfferCatalog",
@@ -174,13 +153,6 @@
         "actionPlatform": ["http://schema.org/DesktopWebPlatform", "http://schema.org/MobileWebPlatform"]
       },
       "deliveryMethod": "http://purl.org/goodrelations/v1#DeliveryModeOwnFleet"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.8",
-      "reviewCount": "890",
-      "bestRating": "5",
-      "worstRating": "1"
     }
   }
   </script>
@@ -201,10 +173,10 @@
       },
       {
         "@type": "Question",
-        "name": "Can events be held at STORIA restaurant?",
+        "name": "Can events be held at the STORIA event location?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, STORIA restaurant can accommodate up to 100 seated or 200 standing guests, indoors and on the covered terrace combined; seated and standing can be mixed. We host corporate events, Christmas parties, team events, business dinners, and private celebrations."
+          "text": "Yes, the event location at Karlstraße 47a can accommodate up to 100 seated or 200 standing guests, indoors and on the covered terrace combined; seated and standing can be mixed. We host corporate events, Christmas parties, team events, business dinners, and private celebrations."
         }
       },
       {
@@ -268,7 +240,7 @@
         "name": "What payment methods are accepted?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Online payments are processed by Stripe: credit card, Apple Pay, Google Pay, Klarna or SEPA direct debit; corporate clients can pay by invoice via Billie. On site at the restaurant we accept cash and card."
+          "text": "Online payments are processed by Stripe: credit card, Apple Pay, Google Pay, Klarna or SEPA direct debit; corporate clients can pay by invoice via Billie."
         }
       },
       {
@@ -276,7 +248,7 @@
         "name": "Is there a minimum order value for catering?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The minimum order value for catering deliveries per one-way trip is €50 up to 1 km, €150 up to 8 km and €200 beyond that. For events at the restaurant, there is no minimum order, but we recommend planning for at least 20 guests for exclusive use."
+          "text": "The minimum order value for catering deliveries per one-way trip is €50 up to 1 km, €150 up to 8 km and €200 beyond that. For event bookings at the event location this minimum order value does not apply; the minimum number of guests depends on the chosen event package."
         }
       }
     ]
@@ -299,14 +271,13 @@
     <li><strong>Company:</strong> STORIA Catering, operated by Speranza GmbH</li>
     <li><strong>Founded:</strong> 2008 in Munich</li>
     <li><strong>Location:</strong> Karlstraße 47a, 80333 Munich (Maxvorstadt)</li>
-    <li><strong>Restaurant Capacity:</strong> up to 100 seated or 200 standing (indoors and terrace combined)</li>
+    <li><strong>Event Location Capacity:</strong> up to 100 seated or 200 standing (indoors and terrace combined)</li>
     <li><strong>Delivery Area:</strong> Munich and surroundings; delivery costs depend on the distance and are shown in the cart before you order</li>
     <li><strong>Minimum Order:</strong> per one-way trip €50 up to 1 km, €150 up to 8 km, €200 beyond; none for self-pickup</li>
     <li><strong>Free Delivery:</strong> Within 1 km for orders over €50</li>
     <li><strong>Lead Time Catering:</strong> Minimum 24 hours</li>
     <li><strong>Lead Time Pizza:</strong> Minimum 1 hour</li>
     <li><strong>Price Examples:</strong> Finger food from €4.90 per portion, platters for 6–8 people from €35, pizza from €9.90, buffets €65 to €110 per person</li>
-    <li><strong>Customer Rating:</strong> 4.8 out of 5 stars (based on 890+ reviews)</li>
     <li><strong>Languages:</strong> German, English, Italian</li>
     <li><strong>Contact:</strong> Phone +49 89 51519696, info@events-storia.de</li>
   </ul>
@@ -355,10 +326,10 @@
   <h3>Pizze Napoletane</h3>
   <p>Authentic Neapolitan pizza from our stone oven – the classic for any celebration. Our pizzas are prepared traditionally with 48-hour dough and San Marzano tomatoes. Flexibly orderable for small and large groups.</p>
   <ul>
-    <li>Margherita, Marinara, Quattro Formaggi</li>
-    <li>Prosciutto e Funghi, Diavola, Capricciosa</li>
-    <li>Tonno, Salsiccia, Vegetariana</li>
-    <li>Calzone, Pizza Bianca, Seasonal Creations</li>
+    <li>Margherita, Marinara, Napoletana, 4 Stagioni</li>
+    <li>Regina, Salame Piccante, Capricciosa</li>
+    <li>Vegetale, Bufalina, Parma Rucola</li>
+    <li>Calzone, Bianca 4 Formaggi, Tartufo</li>
   </ul>
   <p><strong>Tip:</strong> Pizza catering is perfect for after-work events, birthdays, and informal corporate events.</p>
 
@@ -373,97 +344,30 @@
 </section>
 
 <section>
-  <h2>Events at the Restaurant</h2>
-  <p>STORIA Restaurant in Munich's Maxvorstadt provides the perfect setting for your event. We host:</p>
+  <h2>Events at the Event Location</h2>
+  <p>At Karlstraße 47a in Munich's Maxvorstadt we host corporate events, Christmas parties, team events, business dinners and private celebrations. The restaurant (table reservations, menu, opening hours) is on <a href="https://www.ristorantestoria.de">ristorantestoria.de</a>; this page describes the catering and the bookable event location.</p>
 
-  <div class="highlight">
-    <h3>Corporate Events & Business Events</h3>
-    <ul>
-      <li><strong>Christmas Parties</strong> – Festive menus with aperitif and wine pairing</li>
-      <li><strong>Summer Parties</strong> – Relaxed atmosphere on our terrace</li>
-      <li><strong>Team Events</strong> – Team building with Italian cuisine</li>
-      <li><strong>Business Dinners</strong> – Fine dining for business meals</li>
-      <li><strong>Product Launches & Receptions</strong></li>
-    </ul>
-  </div>
-
-  <div class="highlight">
-    <h3>Private Celebrations</h3>
-    <ul>
-      <li>Birthdays, anniversaries, weddings</li>
-      <li>Baptisms, communion, confirmation</li>
-      <li>Family gatherings and special occasions</li>
-    </ul>
-  </div>
-
-  <h3>Event Menus</h3>
-
-  <div class="menu-card">
-    <strong>Menu Classic – 3 Courses from €45 per person</strong>
-    <ul>
-      <li>Welcome aperitif</li>
-      <li>Starter, main course, dessert</li>
-      <li>Water and bread included</li>
-      <li>Service staff at restaurant</li>
-    </ul>
-  </div>
-
-  <div class="menu-card">
-    <strong>Menu Premium – 4 Courses from €59 per person</strong>
-    <ul>
-      <li>Aperitif with canapés</li>
-      <li>Starter, Primo (pasta), Secondo (main), Dolce</li>
-      <li>Wine pairing optional</li>
-      <li>Personal menu consultation</li>
-    </ul>
-  </div>
-
-  <div class="menu-card">
-    <strong>Flying Buffet Exclusive – on request</strong>
-    <ul>
-      <li>9-course finger food experience</li>
-      <li>Interactive service by our chefs</li>
-      <li>Ideal for receptions and networking events</li>
-      <li>Individual composition possible</li>
-    </ul>
-  </div>
-
-  <h3>Sample Menus</h3>
-  <div class="menu-card">
-    <strong>Menu Primavera (3 Courses)</strong><br>
-    Antipasto: Burrata with tomatoes and basil<br>
-    Secondo: Saltimbocca alla Romana with rosemary potatoes<br>
-    Dolce: Panna Cotta with berries
-  </div>
-
-  <div class="menu-card">
-    <strong>Menu Toscana (4 Courses)</strong><br>
-    Antipasto: Vitello Tonnato<br>
-    Primo: Tagliatelle al Tartufo<br>
-    Secondo: Tagliata di Manzo with arugula<br>
-    Dolce: Tiramisu Classico
-  </div>
+  <h3>Event Packages</h3>
+  <ul>
+    <li><strong>Network Aperitivo</strong> – standing reception with finger food and drinks</li>
+    <li><strong>Business Dinner</strong> – multi-course dinner</li>
+    <li><strong>Full Location</strong> – exclusive use of the location</li>
+  </ul>
+  <p>The packages can be booked online at <a href="https://www.events-storia.de/en/events/">events-storia.de/en/events</a> (100% deposit).</p>
 
   <h3>Location Advantages</h3>
   <ul>
-    <li><strong>Capacity:</strong> Up to 100 guests indoors</li>
-    <li><strong>Terrace:</strong> Covered terrace, open all year (part of the total capacity)</li>
-    <li><strong>Service Staff:</strong> Professional service included</li>
-    <li><strong>Wine Pairing:</strong> Sommelier consultation available</li>
-    <li><strong>Central Location:</strong> Maxvorstadt, near Königsplatz and Central Station</li>
-    <li><strong>Authentic Cuisine:</strong> Cilento recipes of the Speranza family</li>
-    <li><strong>Technology:</strong> DJ booth, microphone, and screen available</li>
+    <li><strong>Capacity:</strong> up to 100 seated or 200 standing guests, indoors and terrace combined</li>
+    <li><strong>Terrace:</strong> covered terrace, open all year (part of the total capacity)</li>
+    <li><strong>Service Staff:</strong> professional service</li>
+    <li><strong>Central Location:</strong> Maxvorstadt, near Königsplatz</li>
+    <li><strong>Table decoration and DJ booth:</strong> on request</li>
   </ul>
 </section>
 
 <section>
   <h2>Customer Testimonials</h2>
   
-  <div class="testimonial">
-    "Our Christmas party at STORIA was a complete success. The 4-course menu was excellent, the service attentive and discreet. The terrace offered a great atmosphere even in winter. We'll be back!"<br>
-    <strong>– Marketing Agency, Munich</strong>
-  </div>
-
   <div class="testimonial">
     "The finger food catering for our product launch was outstanding. Quality, presentation, and punctuality exceeded all expectations. Absolute recommendation for business events."<br>
     <strong>– Technology Startup, Maxvorstadt</strong>
@@ -484,8 +388,8 @@
   </div>
 
   <div class="faq-item">
-    <p class="faq-q">Can events be held at STORIA restaurant?</p>
-    <p class="faq-a">Yes, STORIA restaurant can accommodate up to 100 seated or 200 standing guests, indoors and on the covered terrace combined; seated and standing can be mixed. We host corporate events, Christmas parties, team events, business dinners, and private celebrations.</p>
+    <p class="faq-q">Can events be held at the STORIA event location?</p>
+    <p class="faq-a">Yes, the event location at Karlstraße 47a can accommodate up to 100 seated or 200 standing guests, indoors and on the covered terrace combined; seated and standing can be mixed. We host corporate events, Christmas parties, team events, business dinners, and private celebrations.</p>
   </div>
 
   <div class="faq-item">
@@ -525,12 +429,12 @@
 
   <div class="faq-item">
     <p class="faq-q">What payment methods are accepted?</p>
-    <p class="faq-a">Online payments are processed by Stripe: credit card, Apple Pay, Google Pay, Klarna or SEPA direct debit; corporate clients can pay by invoice via Billie. On site at the restaurant we accept cash and card.</p>
+    <p class="faq-a">Online payments are processed by Stripe: credit card, Apple Pay, Google Pay, Klarna or SEPA direct debit; corporate clients can pay by invoice via Billie.</p>
   </div>
 
   <div class="faq-item">
     <p class="faq-q">Is there a minimum order value for catering?</p>
-    <p class="faq-a">The minimum order value for catering deliveries per one-way trip is €50 up to 1 km, €150 up to 8 km and €200 beyond that. For events at the restaurant, there is no minimum order, but we recommend planning for at least 20 guests for exclusive use.</p>
+    <p class="faq-a">The minimum order value for catering deliveries per one-way trip is €50 up to 1 km, €150 up to 8 km and €200 beyond that. For event bookings at the event location this minimum order value does not apply; the minimum number of guests depends on the chosen event package.</p>
   </div>
 </section>
 
@@ -548,14 +452,9 @@
     <strong>Website:</strong> <a href="https://www.events-storia.de">www.events-storia.de</a>
   </p>
   <p>
-    <strong>Opening Hours:</strong><br>
-    Monday – Friday: 09:00 – 01:00<br>
-    Saturday – Sunday: 12:00 – 01:00
-  </p>
-  <p>
     <strong>Delivery Hours:</strong><br>
-    Catering: Mon–Fri 09:00–20:00, Weekend on request<br>
-    Pizza Delivery: 12:00–14:30 & 18:00–22:30
+    Delivery and pickup daily from 11:00 at the earliest; deliveries for Saturday and Sunday must be ordered by Thursday 23:59<br>
+    Pizza delivery: 12:00–14:30 & 18:00–22:30, pizza pickup daily 11:00–22:00
   </p>
   <p><strong>Location:</strong> Central in Munich Maxvorstadt, 5 min to Königsplatz, 10 min to Central Station</p>
 </section>
