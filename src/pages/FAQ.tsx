@@ -169,8 +169,8 @@ const faqCategories: FAQCategory[] = [
         answer: "Ja, Servicepersonal sowie Auf- und Abbau sind buchbar. Sie werden nach Stunden berechnet und stehen in Ihrem Angebot. Sprechen Sie uns bei der Bestellung darauf an."
       },
       {
-        question: "Stellen Sie Equipment wie Geschirr oder Wärmeplatten bereit?",
-        answer: "Auf Anfrage können wir Equipment wie Warmhalteplatten, Servierschalen oder Besteck bereitstellen. Diese werden separat berechnet. Standard-Catering wird in hochwertigen Einweg- oder Mehrwegbehältern geliefert."
+        question: "Stellen Sie Geschirr oder Warmhaltegeräte bereit?",
+        answer: "Catering liefern wir mit Mehrweggeschirr, das wir wieder abholen; die Reinigung ist im Preis enthalten. Pizza kommt in Einwegverpackung. Warmhaltegeräte (Chafing Dishes) können Sie im Warenkorb für 25 € je Stück zubuchen."
       },
       {
         question: "Holen Sie das Leihequipment wieder ab?",

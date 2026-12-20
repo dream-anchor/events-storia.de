@@ -320,7 +320,7 @@ export const en = {
       description: 'Pizza catering in Munich: authentic Neapolitan stone-oven pizza for corporate events, birthdays & events. STORIA – 25 varieties, delivered hot!',
       faqTitle: 'Frequently Asked Questions About Pizza Catering in Munich',
       faq: [
-        { question: 'How many pizza varieties does STORIA offer for catering?', answer: 'We offer over 25 varieties of Neapolitan pizza — from Margherita and Diavola to special creations with truffle, burrata or seasonal ingredients. All pizzas are baked in a stone oven.' },
+        { question: 'How many pizza varieties does STORIA offer for catering?', answer: 'We offer 25 varieties of Neapolitan pizza — from Margherita and Diavola to special creations with truffle, burrata or seasonal ingredients. All pizzas are baked in a stone oven.' },
         { question: 'Are the pizzas delivered hot?', answer: 'Yes, our pizzas are delivered in special thermal boxes and arrive hot and crispy. For larger events, we recommend our catering format with on-site warming.' },
         { question: 'Is there a minimum quantity for pizza catering?', answer: 'You can order pizza in the online shop with at least 1 hour\'s notice. For delivery, a minimum order value applies that depends on the distance (up to 1 km €50, up to 8 km €150, beyond that €200); there is none for self-pickup.' },
         { question: 'Do you deliver pizza for small orders too?', answer: 'Yes, you can also order individual pizzas via Lieferando and Wolt. Larger pizza orders we deliver directly through our online shop.' },
@@ -378,7 +378,7 @@ export const en = {
         { question: 'Set menu or buffet — what is better for a wedding?', answer: 'Both have advantages: a set menu is elegant and formal, a buffet offers more choice and flexibility. We are happy to advise what best suits your celebration.' },
         { question: 'Do you deliver to external wedding venues?', answer: 'Yes, we deliver to any venue in Munich and the surrounding area — whether castle, barn, garden or event location. Setup and service staff can be booked and are charged by the hour.' },
         { question: 'Are vegetarian or vegan wedding menus available?', answer: 'Yes, we create customised vegetarian and vegan menus — from antipasti to pasta to desserts. Every course can be adapted to your wishes.' },
-        { question: 'How far in advance should I book wedding catering?', answer: 'We recommend at least 3–6 months\' notice, especially for the peak season (May–October). The earlier the better — popular dates are quickly booked.' },
+        { question: 'How far in advance should I book wedding catering?', answer: 'In the online shop you order catering with at least 24 hours\' notice; weekend deliveries must be ordered by Thursday, 11:59 pm. For a wedding with many guests, it is best to inquire as early as possible so that we can confirm the date and quantities.' },
         { question: 'Is a tasting available beforehand?', answer: 'Yes, we offer tasting appointments where you can try your desired menu in advance. Arrange an appointment via our contact form.' },
         { question: 'Can you also deliver wedding cakes?', answer: 'We offer Italian dessert variations such as tiramisù cake, millefoglie or panna cotta cakes. For classic wedding cakes, we recommend specialised patisseries.' },
       ],
@@ -404,7 +404,7 @@ export const en = {
       faq: [
         { question: 'What is the difference between party service and catering?', answer: 'With party service you receive ready-made dishes for delivery or pickup — without staff. Catering additionally includes planning and, on request, setup and service staff, charged by the hour.' },
         { question: 'How much does party service cost?', answer: 'Finger food from €4.90 per portion, pizza from €9.90, platters for 6–8 people from €35 and our buffets €65 to €110 per person.' },
-        { question: 'Can I just order pizza?', answer: 'Yes, our pizza party is one of the most popular party service options: authentic Neapolitan stone-oven pizza in over 25 varieties.' },
+        { question: 'Can I just order pizza?', answer: 'Yes, our pizza party is one of the most popular party service options: authentic Neapolitan stone-oven pizza in 25 varieties.' },
         { question: 'Is self-pickup available?', answer: 'Yes, you can pick up at any time from our restaurant at Karlstraße 47a — this saves delivery costs.' },
         { question: 'How far in advance do I need to order?', answer: 'Catering in the online shop requires at least 24 hours\' notice; weekend deliveries must be ordered by Thursday, 11:59 pm. For large events we recommend 2–4 weeks\' notice.' },
         { question: 'Do you deliver on weekends?', answer: 'Yes, we deliver on Saturdays and Sundays too. Weekend orders should be placed by Thursday.' },

@@ -88,14 +88,14 @@ const PizzaCateringMuenchen = () => {
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
-                      Über 25 Sorten neapolitanische Pizza
+                      25 Sorten neapolitanische Pizza
                     </h2>
                     <p>
                       Unser{" "}
                       <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">
                         Pizza-Sortiment
                       </LocalizedLink>{" "}
-                      umfasst über 25 Sorten – von der klassischen Margherita über die feurige Diavola
+                      umfasst 25 Sorten – von der klassischen Margherita über die feurige Diavola
                       bis hin zu Gourmet-Varianten mit Trüffel, Burrata oder Parmaschinken. Jede Pizza
                       wird im Steinofen gebacken und mit handgezogenem Teig, San-Marzano-Tomaten und
                       Fior-di-Latte-Mozzarella zubereitet.
@@ -187,14 +187,14 @@ const PizzaCateringMuenchen = () => {
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
-                      Over 25 Varieties of Neapolitan Pizza
+                      25 Varieties of Neapolitan Pizza
                     </h2>
                     <p>
                       Our{" "}
                       <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">
                         pizza selection
                       </LocalizedLink>{" "}
-                      includes over 25 varieties – from classic Margherita to fiery Diavola to gourmet
+                      includes 25 varieties – from classic Margherita to fiery Diavola to gourmet
                       options with truffle, burrata or Parma ham. Every pizza is baked in a stone oven
                       with hand-pulled dough, San Marzano tomatoes and fior di latte mozzarella.
                     </p>
@@ -287,7 +287,7 @@ const PizzaCateringMuenchen = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
                 {[
                   { icon: Flame, title: language === "de" ? "Echter Steinofen" : "Real stone oven", desc: language === "de" ? "Jede Pizza wird bei über 450°C im Steinofen gebacken — wie in Neapel." : "Every pizza is baked at over 450°C in a stone oven — just like in Naples." },
-                  { icon: Pizza, title: language === "de" ? "25+ Sorten" : "25+ varieties", desc: language === "de" ? "Von Margherita über Diavola bis zu Gourmet-Varianten mit Trüffel und Burrata." : "From Margherita to Diavola to gourmet options with truffle and burrata." },
+                  { icon: Pizza, title: language === "de" ? "25 Sorten" : "25 varieties", desc: language === "de" ? "Von Margherita über Diavola bis zu Gourmet-Varianten mit Trüffel und Burrata." : "From Margherita to Diavola to gourmet options with truffle and burrata." },
                   { icon: Truck, title: language === "de" ? "Heiß geliefert" : "Delivered hot", desc: language === "de" ? "Spezielle Thermoboxen sorgen dafür, dass Ihre Pizza knusprig und heiß ankommt." : "Special thermal boxes ensure your pizza arrives crispy and hot." },
                   { icon: Clock, title: language === "de" ? "Auch kurzfristig" : "Also short notice", desc: language === "de" ? "Pizza mit mindestens 1 Stunde Vorlauf, Einzelbestellung auch über Lieferando & Wolt." : "Pizza with at least 1 hour's notice, individual orders also via Lieferando & Wolt." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung möglich" : "Self-pickup available", desc: language === "de" ? "Holen Sie Ihre Bestellung frisch aus dem Steinofen in der Karlstraße 47a ab." : "Pick up your order fresh from the stone oven at Karlstraße 47a." },

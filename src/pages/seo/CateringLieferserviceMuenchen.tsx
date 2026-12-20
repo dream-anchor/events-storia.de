@@ -105,7 +105,7 @@ const CateringLieferserviceMuenchen = () => {
                         <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">
                           <strong>Pizza Napoletana</strong>
                         </LocalizedLink>{" "}
-                        — Über 25 Sorten aus dem Steinofen
+                        — 25 Sorten aus dem Steinofen
                       </li>
                       <li>
                         <LocalizedLink to="catering.platters" className="underline hover:text-foreground transition-colors">
@@ -234,7 +234,7 @@ const CateringLieferserviceMuenchen = () => {
                         <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">
                           <strong>Pizza Napoletana</strong>
                         </LocalizedLink>{" "}
-                        — Over 25 varieties from the stone oven
+                        — 25 varieties from the stone oven
                       </li>
                       <li>
                         <LocalizedLink to="catering.platters" className="underline hover:text-foreground transition-colors">

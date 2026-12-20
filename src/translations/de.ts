@@ -320,7 +320,7 @@ export const de = {
       description: 'Pizza Catering in München: Echte neapolitanische Pizza aus dem Steinofen für Firmenfeiern, Geburtstage & Events. STORIA – 25 Sorten, heiß geliefert!',
       faqTitle: 'Häufige Fragen zu Pizza Catering in München',
       faq: [
-        { question: 'Wie viele Pizza-Sorten bietet STORIA für Catering an?', answer: 'Wir bieten über 25 Sorten neapolitanische Pizza an — von Margherita und Diavola bis hin zu besonderen Kreationen mit Trüffel, Burrata oder saisonalen Zutaten. Alle Pizzen werden im Steinofen gebacken.' },
+        { question: 'Wie viele Pizza-Sorten bietet STORIA für Catering an?', answer: 'Wir bieten 25 Sorten neapolitanische Pizza an — von Margherita und Diavola bis hin zu besonderen Kreationen mit Trüffel, Burrata oder saisonalen Zutaten. Alle Pizzen werden im Steinofen gebacken.' },
         { question: 'Werden die Pizzen heiß geliefert?', answer: 'Ja, unsere Pizzen werden in speziellen Thermoboxen geliefert und kommen heiß und knusprig bei Ihnen an. Für größere Events empfehlen wir unser Catering-Format mit Warmhaltung vor Ort.' },
         { question: 'Gibt es eine Mindestmenge für Pizza-Catering?', answer: 'Pizza bestellen Sie im Online-Shop mit mindestens 1 Stunde Vorlauf. Bei Lieferung gilt ein Mindestbestellwert, der von der Entfernung abhängt (bis 1 km 50 €, bis 8 km 150 €, darüber 200 €); bei Selbstabholung gibt es keinen.' },
         { question: 'Liefern Sie Pizza auch für kleine Bestellungen?', answer: 'Ja, über Lieferando und Wolt können Sie auch einzelne Pizzen bestellen. Größere Pizza-Bestellungen liefern wir direkt über unseren Online-Shop.' },
@@ -378,7 +378,7 @@ export const de = {
         { question: 'Menü oder Buffet — was ist besser für eine Hochzeit?', answer: 'Beides hat Vorteile: Ein gesetztes Menü ist elegant und feierlich, ein Buffet bietet mehr Auswahl und Flexibilität. Wir beraten Sie gerne, was am besten zu Ihrer Feier passt.' },
         { question: 'Liefern Sie auch an externe Hochzeits-Locations?', answer: 'Ja, wir liefern an jede Location in München und Umgebung — ob Schloss, Scheune, Garten oder Eventlocation. Aufbau und Servicepersonal sind buchbar und werden nach Stunden berechnet.' },
         { question: 'Gibt es vegetarische oder vegane Hochzeitsmenüs?', answer: 'Ja, wir stellen individuelle vegetarische und vegane Menüs zusammen — von Antipasti über Pasta bis zu Desserts. Jeder Gang kann an Ihre Wünsche angepasst werden.' },
-        { question: 'Wie weit im Voraus sollte ich Hochzeits-Catering buchen?', answer: 'Wir empfehlen mindestens 3–6 Monate Vorlauf, besonders für die Hauptsaison (Mai–Oktober). Je früher, desto besser — beliebte Termine sind schnell vergeben.' },
+        { question: 'Wie weit im Voraus sollte ich Hochzeits-Catering buchen?', answer: 'Im Online-Shop bestellen Sie Catering mit mindestens 24 Stunden Vorlauf; Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Für eine Hochzeit mit vielen Gästen fragen Sie am besten so früh wie möglich an, damit wir Termin und Mengen verbindlich klären.' },
         { question: 'Gibt es eine Verkostung vorab?', answer: 'Ja, wir bieten Verkostungstermine an, bei denen Sie Ihr Wunschmenü vorab probieren können. Vereinbaren Sie einen Termin über unser Kontaktformular.' },
         { question: 'Können Sie auch Hochzeitstorten liefern?', answer: 'Wir bieten italienische Dessert-Variationen wie Tiramisù-Torte, Millefoglie oder Panna-Cotta-Torten an. Klassische Hochzeitstorten empfehlen wir über spezialisierte Konditoreien.' },
       ],
@@ -404,7 +404,7 @@ export const de = {
       faq: [
         { question: 'Was ist der Unterschied zwischen Partyservice und Catering?', answer: 'Beim Partyservice erhalten Sie fertige Gerichte zur Lieferung oder Abholung — ohne Personal. Catering umfasst zusätzlich Planung sowie auf Wunsch Aufbau und Servicepersonal, die nach Stunden berechnet werden.' },
         { question: 'Was kostet der Partyservice?', answer: 'Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €, Platten für 6–8 Personen ab 35 € und unsere Buffets 65 bis 110 € pro Person.' },
-        { question: 'Kann ich auch nur Pizza bestellen?', answer: 'Ja, unsere Pizza-Party ist einer der beliebtesten Partyservice-Optionen: Echte neapolitanische Steinofen-Pizza in über 25 Sorten.' },
+        { question: 'Kann ich auch nur Pizza bestellen?', answer: 'Ja, unsere Pizza-Party ist einer der beliebtesten Partyservice-Optionen: Echte neapolitanische Steinofen-Pizza in 25 Sorten.' },
         { question: 'Ist Selbstabholung möglich?', answer: 'Ja, Sie können jederzeit in unserem Restaurant in der Karlstraße 47a abholen — das spart Lieferkosten.' },
         { question: 'Wie weit im Voraus muss ich bestellen?', answer: 'Catering im Online-Shop benötigt mindestens 24 Stunden Vorlauf; Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Für große Events empfehlen wir 2–4 Wochen Vorlauf.' },
         { question: 'Liefern Sie auch am Wochenende?', answer: 'Ja, wir liefern auch samstags und sonntags. Bestellungen für das Wochenende sollten bis Donnerstag eingehen.' },
