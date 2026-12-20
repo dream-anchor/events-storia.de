@@ -197,8 +197,8 @@ export const de = {
   seo: {
     // Main pages
     home: {
-      title: 'Italienisches Catering & Events München',
-      description: 'STORIA Catering München: Italienisches Fingerfood, Pizza, Buffets & Events. Frisch zubereitet aus der Maxvorstadt. Firmenfeiern, Weihnachtsfeiern, Business-Events. Jetzt anfragen!',
+      title: 'STORIA Catering bestellen – Lieferung in München & Umgebung',
+      description: 'STORIA Catering online bestellen: Italienisches Fingerfood, Pizza, Platten & Buffets mit Lieferung in München und Umgebung. Frisch aus der Maxvorstadt. Jetzt bestellen oder anfragen!',
     },
     contact: {
       title: 'Kontakt & Anfahrt – Catering München Maxvorstadt',
@@ -275,8 +275,8 @@ export const de = {
     },
     // SEO Landing Pages
     italienischesCatering: {
-      title: 'Italienisches Catering München – Fingerfood, Pizza & Buffets',
-      description: 'Italienisches Catering in München bestellen: Fingerfood, Pizza Napoletana, Antipasti-Platten & warme Buffets. STORIA – frisch aus der Maxvorstadt. Jetzt anfragen!',
+      title: 'Italienisches Catering bestellen – Lieferung | STORIA Catering',
+      description: 'Italienisches Catering bei STORIA online bestellen: Fingerfood, Pizza Napoletana, Antipasti-Platten & warme Gerichte mit Lieferung in München und Umgebung. Jetzt bestellen oder anfragen!',
       faqTitle: 'Häufige Fragen zu italienischem Catering in München',
       faq: [
         { question: 'Was kostet italienisches Catering in München?', answer: 'Die Kosten für italienisches Catering variieren je nach Menüauswahl, Personenzahl und Umfang des Services. Fingerfood gibt es ab 4,90 € je Portion, Platten für 6–8 Personen ab 35 €, unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },

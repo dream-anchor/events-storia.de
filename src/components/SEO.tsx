@@ -44,7 +44,9 @@ const SEO = ({
   const baseUrl = 'https://www.events-storia.de';
 
   const siteTitle = 'STORIA – Italienisches Catering & Events München';
-  const fullTitle = title ? (absoluteTitle ? title : `${title} | STORIA München`) : siteTitle;
+  // Suffix nur anhängen, wenn der Title die Marke nicht bereits enthält (sonst „… | STORIA | STORIA München“)
+  const hasBrand = !!title && /STORIA/i.test(title);
+  const fullTitle = title ? (absoluteTitle || hasBrand ? title : `${title} | STORIA München`) : siteTitle;
 
   const defaultDescription = language === 'de'
     ? 'STORIA Catering München: Italienisches Fingerfood, Pizza, Buffets & Events. Frisch zubereitet aus der Maxvorstadt. Firmenfeiern, Weihnachtsfeiern, Business-Events. Jetzt anfragen!'

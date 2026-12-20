@@ -197,8 +197,8 @@ export const en = {
   seo: {
     // Main pages
     home: {
-      title: 'Italian Catering & Events Munich',
-      description: 'STORIA Catering Munich: Italian finger food, pizza, buffets & events. Freshly prepared from Maxvorstadt. Corporate parties, Christmas parties, business events. Inquire now!',
+      title: 'Order STORIA Catering – Delivery in Munich & Surroundings',
+      description: 'Order STORIA Catering online: Italian finger food, pizza, platters & buffets delivered in Munich and surroundings. Freshly prepared in Maxvorstadt. Order now or request a quote!',
     },
     contact: {
       title: 'Contact & Directions – Catering Munich Maxvorstadt',
@@ -275,8 +275,8 @@ export const en = {
     },
     // SEO Landing Pages
     italienischesCatering: {
-      title: 'Italian Catering Munich – Finger Food, Pizza & Buffets',
-      description: 'Order Italian catering in Munich: finger food, Pizza Napoletana, antipasti platters & hot buffets. STORIA – freshly prepared from Maxvorstadt. Inquire now!',
+      title: 'Order Italian Catering Online – Delivery | STORIA Catering',
+      description: 'Order Italian catering from STORIA online: finger food, Pizza Napoletana, antipasti platters & hot dishes delivered in Munich and surroundings. Order now or request a quote!',
       faqTitle: 'Frequently Asked Questions About Italian Catering in Munich',
       faq: [
         { question: 'How much does Italian catering cost in Munich?', answer: 'Italian catering costs vary depending on menu selection, number of guests and scope of service. Finger food starts from €4.90 per portion, platters for 6–8 people from €35, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
