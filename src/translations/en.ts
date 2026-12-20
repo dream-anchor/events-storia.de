@@ -309,7 +309,7 @@ export const en = {
       faq: [
         { question: 'When should I book Christmas party catering?', answer: 'We recommend booking Christmas party catering at least 3–4 weeks in advance. Popular dates in December are quickly taken — the earlier you inquire, the better.' },
         { question: 'Are there special Christmas menus?', answer: 'Yes, we offer special festive menus for the Christmas season: from classic Italian Christmas dinner with fish and seafood to winter buffets with truffle, porcini mushrooms and more.' },
-        { question: 'Can the Christmas party also take place at the restaurant?', answer: 'Of course! Our Ristorante STORIA in Maxvorstadt accommodates up to 70 guests and can be decorated for Christmas. Ask about our event packages.' },
+        { question: 'Can the Christmas party also take place at the restaurant?', answer: 'Of course! Our Ristorante STORIA in Maxvorstadt accommodates up to 100 seated or 200 standing guests and can be decorated for Christmas. Ask about our event packages.' },
         { question: 'Do you offer vegetarian Christmas menus?', answer: 'Yes, we are happy to put together a fully vegetarian or mixed Christmas menu — with seasonal dishes like truffle risotto, parmigiana and winter antipasti.' },
         { question: 'How many guests can you cater for a Christmas party?', answer: 'We cater Christmas parties from 10 to 200+ guests — whether an intimate team dinner or a large corporate Christmas party with buffet.' },
         { question: 'Do you also offer a standing reception with mulled wine?', answer: 'Yes, we offer winter standing receptions with finger food, antipasti and optionally mulled wine or prosecco as a welcome drink.' },
