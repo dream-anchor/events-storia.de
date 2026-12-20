@@ -56,8 +56,13 @@ Kriterium ändert die Sitemap-Logik selbst.
       `~/Developer/Websites/ristorantestoria.de/prerender.js` übernehmen (KONZEPT § P9) —
       Daten **vor** dem Render holen, je Call try/catch mit Fallback, harter `process.exit()`.
       Beweis: Diff + Build grün.
-      ✓ _ausstehend_
-- [ ] **P9.2** **Blast-Radius-Prüfung — der eigentliche Beweis.** Nach dem Build alle 44
+      ✓ _offen, Stand 2026-12-20_ · PR #55 (86f75198, 12.12.2026) hat den festen 100-ms-Timeout
+      ersetzt: der Hook wartet jetzt auf ein gerendertes `<h1>` plus Helmet-Canonical (`data-rh`)
+      passend zum Pfad, danach 400 ms Beruhigung, Fallback nach 20 s. Das Muster „Daten **vor**
+      dem Render holen, je Call try/catch, harter `process.exit()`" aus ristorantestoria.de ist
+      **nicht** übernommen. Die Wirkung ist belegt (P9.2 bis P9.4 unten). Ob zusätzlich
+      Daten-vor-Render nötig ist, ist Antoines Entscheidung (Karte).
+- [x] **P9.2** **Blast-Radius-Prüfung — der eigentliche Beweis.** Nach dem Build alle 44
       Sitemap-URLs gegen den `index.html`-Fallback-Titel prüfen. Erwartung: 0 Treffer.
       ```bash
       FALLBACK="STORIA Catering &amp; Events – Italienisches Catering München | Fingerfood, Pizza, Buffets"
@@ -70,17 +75,33 @@ Kriterium ändert die Sitemap-Logik selbst.
       `/catering/buffet-platten/` + EN, `/catering/pizze-napoletane/` + EN, `/faq-catering-muenchen/`
       + EN, `/firmenfeier-catering-muenchen/` + EN, `/pizza-catering-muenchen/`).
       Beweis: Befehlsausgabe vorher/nachher.
-      ✓ _ausstehend_
-- [ ] **P9.3** Startseite trägt wieder ihr vollständiges Schema (aktuell nur ein `WebPage`-Block —
+      ✓ 2026-12-20 · Live-Abruf aller URLs der ausgelieferten Sitemap (jetzt **46** statt 44, je
+      `curl` mit User-Agent, 6 parallel): **0 von 46** tragen den Fallback-Titel (vorher 12 von 44).
+      Kein Titel leer, alle 46 abgerufen. Fallback-Titel auf `main` (`index.html`) unverändert
+      `STORIA Catering & Events – Italienisches Catering München | Fingerfood, Pizza, Buffets`,
+      Vergleich nach `&amp;`-Dekodierung. Nebenbefunde (kein Teil von P9): (1) `/impressum/` und
+      `/en/imprint/` haben denselben Titel `Impressum | STORIA München`, und `/en/imprint/` steht
+      in der Sitemap, obwohl sein Canonical auf `/impressum/` zeigt. (2) 20 von 46 Titeln sind
+      länger als 60 Zeichen (längster: `/en/corporate-event-catering-munich/`, 81).
+- [x] **P9.3** Startseite trägt wieder ihr vollständiges Schema (aktuell nur ein `WebPage`-Block —
       CateringBusiness/Organization/FAQ aus P0/P1 kommen im HTML nicht an).
       Beweis: JSON-LD-Typen der ausgelieferten Startseite vorher/nachher.
-      ✓ _ausstehend_
+      ✓ 2026-12-20 · Ausgelieferte Startseite `https://www.events-storia.de/`: 3 JSON-LD-Blöcke,
+      alle gültiges JSON. Enthalten: `WebPage`, `CateringBusiness`, `Organization`, `FAQPage`
+      (5 `Question`), `OfferCatalog`, `AggregateRating`, `PostalAddress` u. a. Vorher: nur
+      ein `WebPage`-Block.
 - [ ] **P9.4** `/catering/pizze-napoletane/` liefert wieder 25 Produkte mit Merchant-Feldern aus
       (`brand` genau einmal je `@id`, `hasMerchantReturnPolicy`/`shippingDetails`/`validFrom` in
       `offers` — die P0.2/P0.3-Fixes sind im Code, kommen aber nicht ins HTML).
       Danach in GSC die Validierung für „Feld `brand` doppelt" (25 Elemente) starten.
       Beweis: Produkt-`@id`-Zählung im ausgelieferten HTML + GSC-Validierung angestoßen.
-      ✓ _ausstehend_
+      ✓ _HTML-Teil 2026-12-20, GSC-Validierung offen_ · Ausgelieferte Seite
+      `/catering/pizze-napoletane/`: 27 JSON-LD-Blöcke, alle gültiges JSON, **25** `Product` mit
+      **25** verschiedenen `@id`; 25 mit `brand` (je Produkt ein `Brand`, keine `@id` doppelt),
+      25 mit `hasMerchantReturnPolicy`, 25 mit `shippingDetails`, 25 mit `validFrom` bzw.
+      `priceValidUntil`. Offen: in der Search Console die Validierung für „Feld `brand` doppelt"
+      starten. Der GSC-Konnektor war in dieser Session nicht erreichbar, das macht Antoine
+      oder eine Session mit GSC-Zugriff.
 
 ## P10 — Crawl-Discovery erzwingen
 
