@@ -105,6 +105,11 @@ Allow: /llm-de.html
 Allow: /llm-en.html
 Allow: /
 
+User-agent: Anthropic-AI
+Allow: /llm-de.html
+Allow: /llm-en.html
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /llm-de.html
 Allow: /llm-en.html
@@ -141,9 +146,6 @@ User-agent: cohere-ai
 Disallow: /
 
 User-agent: Ai2Bot
-Disallow: /
-
-User-agent: Anthropic-AI
 Disallow: /
 
 # =====================================================

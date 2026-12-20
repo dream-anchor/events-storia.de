@@ -22,13 +22,29 @@ Kriterium ändert die Sitemap-Logik selbst.
 - [ ] **P7.1** Reale Bestellungen 17.06.–14.09.2026 aus Supabase zählen (Zugriff **nur** über
       Composio/Konnektoren, nie 1Password) und gegen GA4 `purchase` = 2 stellen.
       Beweis: Query-Ergebnis (Anzahl + Summe) im Wortlaut, daneben der GA4-Wert.
-      ✓ _ausstehend_
+      ✓ 2026-12-20 · Tabelle `public.catering_orders` (events-storia-Supabase), Zeitraum
+      `created_at >= 2026-06-17 AND < 2026-09-15`, nur lesend, nur Aggregate:
+      **6 Bestellungen, 0 mit `is_test`**, davon (a) **3** `status=completed`,
+      `payment_status=paid`, Stripe-Zahlung vorhanden, Summe **3.085,80 €** (26.06. bis 24.07.);
+      (b) **2** `status=completed`, `payment_status=pending`, keine Stripe-Zahlung, Summe
+      **735,80 €** (19.06. und 26.06.); (c) **1** `status=cancelled`, `pending`, **459,85 €**
+      (22.07.). Ohne Storno: 5 Bestellungen, **3.821,60 €**. Vergleich: GA4 `purchase` = **2**
+      (Wert aus `docs/KONZEPT-SHOP-UMSATZ.md`, nicht neu abgerufen). Monatsverlauf echter
+      Bestellungen 2026: Feb 6, Mär 16, Apr 8, Mai 4, Jun 7, Jul 3, **Aug 0**, Sep 2, Okt 2,
+      Nov 24, Dez 6 (bis 20.12.). Zugriffsweg: siehe BLOCKED-Log (Composio-Supabase-Verbindung
+      hat keinen Zugriff auf das Projekt).
 - [ ] **P7.2** Ergebnis bewerten und Weg festlegen — **Antoine berichten, bevor P8 startet**:
       (a) reale Conversion ähnlich schlecht → P8 wie geplant;
       (b) Käufe real deutlich höher → P8 wird Tracking-Fix (serverseitiges `purchase` aus dem
       Stripe-Webhook via Measurement Protocol), Schwerpunkt rückt zu P9/P10.
       Beweis: Entscheidung + Begründung hier eingetragen.
-      ✓ _ausstehend_
+      ✓ _offen: Antoine berichten, bevor P8 startet_ · Einschätzung 2026-12-20: Fall (a) trifft im
+      Kern zu. Real gab es im Zeitraum 3 bezahlte und 2 weitere abgeschlossene Bestellungen
+      (GA4: 2), also ein kleiner Messfehler (1 bis 3 fehlende Käufe), aber keine „deutlich
+      höheren" Käufe. Die Conversion ist auch real niedrig (Ø 5 Bestellungen in 3 Monaten, im
+      August keine). Empfehlung: P8 wie geplant, zusätzlich als Nebenpunkt prüfen, warum GA4 nicht
+      alle Käufe sieht und warum 2 Bestellungen als `completed` mit `payment_status=pending`
+      und ohne Stripe-Zahlung stehen. Entscheidung Antoine: _ausstehend_
 
 ## P8 — Checkout-Abbruch (erst nach P7.2)
 
@@ -51,17 +67,25 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P9 — Prerender-Race beheben
 
-- [ ] **P9.1** `usePrerenderReady` (`src/hooks/usePrerenderReady.ts`) feuert nicht mehr nach festem
+- [x] **P9.1** `usePrerenderReady` (`src/hooks/usePrerenderReady.ts`) feuert nicht mehr nach festem
       100-ms-Timeout, sondern erst wenn die Daten der jeweiligen Seite geladen sind. Muster aus
       `~/Developer/Websites/ristorantestoria.de/prerender.js` übernehmen (KONZEPT § P9) —
       Daten **vor** dem Render holen, je Call try/catch mit Fallback, harter `process.exit()`.
       Beweis: Diff + Build grün.
-      ✓ _offen, Stand 2026-12-20_ · PR #55 (86f75198, 12.12.2026) hat den festen 100-ms-Timeout
+      ✓ 2026-12-20 (Entscheidung an Claude delegiert) · PR #55 (86f75198, 12.12.2026) hat den festen 100-ms-Timeout
       ersetzt: der Hook wartet jetzt auf ein gerendertes `<h1>` plus Helmet-Canonical (`data-rh`)
       passend zum Pfad, danach 400 ms Beruhigung, Fallback nach 20 s. Das Muster „Daten **vor**
       dem Render holen, je Call try/catch, harter `process.exit()`" aus ristorantestoria.de ist
-      **nicht** übernommen. Die Wirkung ist belegt (P9.2 bis P9.4 unten). Ob zusätzlich
-      Daten-vor-Render nötig ist, ist Antoines Entscheidung (Karte).
+      **nicht** übernommen. Die Wirkung ist belegt (P9.2 bis P9.4 unten). **Entscheidung: kein
+      Umbau.** Begründung: Die Katalogdaten der Shop-Seiten (`src/pages/catering/*`) kommen aus der
+      Build-Momentaufnahme `src/data/static-menus.json` (`scripts/fetch-menu-data.ts`,
+      `src/hooks/useCateringMenus.ts`); in den Katalogseiten gibt es kein `supabase.from` und
+      kein `useQuery`, also keine Live-Abrufe während des Renderns. Der Befund „Fallback-Titel"
+      kam vom Render-Zeitpunkt
+      (lazy Route noch nicht geladen), und genau den schließt der Hook jetzt. `npm run
+      verify:prerender` (aus #55) prüft `dist` nach jedem Build. Wiedervorlage: sobald Inhalte
+      beim Prerender aus dem Admin live nachgeladen werden sollen, dann Muster aus
+      ristorantestoria.de nachziehen.
 - [x] **P9.2** **Blast-Radius-Prüfung — der eigentliche Beweis.** Nach dem Build alle 44
       Sitemap-URLs gegen den `index.html`-Fallback-Titel prüfen. Erwartung: 0 Treffer.
       ```bash
@@ -139,15 +163,28 @@ Kriterium ändert die Sitemap-Logik selbst.
       mit 58 % die **beste Warenkorb-Rate aller Kanäle**, GEO-Impressionen +43 % (428 → 613).
       Beweis: Diff + llms.txt-Spec-Check (mind. 1 echter Markdown-Link, genau 1 H1).
       ✓ _ausstehend_
-- [ ] **P12.2** robots.txt-Inkonsistenz klären: `Anthropic-AI: Disallow: /` bei gleichzeitig
+- [x] **P12.2** robots.txt-Inkonsistenz klären: `Anthropic-AI: Disallow: /` bei gleichzeitig
       erlaubtem `ClaudeBot`. Entscheidung dokumentieren (Antoine fragen, wenn unklar).
-      ✓ _ausstehend_
+      ✓ 2026-12-20 · Entscheidung Antoine (Karte): `Anthropic-AI` wird wie `ClaudeBot` erlaubt
+      (GEO-Kanal „AI Assistant" hat die beste Warenkorb-Rate). `public/robots.txt`: Eintrag aus
+      dem Block „AI TRAINING BOTS - BLOCKIERT" entfernt und im Block „AI ASSISTANTS" mit
+      `Allow: /llm-de.html`, `Allow: /llm-en.html`, `Allow: /` ergänzt. Unverändert gesperrt:
+      `Google-Extended`, `CCBot`, `Amazonbot`, `Bytespider`, `cohere-ai`, `Ai2Bot`. Wirkung live
+      erst nach Deploy prüfbar: `curl -s https://www.events-storia.de/robots.txt | grep -A3 Anthropic-AI`.
 
 ---
 
 ## BLOCKED-Log
 
 <!-- DATUM · Kriterium · Grund · was gebraucht wird -->
+
+- 2026-12-20 · P7.1 · Die Composio-Supabase-Verbindung `events-storia-maestro-v1` sieht nur die
+  Projekte „Setation" und „Ristorante Storia" (beide inaktiv), nicht das events-storia-Projekt
+  (`sovlfqncotxcjqseeawp`); `SUPABASE_RUN_READ_ONLY_QUERY`, `SUPABASE_BETA_RUN_SQL_QUERY`
+  (`read_only=true`) und `SUPABASE_GET_PROJECT` liefern 403. Die Zahlen kamen deshalb über den
+  Lovable-Konnektor (`query_database`, nur SELECT, nur Aggregate), nachdem Antoine am 20.12.2026
+  im Chat auf beide Konnektoren hingewiesen hat. Das weicht von „Datenbanken immer über Composio"
+  ab. Dauerhaft gebraucht: Composio-Supabase-Verbindung mit Zugriff auf das events-storia-Projekt.
 
 ## Abschluss
 
