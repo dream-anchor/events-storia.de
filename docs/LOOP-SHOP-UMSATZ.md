@@ -158,11 +158,25 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P12 — GEO ausbauen (erst nach P9)
 
-- [ ] **P12.1** llms.txt-/llm-*.html-Struktur auf die Shop-Katalogseiten ausdehnen (Preise,
+- [x] **P12.1** llms.txt-/llm-*.html-Struktur auf die Shop-Katalogseiten ausdehnen (Preise,
       Mindestbestellwert, Liefergebiet, Vorlaufzeit als Fakten). Begründung: „AI Assistant" ist
       mit 58 % die **beste Warenkorb-Rate aller Kanäle**, GEO-Impressionen +43 % (428 → 613).
       Beweis: Diff + llms.txt-Spec-Check (mind. 1 echter Markdown-Link, genau 1 H1).
-      ✓ _ausstehend_
+      ✓ 2026-12-20 · `public/llms.txt` um den Abschnitt „Catering: Preise und Bestellbedingungen (Online-Shop)“
+      ergänzt, nur aus dem Stand nach PR #78 (`CateringPreiseMuenchen.tsx` Preistabelle,
+      `CateringLieferserviceMuenchen.tsx` Lieferbedingungen, `translations/de.ts` FAQ Mengen,
+      `static-menus.json`): Preise (Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €, Platten für 6–8 Personen ab 35 €,
+      Ofengerichte ab 72 €, Desserts ab 5,50 €, Buffets 65/85/110 € pro Person, Endpreise inkl. MwSt.), Mengen (viele
+      Fingerfood-Portionen/Desserts ab 4 Personen, Platten/Ofengerichte für 6–8), Mindestbestellwert (je einfache Strecke
+      bis 1 km 50 €, bis 8 km 150 €, darüber 200 €, Selbstabholung keiner), Liefergebiet München und Umgebung mit
+      Lieferkosten (bis 1 km kostenlos, 1–8 km 50 € je Fahrt, darüber +1,20 € je km), Vorlauf (Catering 24 Stunden,
+      Pizza 1 Stunde, Wochenende bis Donnerstag 23:59 Uhr), Aufbau/Service nicht inklusive, nach Stunden buchbar. Pizza
+      „25 Sorten“. Zusätzliche Markdown-Links auf `/catering-preise-muenchen/` und `/catering-lieferservice-muenchen/`.
+      Spec-Check: `grep -c '^# ' public/llms.txt` = 1; 17 Markdown-Links `[Text](URL)`; alle URLs absolut
+      `https://www.events-storia.de/...` und in `src/config/routes.ts` vorhanden (außer den beiden `llm-*.html`-Dateien in `public/`).
+      Die `llm-de/en.html` enthalten dieselben Fakten schon (Faktenblock, FAQ-JSON-LD), daher nicht erweitert.
+      Build grün, Lint unverändert 694 Probleme (591 Errors, 103 Warnings). Geändert: `public/llms.txt`.
+      Vorher: Abschnitt „Catering“ nur mit fünf Kategorienamen, keine Preise/Mindestbestellwert/Liefergebiet/Vorlauf.
 - [x] **P12.2** robots.txt-Inkonsistenz klären: `Anthropic-AI: Disallow: /` bei gleichzeitig
       erlaubtem `ClaudeBot`. Entscheidung dokumentieren (Antoine fragen, wenn unklar).
       ✓ 2026-12-20 · Entscheidung Antoine (Karte): `Anthropic-AI` wird wie `ClaudeBot` erlaubt
