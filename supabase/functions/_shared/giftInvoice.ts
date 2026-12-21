@@ -128,3 +128,41 @@ export async function ensureGiftInvoice(
     return { outcome: "failed", error: e instanceof Error ? e.message : String(e) };
   }
 }
+
+// ── create-lexoffice-invoice, Zweig gift_basket: Anfrage NUR aus der Datenbank ──────────────────────────────────────
+export type GiftInvoiceRequestResult =
+  | { ok: true; order: { id: string; order_number: string; customer_email: string; total_cents: number }; request: Record<string, unknown> }
+  | { ok: false; status: number; code: "not_found" | "not_online" | "test_order" | "not_paid" | "invoice_exists" | "no_vat_split"; error: string };
+
+/**
+ * Baut die Rechnungs-Anfrage einer Geschenkkorb-Bestellung ausschließlich aus gift_orders/gift_order_items.
+ * Sicherheitsregel (21.12.2026): Positionen, Mengen, Preise und Lieferkosten aus dem Request-Body werden NIE übernommen;
+ * wer orderId + E-Mail kennt, kann damit keine Rechnung mit fremden Beträgen erzeugen. Nur online bezahlte, echte
+ * Bestellungen ohne fertige Rechnung (ein `pending`-Anspruch von ensureGiftInvoice ist erlaubt).
+ */
+export async function loadGiftInvoiceRequest(supabase: Supa, orderId: string): Promise<GiftInvoiceRequestResult> {
+  const { data: o } = await supabase
+    .from("gift_orders")
+    .select("id, order_number, customer_name, customer_email, customer_phone, handover, catering_order_number, handover_date, handover_time, delivery_street, delivery_zip, delivery_city, distance_km, delivery_fee_cents, delivery_vat_rate, total_cents, gift_message, payment_method, is_test, paid_at, lexoffice_invoice_id")
+    .eq("id", orderId)
+    .maybeSingle();
+  if (!o) return { ok: false, status: 404, code: "not_found", error: "Bestellung nicht gefunden." };
+  if (o.payment_method !== "online") {
+    return { ok: false, status: 409, code: "not_online", error: "Vor Ort bezahlte Geschenkkorb-Bestellungen erhalten keine Rechnung." };
+  }
+  if (o.is_test) return { ok: false, status: 409, code: "test_order", error: "Testbestellung – es wird keine Rechnung erzeugt." };
+  if (!o.paid_at) return { ok: false, status: 409, code: "not_paid", error: "Die Bestellung ist noch nicht bezahlt – es wird keine Rechnung erzeugt." };
+  if (o.lexoffice_invoice_id && !String(o.lexoffice_invoice_id).startsWith("pending")) {
+    return { ok: false, status: 409, code: "invoice_exists", error: "Für diese Bestellung gibt es bereits eine Rechnung." };
+  }
+  const { data: items } = await supabase
+    .from("gift_order_items")
+    .select("basket_name, variant_label, qty, unit_price_cents, vat_split")
+    .eq("order_id", o.id)
+    .order("created_at");
+  const request = items && items.length ? buildGiftInvoiceRequest(o as GiftInvoiceOrder, items as GiftInvoiceItem[]) : null;
+  if (!request) {
+    return { ok: false, status: 409, code: "no_vat_split", error: "Positionen oder Steuer-Aufteilung fehlen – Rechnung bitte manuell klären." };
+  }
+  return { ok: true, order: { id: o.id, order_number: o.order_number, customer_email: o.customer_email, total_cents: o.total_cents }, request };
+}

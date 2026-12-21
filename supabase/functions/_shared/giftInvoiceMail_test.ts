@@ -71,3 +71,8 @@ Deno.test("Rechnungsmail: zweisprachig (Deutsch oben, Englisch darunter), Viele 
   assertEquals(m.html.split("Speranza GmbH").length - 1, 1); // Firmenzeile nur einmal
   assertEquals(giftInvoiceFilename("RE 2026/0412"), "STORIA_Rechnung_RE_2026_0412.pdf");
 });
+
+import { LOGO_URL } from "./giftInvoiceMail.ts";
+Deno.test("Rechnungsmail: Logo ist eine PNG-Datei (Outlook zeigt kein WebP)", () => {
+  assert(LOGO_URL.endsWith("/storia-logo.png"));
+});

@@ -5,6 +5,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { isEventPackageItem, packageInvoiceLines } from '../_shared/eventVatSplit.ts';
 import { cateringItemVatPercent } from '../_shared/vatRules.ts';
+import { loadGiftInvoiceRequest } from '../_shared/giftInvoice.ts';
 
 
 
@@ -154,7 +155,7 @@ serve(async (req) => {
   }
 
   try {
-    const body: InvoiceRequest = await req.json();
+    let body: InvoiceRequest = await req.json();
     
     // Initialize Supabase client for updating order and generating order number
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -179,21 +180,26 @@ serve(async (req) => {
     
     let existingOrder: { id: string; order_number?: string; booking_number?: string; customer_email: string; total_amount: number } | null = null;
     const isGiftOrder = body.orderType === 'gift_basket';
+    let giftRequest: InvoiceRequest | null = null;
 
     if (isGiftOrder) {
-      const { data: giftOrder } = await supabase
-        .from('gift_orders')
-        .select('id, order_number, customer_email, total_cents')
-        .eq('id', body.orderId)
-        .maybeSingle();
-      if (giftOrder) {
-        existingOrder = {
-          id: giftOrder.id,
-          order_number: giftOrder.order_number,
-          customer_email: giftOrder.customer_email,
-          total_amount: (giftOrder.total_cents || 0) / 100,
-        };
+      // Geschenkkorb: Positionen, Mengen, Preise und Lieferkosten kommen AUSSCHLIESSLICH aus der Datenbank
+      // (gift_orders + gift_order_items). Beträge aus dem Request-Body werden verworfen. Nur online bezahlte Bestellungen.
+      const gift = await loadGiftInvoiceRequest(supabase, body.orderId);
+      if (!gift.ok) {
+        logStep('Gift order rejected', { orderId: body.orderId, code: gift.code });
+        return new Response(
+          JSON.stringify({ success: false, code: gift.code, error: gift.error }),
+          { status: gift.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
       }
+      giftRequest = gift.request as unknown as InvoiceRequest;
+      existingOrder = {
+        id: gift.order.id,
+        order_number: gift.order.order_number,
+        customer_email: gift.order.customer_email,
+        total_amount: (gift.order.total_cents || 0) / 100,
+      };
     }
 
     if (!isGiftOrder && isEventBooking) {
@@ -246,6 +252,8 @@ serve(async (req) => {
     }
     
     logStep('Security: Order validated', { orderId: body.orderId, orderNumber: existingOrder.order_number });
+    // Geschenkkorb: ab hier gilt nur noch die aus der Datenbank gebaute Anfrage, nichts aus dem Request-Body.
+    if (giftRequest) body = giftRequest;
     // ============================================================
     
     // Determine document type: default to 'quotation' for unpaid orders

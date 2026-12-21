@@ -24,7 +24,8 @@ export const GIFT_INVOICE_MAIL_AUTO_FROM = "2026-12-21T19:30:20.000Z";
 export const GIFT_INVOICE_MAIL_MAX_ATTEMPTS = 3;
 
 const ARCHIVE = "info@events-storia.de";
-const LOGO_URL = "https://www.events-storia.de/storia-logo.webp";
+// PNG statt WebP: ältere Outlook-Versionen zeigen kein WebP an (public/storia-logo.png, 280 px breit für scharfe 140 px).
+export const LOGO_URL = "https://www.events-storia.de/storia-logo.png";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
