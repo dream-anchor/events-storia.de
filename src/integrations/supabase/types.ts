@@ -2920,6 +2920,8 @@ export type Database = {
           id: string
           internal_note: string | null
           invoice_attempts: number
+          invoice_email_attempts: number
+          invoice_email_sent_at: string | null
           is_test: boolean
           items_total_cents: number
           language: string
@@ -2973,6 +2975,8 @@ export type Database = {
           id?: string
           internal_note?: string | null
           invoice_attempts?: number
+          invoice_email_attempts?: number
+          invoice_email_sent_at?: string | null
           is_test?: boolean
           items_total_cents: number
           language?: string
@@ -3025,6 +3029,8 @@ export type Database = {
           id?: string
           internal_note?: string | null
           invoice_attempts?: number
+          invoice_email_attempts?: number
+          invoice_email_sent_at?: string | null
           is_test?: boolean
           items_total_cents?: number
           language?: string

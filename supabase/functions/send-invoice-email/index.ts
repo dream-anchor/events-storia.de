@@ -9,6 +9,7 @@ import {
 import { SEPARATOR_HTML, t, formatDateLong } from '../_shared/email-i18n.ts';
 import { sendEmailWithFallback } from '../_shared/email-sender.ts';
 import { getTenantConfig, tenantSender } from '../_shared/tenant.ts';
+import { fetchInvoicePdf, pdfToBase64 } from '../_shared/lexofficePdf.ts';
 
 const log = (step: string, details?: Record<string, unknown>) => {
   const d = details ? ` - ${JSON.stringify(details)}` : '';
@@ -282,41 +283,6 @@ async function fetchInvoiceAmounts(
   }
 }
 
-/** Fetch the invoice PDF from LexOffice (2-step: /invoices/:id/document → /files/:id). */
-async function fetchInvoicePdf(invoiceId: string, apiKey: string): Promise<Uint8Array | null> {
-
-  for (let i = 0; i < 5; i++) {
-    if (i > 0) await new Promise(r => setTimeout(r, 1500 * i));
-    try {
-      const docRes = await fetch(`https://api.lexoffice.io/v1/invoices/${invoiceId}/document`, {
-        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
-      });
-      if (docRes.status === 406) { log('PDF not ready', { attempt: i + 1 }); continue; }
-      if (!docRes.ok) { log('document endpoint failed', { status: docRes.status }); continue; }
-      const docData = await docRes.json();
-      const fileId = docData?.documentFileId;
-      if (!fileId) continue;
-      const fileRes = await fetch(`https://api.lexoffice.io/v1/files/${fileId}`, {
-        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/pdf' },
-      });
-      if (!fileRes.ok) { log('file endpoint failed', { status: fileRes.status }); continue; }
-      const buf = await fileRes.arrayBuffer();
-      return new Uint8Array(buf);
-    } catch (e) {
-      log('PDF fetch exception', { attempt: i + 1, err: String(e) });
-    }
-  }
-  return null;
-}
-
-function pdfToBase64(bytes: Uint8Array): string {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
-}
-
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
@@ -505,7 +471,7 @@ serve(async (req) => {
     const apiKey = Deno.env.get('LEXOFFICE_API_KEY');
     if (!apiKey) throw new Error('LEXOFFICE_API_KEY nicht konfiguriert');
     log('fetching invoice PDF', { lexofficeInvoiceId });
-    const pdf = await fetchInvoicePdf(lexofficeInvoiceId, apiKey);
+    const pdf = await fetchInvoicePdf(lexofficeInvoiceId, apiKey, { log });
     if (!pdf) throw new Error('Rechnungs-PDF konnte nicht von LexOffice geladen werden');
 
     const isTest = (inquiry as any).is_test === true;

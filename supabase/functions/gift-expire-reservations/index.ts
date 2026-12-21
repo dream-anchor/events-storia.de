@@ -13,6 +13,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { sendGiftMails } from "../_shared/giftMail.ts";
 import { confirmUrl, generateConfirmToken, hashConfirmToken } from "../_shared/giftConfirm.ts";
 import { ensureGiftInvoice, isStaleInvoiceClaim } from "../_shared/giftInvoice.ts";
+import { GIFT_INVOICE_MAIL_AUTO_FROM, GIFT_INVOICE_MAIL_MAX_ATTEMPTS, sendGiftInvoiceMail } from "../_shared/giftInvoiceMail.ts";
 import { stockConflictAlert } from "../_shared/giftHoldWindow.ts";
 import { sendGiftOperatorAlert } from "../_shared/giftAlert.ts";
 import { reportEdgeError } from "../_shared/reportError.ts";
@@ -43,7 +44,7 @@ serve(async (req) => {
     if (claimErr) return json({ error: "claim_failed" }, 500);
     if (claimed !== true) return json({ skipped: "too_soon" }, 429);
   }
-  const stats = { expired: 0, expiry_mails: 0, mail_retries: 0, optin_retries: 0, invoice_retries: 0, alerts: 0 };
+  const stats = { expired: 0, expiry_mails: 0, mail_retries: 0, optin_retries: 0, invoice_retries: 0, invoice_mails: 0, invoice_mail_failures: 0, alerts: 0 };
   const errors: string[] = [];
   const step = async (name: string, fn: () => Promise<void>) => {
     try { await fn(); } catch (e) {
@@ -151,17 +152,18 @@ serve(async (req) => {
     }
   });
 
-  // 3c) Rechnung nachholen (bezahlt, echt, ohne Rechnung bzw. mit verwaistem Anspruch)
+  // 3c) Rechnung nachholen (ONLINE bezahlt, echt, ohne Rechnung bzw. mit verwaistem Anspruch).
+  //     Vor Ort bezahlte Bestellungen bekommen nie eine Rechnung (Filter hier UND Abbruch in ensureGiftInvoice).
   await step("invoice-retry", async () => {
     const { data, error } = await supabase.from("gift_orders").select("*")
-      .in("status", ["paid", "ready", "handed_over"]).eq("is_test", false).lt("paid_at", cutoff).lt("invoice_attempts", MAX_ATTEMPTS)
+      .in("status", ["paid", "ready", "handed_over"]).eq("is_test", false).eq("payment_method", "online").lt("paid_at", cutoff).lt("invoice_attempts", MAX_ATTEMPTS)
       .gte("created_at", new Date(Date.now() - 30 * 86_400_000).toISOString()).limit(25);
     if (error) throw new Error(error.message);
     for (const o of data ?? []) {
       if (o.lexoffice_invoice_id && !isStaleInvoiceClaim(o.lexoffice_invoice_id)) continue; // Rechnung existiert / wird gerade erzeugt
       const res = await ensureGiftInvoice(supabase, o);
       if (res.outcome === "created") { stats.invoice_retries++; continue; }
-      if (res.outcome === "claimed_elsewhere") continue;
+      if (res.outcome === "claimed_elsewhere" || res.outcome === "not_online") continue;
       if (res.outcome === "no_vat_split") {
         // Retry sinnlos; der Webhook hat bereits alarmiert ("Rechnung manuell erstellen")
         await supabase.from("gift_orders").update({ invoice_attempts: MAX_ATTEMPTS }).eq("id", o.id);
@@ -173,6 +175,31 @@ serve(async (req) => {
         await supabase.from("gift_orders").update({ alert_sent_at: new Date().toISOString() }).eq("id", o.id);
         await alert(`Rechnung ${o.order_number} nach ${MAX_ATTEMPTS} Versuchen nicht erstellt`,
           `<p>${esc(res.error)}</p><p>Bitte die Rechnung für ${esc(o.order_number)} manuell in LexOffice erstellen.</p>`);
+      }
+    }
+  });
+
+  // 3d) Rechnungsmail nachholen: online bezahlt, echt, fertige Rechnung, noch nicht verschickt, höchstens 3 Fehlversuche.
+  //     NUR Zahlungen ab dem Stichtag (Altbestand wird nie automatisch angeschrieben; zusätzlich in sendGiftInvoiceMail geprüft).
+  //     Läuft nach 3c, eine dort gerade erzeugte Rechnung wird also im selben Lauf verschickt.
+  await step("invoice-mail-retry", async () => {
+    const { data, error } = await supabase.from("gift_orders").select("id, order_number")
+      .eq("payment_method", "online").eq("is_test", false)
+      .not("lexoffice_invoice_id", "is", null).not("lexoffice_invoice_id", "like", "pending%")
+      .is("invoice_email_sent_at", null).lt("invoice_email_attempts", GIFT_INVOICE_MAIL_MAX_ATTEMPTS)
+      .gte("paid_at", GIFT_INVOICE_MAIL_AUTO_FROM).lt("paid_at", cutoff)
+      .gte("paid_at", new Date(Date.now() - 7 * 86_400_000).toISOString())
+      .order("paid_at").limit(25);
+    if (error) throw new Error(error.message);
+    for (const o of data ?? []) {
+      const r = await sendGiftInvoiceMail(supabase, { id: o.id }, { auto: true });
+      if (r.status === "sent") { stats.invoice_mails++; continue; }
+      if (r.status !== "failed") continue; // gesperrt (z. B. parallel verschickt) oder nicht gefunden
+      stats.invoice_mail_failures++;
+      console.error("[GIFT-EXPIRE] invoice mail failed", o.order_number, r.message);
+      if (r.exhausted) {
+        await alert(`Rechnungsmail ${o.order_number} nach ${GIFT_INVOICE_MAIL_MAX_ATTEMPTS} Versuchen nicht zugestellt`,
+          `<p>${esc(r.message)}</p><p>Es gibt keinen weiteren automatischen Versuch. Bitte die Rechnung für ${esc(o.order_number)} von Hand an den Kunden schicken.</p>`);
       }
     }
   });

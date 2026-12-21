@@ -74,6 +74,7 @@ export function isStaleInvoiceClaim(v: string, nowMs = Date.now()): boolean {
 export type GiftInvoiceOutcome =
   | { outcome: "created" }
   | { outcome: "claimed_elsewhere" } // parallele Zustellung/Sweep bearbeitet es schon
+  | { outcome: "not_online" } // vor Ort bezahlt: nie eine Rechnung (dort gibt es eine Quittung)
   | { outcome: "no_vat_split" } // Steuer-Aufteilung fehlt: Retry sinnlos, manuell
   | { outcome: "failed"; error: string };
 
@@ -84,11 +85,14 @@ type Supa = any;
  * Fordert die LexOffice-Rechnung einer bezahlten Bestellung an. Anspruch mit Zeitstempel (`pending:<ms>`), damit parallele
  * Aufrufe keine zweite Rechnung erzeugen; ein Anspruch älter als GIFT_INVOICE_CLAIM_TTL_MS gilt als verwaist und wird
  * übernommen. Voraussetzung (vom Aufrufer): echte Bestellung (nicht is_test), bezahlt.
+ * Geschäftsregel (Inhaber, 21.12.2026): NUR online bezahlte Bestellungen bekommen eine Rechnung. Alles andere (vor Ort)
+ * bricht hier sofort ab, vor jedem Anspruch und vor jedem LexOffice-Aufruf.
  */
 export async function ensureGiftInvoice(
   supabase: Supa,
-  order: GiftInvoiceOrder & { lexoffice_invoice_id: string | null },
+  order: GiftInvoiceOrder & { lexoffice_invoice_id: string | null; payment_method?: string | null },
 ): Promise<GiftInvoiceOutcome> {
+  if (order.payment_method !== "online") return { outcome: "not_online" };
   if (order.lexoffice_invoice_id && !isStaleInvoiceClaim(order.lexoffice_invoice_id)) return { outcome: "claimed_elsewhere" };
 
   const claimToken = `pending:${Date.now()}`;

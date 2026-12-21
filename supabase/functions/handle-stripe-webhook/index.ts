@@ -8,6 +8,7 @@ import { buildVoucherPdf, generateVoucherCode } from '../_shared/voucher-pdf.ts'
 import { isGiftSessionMetadata } from '../_shared/giftWebhook.ts';
 import { sendGiftMails } from '../_shared/giftMail.ts';
 import { ensureGiftInvoice } from '../_shared/giftInvoice.ts';
+import { sendGiftInvoiceMail } from '../_shared/giftInvoiceMail.ts';
 import { asyncHoldExtensionUntil, computeExpectedMixedAmount, giftLinkedToCatering, isMixedAmountOk, shouldHandleGiftInCatering } from '../_shared/giftMixed.ts';
 import { markEventBookingPaid } from '../_shared/eventPayment.ts';
 import { shouldSplitOfferAsEventPackage } from '../_shared/eventVatSplit.ts';
@@ -374,6 +375,19 @@ async function handleGiftPayment(
     const inv = await ensureGiftInvoice(supabase, order);
     if (inv.outcome === "created") {
       logStep("Gift invoice created", { orderNumber: order.order_number });
+      // Rechnung per Mail an den Kunden (nur online, nur ab Stichtag; eigene Idempotenz). Fehlschlag rollt die Rechnung NICHT
+      // zurück: nur loggen, der Ablauf-Sweep (3d) versucht es erneut. Wenige PDF-Versuche, das PDF ist oft noch nicht bereit.
+      try {
+        const mail = await sendGiftInvoiceMail(supabase, { id: order.id }, { auto: true, pdfAttempts: 2 });
+        logStep("Gift invoice mail", { orderNumber: order.order_number, status: mail.status, detail: mail.status === "sent" ? mail.invoice_number : "message" in mail ? mail.message : undefined });
+        if (mail.status === "failed" && mail.exhausted) {
+          await sendOperatorAlert(`Geschenkkorb ${order.order_number}: Rechnungsmail nicht zugestellt`, `<p>${esc(mail.message)}</p><p>Es gibt keinen weiteren automatischen Versuch. Bitte die Rechnung von Hand an den Kunden schicken.</p>`);
+        }
+      } catch (e) {
+        logStep("Gift invoice mail failed (non-fatal, Sweep wiederholt)", { error: e instanceof Error ? e.message : String(e) });
+      }
+    } else if (inv.outcome === "not_online") {
+      logStep("Gift order not paid online, no invoice", { orderNumber: order.order_number });
     } else if (inv.outcome === "claimed_elsewhere") {
       logStep("Gift invoice already claimed/created, skipping", { orderNumber: order.order_number });
     } else if (inv.outcome === "no_vat_split") {

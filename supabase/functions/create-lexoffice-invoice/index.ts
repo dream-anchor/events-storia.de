@@ -594,7 +594,8 @@ serve(async (req) => {
     // Choose endpoint based on document type
     const endpoint = isInvoice ? 'invoices' : 'quotations';
     
-    // Use finalize=true to enable automatic email sending from LexOffice
+    // finalize=true stellt das Dokument fest (nicht mehr änderbar). LexOffice verschickt dabei KEINE Mail;
+    // der Mailversand an den Kunden läuft getrennt (z. B. send-invoice-email, Geschenkkorb: _shared/giftInvoiceMail.ts).
     logStep(`Creating Lexoffice ${documentType}...`, { endpoint });
     const documentResponse = await fetch(`https://api.lexoffice.io/v1/${endpoint}?finalize=true`, {
       method: 'POST',
@@ -668,7 +669,7 @@ serve(async (req) => {
         documentType,
         contactId,
         orderNumber, // Return the (potentially new) order number
-        message: `Lexoffice ${documentType} created and email sent to customer`
+        message: `Lexoffice ${documentType} created`
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );

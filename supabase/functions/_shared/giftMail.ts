@@ -15,7 +15,7 @@ import { CONFIRM_HOLD_MINUTES, safeShortName } from "./giftConfirm.ts";
 type Supa = any;
 export type GiftMailKind = "paid" | "reserved" | "expired" | "confirm";
 
-const FROM = "STORIA <info@events-storia.de>";
+export const FROM = "STORIA <info@events-storia.de>";
 const SITE = "https://www.events-storia.de";
 
 const esc = (s: unknown) =>
@@ -77,7 +77,7 @@ function itemsTable(items: ItemRow[], o: OrderRow, lang: Lang): string {
     <tr><td style="padding:8px;border-top:1px solid #ccc"><b>${lang === "de" ? "Gesamtsumme inkl. MwSt." : "Total incl. VAT"}</b></td><td style="padding:8px;border-top:1px solid #ccc;text-align:right"><b>${formatEuro(o.total_cents, lang)}</b></td></tr></table>${vat}`;
 }
 
-function wrap(body: string): string {
+export function wrap(body: string): string {
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;max-width:600px">${body}
   <p style="font-size:12px;color:#666;margin-top:24px">Speranza GmbH · STORIA · Karlstraße 47a · 80333 München · info@events-storia.de</p></div>`;
 }

@@ -120,6 +120,13 @@
       "when": 1797720533762,
       "tag": "0016_gift_expired_on_site_handover",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797881211919,
+      "tag": "0017_gift_orders_invoice_email",
+      "breakpoints": true
     }
   ]
 }
