@@ -1,6 +1,8 @@
 // Geschenkkorb: Rechnung (LexOffice-PDF) per Mail an den Kunden – Aufruf von Hand.
 // Nur mit Service-Role-Schlüssel oder als angemeldeter Admin (Rolle wird im Code geprüft, verify_jwt = false).
-// Eingabe: { order_id | order_number, dry_run? }. dry_run sendet und schreibt nichts.
+// Eingabe: { order_id | order_number, dry_run?, test_recipient? }. dry_run sendet und schreibt nichts.
+// test_recipient: Mail geht NUR an diese Adresse (nicht an den Kunden, kein BCC), Betreff "[TEST] …", es wird nichts in die
+// Datenbank geschrieben; die Sperre "bereits verschickt" gilt dabei nicht, alle übrigen Sperren schon.
 // Sperren (HTTP 409, deutsche Meldung): vor Ort bezahlt, Testbestellung, keine fertige Rechnung, bereits verschickt.
 // Der Stichtag der Automatik gilt hier bewusst NICHT (Einzel-Nachversand nach Freigabe des Inhabers).
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
@@ -13,6 +15,7 @@ const Body = z.object({
   order_id: z.string().uuid().optional(),
   order_number: z.string().trim().regex(/^GK-\d{2}-\d{3,8}$/, "Ungültige Bestellnummer").optional(),
   dry_run: z.boolean().optional().default(false),
+  test_recipient: z.string().trim().max(254).email("Ungültige Test-Adresse").optional(),
 }).refine((b) => !!b.order_id !== !!b.order_number, { message: "Genau eines von order_id oder order_number angeben." });
 
 function safeEqual(a: string, b: string): boolean {
@@ -47,10 +50,10 @@ serve(async (req) => {
   try { raw = await req.json(); } catch { return json({ error: "Ungültige Anfrage (kein JSON)." }, 400); }
   const parsed = Body.safeParse(raw);
   if (!parsed.success) return json({ error: "Ungültige Eingabe.", details: parsed.error.flatten() }, 400);
-  const { order_id, order_number, dry_run } = parsed.data;
+  const { order_id, order_number, dry_run, test_recipient } = parsed.data;
 
-  const r = await sendGiftInvoiceMail(supabase, order_id ? { id: order_id } : { order_number }, { dryRun: dry_run, auto: false });
-  console.log(`[SEND-GIFT-INVOICE-EMAIL] ${r.status}`, JSON.stringify({ order: "order_number" in r ? r.order_number : null, dry_run }));
+  const r = await sendGiftInvoiceMail(supabase, order_id ? { id: order_id } : { order_number }, { dryRun: dry_run, auto: false, testRecipient: test_recipient });
+  console.log(`[SEND-GIFT-INVOICE-EMAIL] ${r.status}`, JSON.stringify({ order: "order_number" in r ? r.order_number : null, dry_run, test: !!test_recipient }));
   switch (r.status) {
     case "sent": return json({ success: true, sent: true, ...r });
     case "dry_run": return json({ success: true, sent: false, dry_run: true, ...r });

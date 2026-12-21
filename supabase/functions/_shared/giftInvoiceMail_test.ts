@@ -76,3 +76,95 @@ import { LOGO_URL } from "./giftInvoiceMail.ts";
 Deno.test("Rechnungsmail: Logo ist eine PNG-Datei (Outlook zeigt kein WebP)", () => {
   assert(LOGO_URL.endsWith("/storia-logo.png"));
 });
+
+// ── Testversand (test_recipient) ─────────────────────────────────────────────────────────────────────────────────────
+import { sendGiftInvoiceMail, type GiftInvoiceMailDeps } from "./giftInvoiceMail.ts";
+import { memDb } from "./giftTestDb.ts";
+
+const KUNDE = "kundin@example.com", TESTER = "pruefung@example.com";
+function mailSetup(patch: Record<string, unknown> = {}, sendOk = true) {
+  const db = memDb({ gift_orders: [{
+    id: "o1", order_number: "GK-26-00020", customer_name: "Anna Test", customer_email: KUNDE, payment_method: "online", is_test: false,
+    paid_at: "2026-12-22T09:00:00Z", lexoffice_invoice_id: "86153448-aaaa-bbbb-cccc-000000000000", invoice_email_sent_at: null, invoice_email_attempts: 0, ...patch,
+  }] });
+  // deno-lint-ignore no-explicit-any
+  const mails: any[] = [];
+  const deps: GiftInvoiceMailDeps = {
+    apiKey: "lex-test",
+    fetchNumber: () => Promise.resolve("RE-2026-0412"),
+    fetchPdf: () => Promise.resolve(new Uint8Array([37, 80, 68, 70])),
+    send: (m) => { mails.push(m); return Promise.resolve(sendOk ? { success: true, provider: "resend" } : { success: false, provider: "ionos_smtp_fallback", resendError: "x", smtpError: "y" }) as ReturnType<GiftInvoiceMailDeps["send"]>; },
+  };
+  return { db, mails, deps, row: () => db.tables.gift_orders[0] };
+}
+
+Deno.test("Testversand: geht nur an die Testadresse (nicht an Kunde, kein BCC), Betreff [TEST], schreibt nichts in die Datenbank", async () => {
+  const t = mailSetup();
+  const r = await sendGiftInvoiceMail(t.db, { order_number: "GK-26-00020" }, { testRecipient: TESTER, deps: t.deps });
+  assertEquals(r.status, "sent");
+  if (r.status !== "sent") return;
+  assertEquals([r.recipient, r.bcc, r.test], [TESTER, null, true]);
+  assertEquals(t.mails.length, 1);
+  assertEquals(t.mails[0].to, TESTER);
+  assertEquals(t.mails[0].bcc, undefined);
+  assertEquals(t.mails[0].cc, undefined);
+  assert(t.mails[0].subject.startsWith("[TEST] Ihre Rechnung zur Geschenkkorb-Bestellung GK-26-00020"));
+  assert(!JSON.stringify([t.mails[0].to, t.mails[0].bcc, t.mails[0].cc]).includes(KUNDE));
+  assertEquals(t.mails[0].attachments[0].filename, "STORIA_Rechnung_RE-2026-0412.pdf");
+  assertEquals(t.db.writes, []); // kein einziger Schreibzugriff
+  assertEquals([t.row().invoice_email_sent_at, t.row().invoice_email_attempts], [null, 0]);
+});
+
+Deno.test("Testversand: Echtversand danach bleibt möglich (an Kunde mit BCC, setzt den Marker) und ist danach gesperrt", async () => {
+  const t = mailSetup();
+  await sendGiftInvoiceMail(t.db, { id: "o1" }, { testRecipient: TESTER, deps: t.deps });
+  await sendGiftInvoiceMail(t.db, { id: "o1" }, { testRecipient: TESTER, deps: t.deps }); // beliebig oft
+  const real = await sendGiftInvoiceMail(t.db, { id: "o1" }, { deps: t.deps });
+  assertEquals(real.status, "sent");
+  assertEquals(t.mails.length, 3);
+  assertEquals(t.mails[2].to, KUNDE);
+  assert(typeof t.mails[2].bcc === "string" && t.mails[2].bcc.length > 0);
+  assert(!t.mails[2].subject.startsWith("[TEST]"));
+  assert(typeof t.row().invoice_email_sent_at === "string");
+  const second = await sendGiftInvoiceMail(t.db, { id: "o1" }, { deps: t.deps });
+  assertEquals(second.status === "blocked" ? second.code : second.status, "already_sent");
+  assertEquals(t.mails.length, 3);
+});
+
+Deno.test("Testversand: 'bereits verschickt' gilt nicht, der Marker bleibt unverändert", async () => {
+  const sentAt = "2026-12-22T10:00:00.000Z";
+  const t = mailSetup({ invoice_email_sent_at: sentAt, invoice_email_attempts: 2 });
+  const r = await sendGiftInvoiceMail(t.db, { id: "o1" }, { testRecipient: TESTER, deps: t.deps });
+  assertEquals(r.status, "sent");
+  assertEquals(t.mails[0].to, TESTER);
+  assertEquals(t.db.writes, []);
+  assertEquals([t.row().invoice_email_sent_at, t.row().invoice_email_attempts], [sentAt, 2]);
+});
+
+Deno.test("Testversand: übrige Sperren gelten (vor Ort bezahlt, Testbestellung, keine fertige Rechnung)", async () => {
+  for (const [patch, code] of [
+    [{ payment_method: "on_site" }, "not_online"], [{ is_test: true }, "test_order"],
+    [{ lexoffice_invoice_id: null }, "no_invoice"], [{ lexoffice_invoice_id: "pending:1800000000000" }, "no_invoice"], [{ lexoffice_invoice_id: "pending:manual:lex-1" }, "no_invoice"],
+  ] as [Record<string, unknown>, string][]) {
+    const t = mailSetup(patch);
+    const r = await sendGiftInvoiceMail(t.db, { id: "o1" }, { testRecipient: TESTER, deps: t.deps });
+    assertEquals(r.status === "blocked" ? r.code : r.status, code);
+    assertEquals(t.mails.length, 0);
+    assertEquals(t.db.writes, []);
+  }
+});
+
+Deno.test("Testversand: Fehlschlag und dry_run schreiben ebenfalls nichts (auch nicht mit Automatik-Schalter)", async () => {
+  const t = mailSetup({}, false);
+  const r = await sendGiftInvoiceMail(t.db, { id: "o1" }, { testRecipient: TESTER, auto: true, deps: t.deps });
+  assertEquals(r.status, "failed");
+  assertEquals(t.db.writes, []);
+  const d = mailSetup();
+  const dry = await sendGiftInvoiceMail(d.db, { id: "o1" }, { testRecipient: TESTER, dryRun: true, deps: d.deps });
+  assertEquals(dry.status, "dry_run");
+  if (dry.status !== "dry_run") return;
+  assertEquals([dry.recipient, dry.bcc], [TESTER, null]);
+  assert(dry.subject.startsWith("[TEST] "));
+  assertEquals(d.mails.length, 0);
+  assertEquals(d.db.writes, []);
+});

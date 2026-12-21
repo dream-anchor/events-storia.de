@@ -108,8 +108,8 @@ export function buildGiftInvoiceMail(
 }
 
 export type GiftInvoiceMailResult =
-  | { status: "sent"; order_number: string; recipient: string; bcc: string; subject: string; invoice_number: string; pdf_bytes: number; provider: string }
-  | { status: "dry_run"; order_number: string; recipient: string; bcc: string; subject: string; invoice_number: string; filename: string; pdf_bytes: number }
+  | { status: "sent"; order_number: string; recipient: string; bcc: string | null; subject: string; invoice_number: string; pdf_bytes: number; provider: string; test: boolean }
+  | { status: "dry_run"; order_number: string; recipient: string; bcc: string | null; subject: string; invoice_number: string; filename: string; pdf_bytes: number; test: boolean }
   | { status: "blocked"; code: GiftInvoiceMailBlockCode; message: string; order_number: string }
   | { status: "not_found"; message: string }
   /** attempts/exhausted nur bei opts.auto: exhausted ist genau EINMAL true (beim Übergang auf den letzten Fehlversuch). */
@@ -122,6 +122,20 @@ export interface SendGiftInvoiceMailOptions {
   pdfAttempts?: number;
   /** Automatik (Webhook/Sweep): Stichtag + Versuchszähler gelten. Hand-Aufruf: false. */
   auto?: boolean;
+  /**
+   * Testversand (nur Hand-Aufruf): Mail geht AUSSCHLIESSLICH an diese Adresse (nicht an den Kunden, kein BCC), Betreff mit
+   * "[TEST] ". Es wird NICHTS in die Datenbank geschrieben (kein Versand-Marker, kein Versuchszähler). Die Sperre
+   * "bereits verschickt" gilt nicht, alle übrigen Sperren schon.
+   */
+  testRecipient?: string;
+  /** nur für Tests: Ersatz für Mailversand und LexOffice-Abruf */
+  deps?: Partial<GiftInvoiceMailDeps>;
+}
+export interface GiftInvoiceMailDeps {
+  send: typeof sendEmailWithFallback;
+  fetchNumber: typeof fetchInvoiceNumber;
+  fetchPdf: typeof fetchInvoicePdf;
+  apiKey: string | undefined;
 }
 
 const COLS = "id, order_number, customer_name, customer_email, payment_method, is_test, paid_at, lexoffice_invoice_id, invoice_email_sent_at, invoice_email_attempts";
@@ -138,12 +152,21 @@ export async function sendGiftInvoiceMail(
   if (!o) return { status: "not_found", message: "Bestellung nicht gefunden." };
   const order = o as GiftInvoiceMailOrder;
 
-  const block = giftInvoiceMailBlocker(order) ?? (opts.auto ? giftInvoiceMailAutoBlocker(order) : null);
+  const test = opts.testRecipient?.trim() || null;
+  const d: GiftInvoiceMailDeps = {
+    send: sendEmailWithFallback, fetchNumber: fetchInvoiceNumber, fetchPdf: fetchInvoicePdf,
+    apiKey: opts.deps?.apiKey ?? Deno.env.get("LEXOFFICE_API_KEY"), ...opts.deps,
+  };
+
+  // Testversand: "bereits verschickt" gilt nicht, Stichtag/Versuchszähler der Automatik ebenfalls nicht
+  const block = test
+    ? giftInvoiceMailBlocker({ ...order, invoice_email_sent_at: null })
+    : giftInvoiceMailBlocker(order) ?? (opts.auto ? giftInvoiceMailAutoBlocker(order) : null);
   if (block) return { status: "blocked", ...block, order_number: order.order_number };
 
   // Fehlversuch der Automatik zählen (bedingt auf den gelesenen Stand, damit parallele Läufe nicht doppelt zählen/alarmieren)
   const fail = async (message: string): Promise<GiftInvoiceMailResult> => {
-    if (!opts.auto || opts.dryRun) return { status: "failed", message, order_number: order.order_number };
+    if (!opts.auto || opts.dryRun || test) return { status: "failed", message, order_number: order.order_number };
     const next = (order.invoice_email_attempts ?? 0) + 1;
     const { data: counted } = await supabase.from("gift_orders").update({ invoice_email_attempts: next })
       .eq("id", order.id).eq("invoice_email_attempts", order.invoice_email_attempts ?? 0).select("id");
@@ -151,14 +174,14 @@ export async function sendGiftInvoiceMail(
     return { status: "failed", message, order_number: order.order_number, attempts: next, exhausted: mine && next >= GIFT_INVOICE_MAIL_MAX_ATTEMPTS };
   };
 
-  const apiKey = Deno.env.get("LEXOFFICE_API_KEY");
+  const apiKey = d.apiKey;
   if (!apiKey) return fail("LexOffice-Zugang ist nicht eingerichtet (LEXOFFICE_API_KEY fehlt).");
   const invoiceId = order.lexoffice_invoice_id!;
 
   // 1) Erst alles Versandfertige holen (kein Marker, solange nichts versandfertig ist)
-  const invoiceNumber = await fetchInvoiceNumber(invoiceId, apiKey);
+  const invoiceNumber = await d.fetchNumber(invoiceId, apiKey);
   if (!invoiceNumber) return fail("Die Rechnungsnummer konnte nicht aus LexOffice gelesen werden.");
-  const pdf = await fetchInvoicePdf(invoiceId, apiKey, {
+  const pdf = await d.fetchPdf(invoiceId, apiKey, {
     attempts: opts.pdfAttempts,
     log: (step, details) => console.log(`[GIFT-INVOICE-MAIL] ${step}${details ? ` - ${JSON.stringify(details)}` : ""}`),
   });
@@ -166,8 +189,21 @@ export async function sendGiftInvoiceMail(
 
   const mail = buildGiftInvoiceMail(order, invoiceNumber);
   const filename = giftInvoiceFilename(invoiceNumber);
-  const base = { order_number: order.order_number, recipient: order.customer_email, bcc: ARCHIVE, subject: mail.subject, invoice_number: invoiceNumber, pdf_bytes: pdf.length };
+  const subject = test ? `[TEST] ${mail.subject}` : mail.subject;
+  const attachments = () => [{ filename, contentBase64: pdfToBase64(pdf), contentType: "application/pdf" }];
+  const base = { order_number: order.order_number, recipient: test ?? order.customer_email, bcc: test ? null : ARCHIVE, subject, invoice_number: invoiceNumber, pdf_bytes: pdf.length, test: !!test };
   if (opts.dryRun) return { status: "dry_run", ...base, filename };
+
+  // Testversand: nur an die Testadresse, kein BCC, KEIN Datenbank-Schreibzugriff (weder Marker noch Zähler)
+  if (test) {
+    try {
+      const r = await d.send({ from: FROM, to: test, replyTo: ARCHIVE, subject, html: mail.html, attachments: attachments() });
+      if (!r.success) return { status: "failed", message: `Die Test-Rechnungsmail konnte nicht zugestellt werden (Hauptversand: ${r.resendError ?? "unbekannt"}; Ersatzversand: ${r.smtpError ?? "unbekannt"}).`, order_number: order.order_number };
+      return { status: "sent", ...base, provider: r.provider };
+    } catch (e) {
+      return { status: "failed", message: `Die Test-Rechnungsmail konnte nicht zugestellt werden: ${e instanceof Error ? e.message : String(e)}`, order_number: order.order_number };
+    }
+  }
 
   // 2) Als gesendet markieren (bedingt): nur EIN Aufruf gewinnt
   const { data: claimed, error: claimErr } = await supabase.from("gift_orders").update({ invoice_email_sent_at: new Date().toISOString() })
@@ -180,10 +216,9 @@ export async function sendGiftInvoiceMail(
   // 3) Versand; bei Fehlschlag Marker wieder leeren (späterer Versuch möglich)
   const release = () => supabase.from("gift_orders").update({ invoice_email_sent_at: null }).eq("id", order.id);
   try {
-    const r = await sendEmailWithFallback({
+    const r = await d.send({
       from: FROM, to: order.customer_email, bcc: ARCHIVE, replyTo: ARCHIVE,
-      subject: mail.subject, html: mail.html,
-      attachments: [{ filename, contentBase64: pdfToBase64(pdf), contentType: "application/pdf" }],
+      subject, html: mail.html, attachments: attachments(),
     });
     if (!r.success) {
       await release();

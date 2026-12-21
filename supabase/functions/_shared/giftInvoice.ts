@@ -61,16 +61,85 @@ export function buildGiftInvoiceRequest(o: GiftInvoiceOrder, items: GiftInvoiceI
   };
 }
 
-// ── Rechnung anfordern (Webhook UND Ablauf-Sweep) ───────────────────────────
+// ── Rechnungs-Sperre (Anspruch) ──────────────────────────────────────────────
+// gift_orders.lexoffice_invoice_id trägt während der Erzeugung eine Sperre:
+//   "pending:<ms>" bzw. "pending:<ms>:<zufall>"  laufender Anspruch; älter als 10 Min = verwaist, darf übernommen werden
+//   "pending:manual:<LexOffice-ID>"              Rechnung existiert in LexOffice, die ID ließ sich nicht speichern:
+//                                                wird NIE verwaist -> kein Sweep erzeugt eine zweite Rechnung (Handklärung)
 export const GIFT_INVOICE_CLAIM_TTL_MS = 10 * 60_000;
+export const GIFT_INVOICE_UNSAVED_PREFIX = "pending:manual:";
+/** Kopfzeile, mit der ensureGiftInvoice sein Sperr-Token an create-lexoffice-invoice übergibt. */
+export const GIFT_INVOICE_CLAIM_HEADER = "x-gift-invoice-claim";
+const CLAIM_RE = /^pending:(\d+)(?::[0-9a-f]+)?$/;
 
-/** true, wenn lexoffice_invoice_id nur ein verwaister Anspruch ist ("pending" ohne Zeit oder "pending:<ms>" älter als TTL). */
+/** true, wenn lexoffice_invoice_id nur ein verwaister Anspruch ist ("pending" ohne Zeit oder "pending:<ms>[:<zufall>]" älter als TTL). */
 export function isStaleInvoiceClaim(v: string, nowMs = Date.now()): boolean {
   if (v === "pending") return true;
-  const m = /^pending:(\d+)$/.exec(v);
+  const m = CLAIM_RE.exec(v);
   return !!m && nowMs - Number(m[1]) > GIFT_INVOICE_CLAIM_TTL_MS;
 }
+export function isInvoiceClaimToken(v: unknown): v is string {
+  return typeof v === "string" && CLAIM_RE.test(v);
+}
+export function newInvoiceClaimToken(nowMs = Date.now()): string {
+  // Bewusst nur der Zeitstempel: Eindeutigkeit kommt aus dem bedingten UPDATE (nur ein Aufruf gewinnt den gelesenen Stand).
+  return `pending:${nowMs}`;
+}
 
+// deno-lint-ignore no-explicit-any
+type Supa = any;
+
+/**
+ * Setzt bzw. bestätigt die Sperre atomar. Ohne `givenToken`: neue Sperre, nur wenn das Feld noch den gelesenen Stand hat
+ * (leer oder die gelesene, verwaiste Sperre). Mit `givenToken` (von ensureGiftInvoice übergeben): nur gültig, solange genau
+ * dieses Token noch im Feld steht. Rückgabe: das eigene Token oder null (jemand anderes hält die Sperre).
+ */
+export async function claimGiftInvoice(supabase: Supa, orderId: string, current: string | null, givenToken?: string): Promise<string | null> {
+  const token = givenToken ?? newInvoiceClaimToken();
+  let q = supabase.from("gift_orders").update({ lexoffice_invoice_id: token }).eq("id", orderId);
+  if (givenToken) q = q.eq("lexoffice_invoice_id", givenToken);
+  else q = current ? q.eq("lexoffice_invoice_id", current) : q.is("lexoffice_invoice_id", null);
+  const { data, error } = await q.select("id");
+  return !error && Array.isArray(data) && data.length > 0 ? token : null;
+}
+
+export function releaseGiftInvoiceClaim(supabase: Supa, orderId: string, token: string) {
+  return supabase.from("gift_orders").update({ lexoffice_invoice_id: null }).eq("id", orderId).eq("lexoffice_invoice_id", token);
+}
+
+/** Wandelt die eigene Sperre in eine dauerhafte um (wird nie verwaist). true, wenn sie jetzt dauerhaft ist. */
+export async function blockGiftInvoiceClaim(supabase: Supa, orderId: string, token: string, documentId: string): Promise<boolean> {
+  const marker = `${GIFT_INVOICE_UNSAVED_PREFIX}${documentId}`;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const { data, error } = await supabase.from("gift_orders").update({ lexoffice_invoice_id: marker })
+        .eq("id", orderId).eq("lexoffice_invoice_id", token).select("id");
+      if (!error) return Array.isArray(data) && data.length > 0;
+    } catch { /* nächster Versuch */ }
+  }
+  return false;
+}
+
+/**
+ * Speichert die fertige LexOffice-ID NUR, wenn die eigene Sperre noch im Feld steht. Schlägt das fehl (Fehler oder 0 Zeilen),
+ * wird die Sperre nicht freigegeben, sondern dauerhaft gemacht: Die Rechnung existiert bereits in LexOffice.
+ */
+export async function saveGiftInvoiceId(
+  supabase: Supa, orderId: string, token: string, documentId: string,
+): Promise<{ saved: true } | { saved: false; reason: string; blocked: boolean }> {
+  let reason: string;
+  try {
+    const { data, error } = await supabase.from("gift_orders").update({ lexoffice_invoice_id: documentId })
+      .eq("id", orderId).eq("lexoffice_invoice_id", token).select("id");
+    if (!error && Array.isArray(data) && data.length > 0) return { saved: true };
+    reason = error ? `Speichern fehlgeschlagen: ${error.message}` : "Die eigene Sperre stand nicht mehr im Feld (0 Zeilen geändert).";
+  } catch (e) {
+    reason = `Speichern fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  return { saved: false, reason, blocked: await blockGiftInvoiceClaim(supabase, orderId, token, documentId) };
+}
+
+// ── Rechnung anfordern (Webhook UND Ablauf-Sweep) ───────────────────────────
 export type GiftInvoiceOutcome =
   | { outcome: "created" }
   | { outcome: "claimed_elsewhere" } // parallele Zustellung/Sweep bearbeitet es schon
@@ -78,13 +147,11 @@ export type GiftInvoiceOutcome =
   | { outcome: "no_vat_split" } // Steuer-Aufteilung fehlt: Retry sinnlos, manuell
   | { outcome: "failed"; error: string };
 
-// deno-lint-ignore no-explicit-any
-type Supa = any;
-
 /**
- * Fordert die LexOffice-Rechnung einer bezahlten Bestellung an. Anspruch mit Zeitstempel (`pending:<ms>`), damit parallele
- * Aufrufe keine zweite Rechnung erzeugen; ein Anspruch älter als GIFT_INVOICE_CLAIM_TTL_MS gilt als verwaist und wird
- * übernommen. Voraussetzung (vom Aufrufer): echte Bestellung (nicht is_test), bezahlt.
+ * Fordert die LexOffice-Rechnung einer bezahlten Bestellung an. Setzt die Sperre und gibt ihr Token an
+ * create-lexoffice-invoice weiter (Kopfzeile x-gift-invoice-claim); dort wird die fertige ID nur unter diesem Token gespeichert.
+ * Eine Sperre älter als GIFT_INVOICE_CLAIM_TTL_MS gilt als verwaist und wird übernommen.
+ * Voraussetzung (vom Aufrufer): echte Bestellung (nicht is_test), bezahlt.
  * Geschäftsregel (Inhaber, 21.12.2026): NUR online bezahlte Bestellungen bekommen eine Rechnung. Alles andere (vor Ort)
  * bricht hier sofort ab, vor jedem Anspruch und vor jedem LexOffice-Aufruf.
  */
@@ -95,13 +162,11 @@ export async function ensureGiftInvoice(
   if (order.payment_method !== "online") return { outcome: "not_online" };
   if (order.lexoffice_invoice_id && !isStaleInvoiceClaim(order.lexoffice_invoice_id)) return { outcome: "claimed_elsewhere" };
 
-  const claimToken = `pending:${Date.now()}`;
-  let q = supabase.from("gift_orders").update({ lexoffice_invoice_id: claimToken }).eq("id", order.id);
-  q = order.lexoffice_invoice_id ? q.eq("lexoffice_invoice_id", order.lexoffice_invoice_id) : q.is("lexoffice_invoice_id", null);
-  const { data: claim } = await q.select("id");
-  if (!claim || claim.length === 0) return { outcome: "claimed_elsewhere" };
+  const claimToken = await claimGiftInvoice(supabase, order.id, order.lexoffice_invoice_id);
+  if (!claimToken) return { outcome: "claimed_elsewhere" };
 
-  const release = () => supabase.from("gift_orders").update({ lexoffice_invoice_id: null }).eq("id", order.id).eq("lexoffice_invoice_id", claimToken);
+  const release = () => releaseGiftInvoiceClaim(supabase, order.id, claimToken);
+  let keepClaim = false;
   try {
     const { data: items } = await supabase
       .from("gift_order_items")
@@ -115,32 +180,43 @@ export async function ensureGiftInvoice(
     }
     const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/create-lexoffice-invoice`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`, [GIFT_INVOICE_CLAIM_HEADER]: claimToken },
       body: JSON.stringify(request),
     });
     const result = await res.json().catch(() => ({}));
+    if (result?.code === "save_failed") {
+      // Rechnung existiert in LexOffice, nur die ID fehlt bei uns: Sperre NICHT freigeben (sonst zweite Rechnung im Sweep).
+      keepClaim = true;
+      if (result.documentId) await blockGiftInvoiceClaim(supabase, order.id, claimToken, String(result.documentId));
+    }
     if (!res.ok || result?.success === false || result?.skipped) {
       throw new Error(`create-lexoffice-invoice: ${res.status} ${JSON.stringify(result).slice(0, 300)}`);
     }
     return { outcome: "created" };
   } catch (e) {
-    await release();
+    if (!keepClaim) await release();
     return { outcome: "failed", error: e instanceof Error ? e.message : String(e) };
   }
 }
 
 // ── create-lexoffice-invoice, Zweig gift_basket: Anfrage NUR aus der Datenbank ──────────────────────────────────────
 export type GiftInvoiceRequestResult =
-  | { ok: true; order: { id: string; order_number: string; customer_email: string; total_cents: number }; request: Record<string, unknown> }
-  | { ok: false; status: number; code: "not_found" | "not_online" | "test_order" | "not_paid" | "invoice_exists" | "no_vat_split"; error: string };
+  | { ok: true; order: { id: string; order_number: string; customer_email: string; total_cents: number }; request: Record<string, unknown>; currentClaim: string | null }
+  | { ok: false; status: number; code: "not_found" | "not_online" | "test_order" | "not_paid" | "invoice_exists" | "invoice_in_progress" | "no_vat_split" | "total_mismatch"; error: string };
+
+const IN_PROGRESS = { ok: false as const, status: 409, code: "invoice_in_progress" as const, error: "Für diese Bestellung wird bereits eine Rechnung erzeugt oder ein früherer Versuch muss von Hand geklärt werden – es wird keine zweite Rechnung erstellt." };
 
 /**
  * Baut die Rechnungs-Anfrage einer Geschenkkorb-Bestellung ausschließlich aus gift_orders/gift_order_items.
- * Sicherheitsregel (21.12.2026): Positionen, Mengen, Preise und Lieferkosten aus dem Request-Body werden NIE übernommen;
- * wer orderId + E-Mail kennt, kann damit keine Rechnung mit fremden Beträgen erzeugen. Nur online bezahlte, echte
- * Bestellungen ohne fertige Rechnung (ein `pending`-Anspruch von ensureGiftInvoice ist erlaubt).
+ * Sicherheitsregel (21.12.2026): Positionen, Mengen, Preise und Lieferkosten aus dem Request-Body werden NIE übernommen.
+ * Nur online bezahlte, echte Bestellungen ohne fertige Rechnung. Eine FRISCHE Sperre wird nur durchgelassen, wenn der
+ * Aufrufer genau ihr Token mitbringt (`opts.claimToken`, von ensureGiftInvoice). Ohne Token: Feld leer oder Sperre verwaist.
+ * Betragsabgleich: Summe(Stückpreis × Menge) + Liefergebühr muss dem gespeicherten Gesamtbetrag entsprechen.
+ * Diese Funktion schreibt nichts; die Sperre setzt der Aufrufer danach mit claimGiftInvoice.
  */
-export async function loadGiftInvoiceRequest(supabase: Supa, orderId: string): Promise<GiftInvoiceRequestResult> {
+export async function loadGiftInvoiceRequest(
+  supabase: Supa, orderId: string, opts: { claimToken?: string; nowMs?: number } = {},
+): Promise<GiftInvoiceRequestResult> {
   const { data: o } = await supabase
     .from("gift_orders")
     .select("id, order_number, customer_name, customer_email, customer_phone, handover, catering_order_number, handover_date, handover_time, delivery_street, delivery_zip, delivery_city, distance_km, delivery_fee_cents, delivery_vat_rate, total_cents, gift_message, payment_method, is_test, paid_at, lexoffice_invoice_id")
@@ -152,17 +228,25 @@ export async function loadGiftInvoiceRequest(supabase: Supa, orderId: string): P
   }
   if (o.is_test) return { ok: false, status: 409, code: "test_order", error: "Testbestellung – es wird keine Rechnung erzeugt." };
   if (!o.paid_at) return { ok: false, status: 409, code: "not_paid", error: "Die Bestellung ist noch nicht bezahlt – es wird keine Rechnung erzeugt." };
-  if (o.lexoffice_invoice_id && !String(o.lexoffice_invoice_id).startsWith("pending")) {
+  const current: string | null = o.lexoffice_invoice_id ? String(o.lexoffice_invoice_id) : null;
+  if (current && !current.startsWith("pending")) {
     return { ok: false, status: 409, code: "invoice_exists", error: "Für diese Bestellung gibt es bereits eine Rechnung." };
   }
+  if (opts.claimToken ? current !== opts.claimToken : !!current && !isStaleInvoiceClaim(current, opts.nowMs)) return IN_PROGRESS;
+
   const { data: items } = await supabase
     .from("gift_order_items")
     .select("basket_name, variant_label, qty, unit_price_cents, vat_split")
     .eq("order_id", o.id)
     .order("created_at");
-  const request = items && items.length ? buildGiftInvoiceRequest(o as GiftInvoiceOrder, items as GiftInvoiceItem[]) : null;
+  const list = (items ?? []) as GiftInvoiceItem[];
+  const request = list.length ? buildGiftInvoiceRequest(o as GiftInvoiceOrder, list) : null;
   if (!request) {
     return { ok: false, status: 409, code: "no_vat_split", error: "Positionen oder Steuer-Aufteilung fehlen – Rechnung bitte manuell klären." };
   }
-  return { ok: true, order: { id: o.id, order_number: o.order_number, customer_email: o.customer_email, total_cents: o.total_cents }, request };
+  const sumCents = list.reduce((s, i) => s + Number(i.unit_price_cents) * Number(i.qty), 0) + Number(o.delivery_fee_cents ?? 0);
+  if (!Number.isInteger(sumCents) || sumCents !== Number(o.total_cents)) {
+    return { ok: false, status: 409, code: "total_mismatch", error: "Die Summe der Positionen samt Liefergebühr stimmt nicht mit dem Gesamtbetrag der Bestellung überein – es wird keine Rechnung erzeugt. Bitte die Bestellung prüfen." };
+  }
+  return { ok: true, order: { id: o.id, order_number: o.order_number, customer_email: o.customer_email, total_cents: o.total_cents }, request, currentClaim: current };
 }

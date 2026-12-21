@@ -5,7 +5,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { isEventPackageItem, packageInvoiceLines } from '../_shared/eventVatSplit.ts';
 import { cateringItemVatPercent } from '../_shared/vatRules.ts';
-import { loadGiftInvoiceRequest } from '../_shared/giftInvoice.ts';
+import { claimGiftInvoice, GIFT_INVOICE_CLAIM_HEADER, isInvoiceClaimToken, loadGiftInvoiceRequest, releaseGiftInvoiceClaim, saveGiftInvoiceId } from '../_shared/giftInvoice.ts';
+import { sendGiftOperatorAlert } from '../_shared/giftAlert.ts';
+import { checkServiceOrRole } from '../_shared/serviceOrRole.ts';
 
 
 
@@ -139,6 +141,17 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Zugriff: nur Service-Role-Schlüssel (Webhook, Sweep) oder angemeldete Mitarbeitende des Admin-Bereichs
+  // (verify_jwt = false, Prüfung hier im Code). Geschenkkorb-Rechnungen zusätzlich nur Service-Role/Admin (siehe unten).
+  const accessClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', { auth: { persistSession: false } });
+  const access = await checkServiceOrRole(req, accessClient, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', ['admin', 'staff']);
+  if (!access.ok) {
+    return new Response(
+      JSON.stringify({ success: false, error: access.error }),
+      { status: access.status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
   const lexofficeApiKey = Deno.env.get('LEXOFFICE_API_KEY');
   
   // Graceful degradation if API key not configured
@@ -153,6 +166,9 @@ serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
+
+  // Geschenkkorb: Freigabe der selbst gesetzten Sperre, solange in LexOffice noch nichts entstanden ist
+  let releaseOwnGiftClaim: (() => Promise<unknown>) | null = null;
 
   try {
     let body: InvoiceRequest = await req.json();
@@ -182,10 +198,27 @@ serve(async (req) => {
     const isGiftOrder = body.orderType === 'gift_basket';
     let giftRequest: InvoiceRequest | null = null;
 
+    // Sperr-Token von ensureGiftInvoice (Webhook/Sweep); ohne Token setzt diese Function die Sperre selbst.
+    const rawClaim = req.headers.get(GIFT_INVOICE_CLAIM_HEADER);
+    const givenGiftClaim: string | undefined = isGiftOrder && rawClaim ? rawClaim : undefined;
+    let giftCurrentClaim: string | null = null;
+
     if (isGiftOrder) {
+      if (access.via === 'staff') {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Geschenkkorb-Rechnungen dürfen nur Administratoren auslösen.' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      if (givenGiftClaim !== undefined && !isInvoiceClaimToken(givenGiftClaim)) {
+        return new Response(
+          JSON.stringify({ success: false, code: 'invalid_claim', error: 'Ungültiges Sperr-Token.' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       // Geschenkkorb: Positionen, Mengen, Preise und Lieferkosten kommen AUSSCHLIESSLICH aus der Datenbank
       // (gift_orders + gift_order_items). Beträge aus dem Request-Body werden verworfen. Nur online bezahlte Bestellungen.
-      const gift = await loadGiftInvoiceRequest(supabase, body.orderId);
+      const gift = await loadGiftInvoiceRequest(supabase, body.orderId, { claimToken: givenGiftClaim });
       if (!gift.ok) {
         logStep('Gift order rejected', { orderId: body.orderId, code: gift.code });
         return new Response(
@@ -194,6 +227,7 @@ serve(async (req) => {
         );
       }
       giftRequest = gift.request as unknown as InvoiceRequest;
+      giftCurrentClaim = gift.currentClaim;
       existingOrder = {
         id: gift.order.id,
         order_number: gift.order.order_number,
@@ -241,10 +275,8 @@ serve(async (req) => {
     
     // Verify email matches to prevent unauthorized document creation
     if (existingOrder.customer_email?.toLowerCase() !== body.customerEmail?.toLowerCase()) {
-      logStep('Security: Email mismatch', { 
-        orderEmail: existingOrder.customer_email, 
-        requestEmail: body.customerEmail 
-      });
+      // Keine E-Mail-Adressen ins Log
+      logStep('Security: Email mismatch', { orderId: body.orderId });
       return new Response(
         JSON.stringify({ error: 'Email mismatch' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -604,6 +636,25 @@ serve(async (req) => {
     
     // finalize=true stellt das Dokument fest (nicht mehr änderbar). LexOffice verschickt dabei KEINE Mail;
     // der Mailversand an den Kunden läuft getrennt (z. B. send-invoice-email, Geschenkkorb: _shared/giftInvoiceMail.ts).
+    // Geschenkkorb: Sperre atomar setzen bzw. das übergebene Token bestätigen, unmittelbar vor dem LexOffice-Aufruf.
+    // Nur EIN Aufruf kommt hier durch; alle anderen enden mit 409, ohne dass eine zweite Rechnung entsteht.
+    let giftClaim: string | null = null;
+    if (isGiftOrder) {
+      giftClaim = await claimGiftInvoice(supabase, body.orderId, giftCurrentClaim, givenGiftClaim);
+      if (!giftClaim) {
+        logStep('Gift order rejected', { orderId: body.orderId, code: 'invoice_in_progress' });
+        return new Response(
+          JSON.stringify({ success: false, code: 'invoice_in_progress', error: 'Für diese Bestellung wird bereits eine Rechnung erzeugt – es wird keine zweite Rechnung erstellt.' }),
+          { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      // Selbst gesetzte Sperre geben wir bei einem Fehlschlag wieder frei; eine übergebene verwaltet ensureGiftInvoice.
+      if (givenGiftClaim === undefined) {
+        const own = giftClaim;
+        releaseOwnGiftClaim = async () => { await releaseGiftInvoiceClaim(supabase, body.orderId, own); };
+      }
+    }
+
     logStep(`Creating Lexoffice ${documentType}...`, { endpoint });
     const documentResponse = await fetch(`https://api.lexoffice.io/v1/${endpoint}?finalize=true`, {
       method: 'POST',
@@ -621,6 +672,7 @@ serve(async (req) => {
         status: documentResponse.status, 
         error: errorText 
       });
+      if (releaseOwnGiftClaim) { try { await releaseOwnGiftClaim(); } catch { /* Sperre verwaist nach 10 Min */ } releaseOwnGiftClaim = null; }
       return new Response(
         JSON.stringify({ 
           success: false, 
@@ -637,27 +689,47 @@ serve(async (req) => {
     const documentData = await documentResponse.json();
     const documentId = documentData.id;
     logStep('Document created', { documentId, documentType });
+    releaseOwnGiftClaim = null; // ab jetzt existiert die Rechnung in LexOffice: Sperre nie mehr freigeben
+
+    // Geschenkkorb: ID nur unter der eigenen Sperre speichern. Gelingt das nicht, bleibt die Sperre dauerhaft bestehen
+    // (kein Sweep erzeugt eine zweite Rechnung), der Betrieb wird alarmiert und der Aufrufer bekommt success:false.
+    if (isGiftOrder && giftClaim) {
+      const saved = await saveGiftInvoiceId(supabase, body.orderId, giftClaim, documentId);
+      if (!saved.saved) {
+        logStep('Gift invoice id NOT saved', { orderId: body.orderId, documentId, reason: saved.reason, blocked: saved.blocked });
+        try {
+          await sendGiftOperatorAlert(supabase, `Rechnung ${orderNumber} in LexOffice erstellt, aber nicht gespeichert`,
+            `<p>Für die Geschenkkorb-Bestellung <b>${orderNumber}</b> wurde die LexOffice-Rechnung <b>${documentId}</b> erstellt, die Rechnungs-ID konnte aber nicht bei der Bestellung gespeichert werden.</p><p>${saved.reason}</p><p>Es wird <b>keine weitere Rechnung automatisch erzeugt</b>${saved.blocked ? '' : ' (bitte prüfen: die Sperre konnte nicht dauerhaft gesetzt werden)'}. Bitte die Rechnungs-ID von Hand bei der Bestellung eintragen; auch die Rechnungsmail an den Kunden geht erst danach raus.</p>`);
+          await supabase.from('gift_orders').update({ alert_sent_at: new Date().toISOString() }).eq('id', body.orderId);
+        } catch (alertErr) {
+          logStep('Gift invoice alert failed', { error: alertErr instanceof Error ? alertErr.message : String(alertErr) });
+        }
+        return new Response(
+          JSON.stringify({ success: false, code: 'save_failed', documentId, documentType, error: 'Die Rechnung wurde in LexOffice erstellt, konnte aber nicht bei der Bestellung gespeichert werden. Es wird keine zweite Rechnung erzeugt; bitte von Hand klären.' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+      logStep('Order updated with Lexoffice IDs', { table: 'gift_orders' });
+    }
 
     // Note: LexOffice Public API has no mark-as-paid endpoint.
     // Payment status is tracked locally in our database instead.
 
     // Step 5: Update order with Lexoffice IDs and document type
-    if (body.orderId) {
-      const updateData: Record<string, unknown> = isGiftOrder
-        ? { lexoffice_invoice_id: documentId }
-        : {
+    if (body.orderId && !isGiftOrder) {
+      const updateData: Record<string, unknown> = {
             lexoffice_invoice_id: documentId,
             lexoffice_contact_id: contactId,
             lexoffice_document_type: documentType
           };
       
       // If this is an invoice (paid), also update payment status
-      if (!isGiftOrder && isInvoice && body.isPaid) {
+      if (isInvoice && body.isPaid) {
         updateData.payment_status = 'paid';
       }
 
       // Update the correct table based on order type
-      const tableName = isGiftOrder ? 'gift_orders' : isEventBooking ? 'event_bookings' : 'catering_orders';
+      const tableName = isEventBooking ? 'event_bookings' : 'catering_orders';
       const { error: updateError } = await supabase
         .from(tableName)
         .update(updateData)
@@ -685,6 +757,7 @@ serve(async (req) => {
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     logStep('Error in create-lexoffice-invoice', { error: errorMessage });
+    if (releaseOwnGiftClaim) { try { await releaseOwnGiftClaim(); } catch { /* Sperre verwaist nach 10 Min */ } }
     return new Response(
       JSON.stringify({ 
         success: false, 
