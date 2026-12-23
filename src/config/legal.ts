@@ -4,5 +4,5 @@
  * und dem Stand in src/content/agb-2026-10.json übereinstimmen.
  */
 export const AGB_VERSION = 'AGB-2026-12';
-export const AGB_STAND = '9. Dezember 2026';
+export const AGB_STAND = '17. Dezember 2026';
 export const AGB_URL = 'https://www.events-storia.de/agb/';

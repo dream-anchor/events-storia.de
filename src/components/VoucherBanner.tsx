@@ -1,5 +1,6 @@
 import { ArrowRight, Gift } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { trackEvent } from "@/lib/analytics";
 import { LocalizedLink } from "@/components/LocalizedLink";
 
 /** Startseiten-Kachel für den Gutschein, direkt unter dem Geschenkkorb-Banner.
@@ -13,6 +14,7 @@ const VoucherBanner = () => {
       <div className="container mx-auto px-4">
         <LocalizedLink
           to="voucher"
+          onClick={() => trackEvent("voucher_click", { location: "startseite-kachel" })}
           className="group flex flex-col items-start gap-5 border border-border bg-secondary/40 px-5 py-7 transition-colors hover:bg-secondary/60 sm:flex-row sm:items-center sm:justify-between sm:px-8 md:px-12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <div className="flex items-start gap-4">

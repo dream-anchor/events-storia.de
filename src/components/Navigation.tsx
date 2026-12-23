@@ -1,3 +1,4 @@
+import { trackEvent } from "@/lib/analytics";
 import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, ChevronDown, ShoppingBag, Sparkles, ExternalLink } from "lucide-react";
@@ -175,7 +176,7 @@ const Navigation = () => {
                     <Link
                       key={item.path}
                       to={item.path!}
-                      onClick={() => setIsOpen(false)}
+                      onClick={() => { setIsOpen(false); if (item.path === getPath('voucher')) trackEvent("voucher_click", { location: "nav" }); }}
                       className={`px-4 py-3 text-sm font-medium tracking-wider rounded-lg transition-all duration-300 ${
                         location.pathname === item.path
                           ? "bg-primary-foreground/15"
@@ -285,6 +286,7 @@ const Navigation = () => {
                 <Link
                   key={item.path}
                   to={item.path!}
+                  onClick={() => { if (item.path === getPath('voucher')) trackEvent("voucher_click", { location: "nav" }); }}
                   className={`group whitespace-nowrap px-5 py-4 text-sm font-medium tracking-wider transition-all duration-300 relative`}
                 >
                   <span className="relative">
