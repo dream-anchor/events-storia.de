@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
 import SEO from "@/components/SEO";
+import { useLanguage } from "@/contexts/LanguageContext";
 import LegalDocument, { type LegalPart } from "@/components/legal/LegalDocument";
 import legalText from "@/content/legal/impressum.json";
 
@@ -13,12 +14,16 @@ const parts = legalText as LegalPart[];
 const PAGE_TITLE = "Impressum";
 
 const Impressum = () => {
+  const { language } = useLanguage();
   return (
     <>
       <SEO
-        title="Impressum"
-        description="Impressum der Speranza GmbH - Ristorante STORIA München. Rechtliche Angaben, Kontaktdaten und Firmendaten."
-        canonical="/impressum"
+        title={language === "en" ? "Imprint (Legal Notice)" : "Impressum"}
+        description={
+          language === "en"
+            ? "Legal notice of Speranza GmbH - Ristorante STORIA Munich. Company details and contact information (German legal text)."
+            : "Impressum der Speranza GmbH - Ristorante STORIA München. Rechtliche Angaben, Kontaktdaten und Firmendaten."
+        }
         noIndex={false}
       />
       <div className="min-h-screen bg-background">

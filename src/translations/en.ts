@@ -320,7 +320,7 @@ export const en = {
       description: 'Pizza catering in Munich: authentic Neapolitan stone-oven pizza for corporate events, birthdays & events. STORIA – 25 varieties, delivered hot!',
       faqTitle: 'Frequently Asked Questions About Pizza Catering in Munich',
       faq: [
-        { question: 'How many pizza varieties does STORIA offer for catering?', answer: 'We offer 25 varieties of Neapolitan pizza — from Margherita and Diavola to special creations with truffle, burrata or seasonal ingredients. All pizzas are baked in a stone oven.' },
+        { question: 'How many pizza varieties does STORIA offer for catering?', answer: 'We offer 25 varieties of Neapolitan pizza — from Margherita and Salame Piccante to special creations with truffle, stracciatella or bresaola. All pizzas are baked in a stone oven.' },
         { question: 'Are the pizzas delivered hot?', answer: 'Yes, our pizzas are delivered in special thermal boxes and arrive hot and crispy. For larger events, we recommend our catering format with on-site warming.' },
         { question: 'Is there a minimum quantity for pizza catering?', answer: 'You can order pizza in the online shop with at least 1 hour\'s notice. For delivery, a minimum order value applies that depends on the distance (up to 1 km €50, up to 8 km €150, beyond that €200); there is none for self-pickup.' },
         { question: 'Do you deliver pizza for small orders too?', answer: 'Yes, you can also order individual pizzas via Lieferando and Wolt. Larger pizza orders we deliver directly through our online shop.' },

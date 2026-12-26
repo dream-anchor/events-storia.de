@@ -320,7 +320,7 @@ export const de = {
       description: 'Pizza Catering in München: Echte neapolitanische Pizza aus dem Steinofen für Firmenfeiern, Geburtstage & Events. STORIA – 25 Sorten, heiß geliefert!',
       faqTitle: 'Häufige Fragen zu Pizza Catering in München',
       faq: [
-        { question: 'Wie viele Pizza-Sorten bietet STORIA für Catering an?', answer: 'Wir bieten 25 Sorten neapolitanische Pizza an — von Margherita und Diavola bis hin zu besonderen Kreationen mit Trüffel, Burrata oder saisonalen Zutaten. Alle Pizzen werden im Steinofen gebacken.' },
+        { question: 'Wie viele Pizza-Sorten bietet STORIA für Catering an?', answer: 'Wir bieten 25 Sorten neapolitanische Pizza an — von Margherita und Salame Piccante bis hin zu besonderen Kreationen mit Trüffel, Stracciatella oder Bresaola. Alle Pizzen werden im Steinofen gebacken.' },
         { question: 'Werden die Pizzen heiß geliefert?', answer: 'Ja, unsere Pizzen werden in speziellen Thermoboxen geliefert und kommen heiß und knusprig bei Ihnen an. Für größere Events empfehlen wir unser Catering-Format mit Warmhaltung vor Ort.' },
         { question: 'Gibt es eine Mindestmenge für Pizza-Catering?', answer: 'Pizza bestellen Sie im Online-Shop mit mindestens 1 Stunde Vorlauf. Bei Lieferung gilt ein Mindestbestellwert, der von der Entfernung abhängt (bis 1 km 50 €, bis 8 km 150 €, darüber 200 €); bei Selbstabholung gibt es keinen.' },
         { question: 'Liefern Sie Pizza auch für kleine Bestellungen?', answer: 'Ja, über Lieferando und Wolt können Sie auch einzelne Pizzen bestellen. Größere Pizza-Bestellungen liefern wir direkt über unseren Online-Shop.' },
