@@ -109,15 +109,6 @@ const StructuredData = ({
     smokingAllowed: false,
   };
 
-  // Updated AggregateRating with current review data
-  const aggregateRating = {
-    '@type': 'AggregateRating',
-    ratingValue: '4.8',
-    reviewCount: '890',
-    bestRating: '5',
-    worstRating: '1',
-  };
-
   const restaurantSchema = {
     '@context': 'https://schema.org',
     '@type': 'Restaurant',
@@ -138,7 +129,6 @@ const StructuredData = ({
       { '@type': 'Person', name: 'Domenico Speranza', alternateName: 'Mimmo' },
       { '@type': 'Person', name: 'Nicola Speranza' },
     ],
-    aggregateRating,
     potentialAction: {
       '@type': 'OrderAction',
       target: {
@@ -266,7 +256,6 @@ const StructuredData = ({
         },
       },
     },
-    aggregateRating,
     servesCuisine: ['Italian', 'Pizza Napoletana', 'Pasta', 'Mediterranean', 'Fingerfood'],
   };
 
@@ -280,7 +269,6 @@ const StructuredData = ({
       ? 'Italienisches Catering für Firmenfeiern, Weihnachtsfeiern und Events in München. Fingerfood, Pizza, Buffets – frisch zubereitet und flexibel geliefert. Kapazität: bis zu 200 Gäste.'
       : 'Italian catering for corporate parties, Christmas parties and events in Munich. Finger food, pizza, buffets – freshly prepared and flexibly delivered. Capacity: up to 200 guests.',
     servesCuisine: ['Italian', 'Pizza Napoletana', 'Pasta', 'Mediterranean', 'Fingerfood'],
-    aggregateRating,
     // Extended areaServed with specific Munich neighborhoods
     areaServed: [
       { '@type': 'City', name: 'München' },
@@ -541,7 +529,6 @@ const StructuredData = ({
         },
       },
     },
-    aggregateRating,
     ...(product.servingInfo && { additionalProperty: { '@type': 'PropertyValue', name: 'Serving Info', value: product.servingInfo } }),
   })) || [];
 
