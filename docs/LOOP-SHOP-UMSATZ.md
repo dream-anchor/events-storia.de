@@ -44,7 +44,8 @@ Kriterium ändert die Sitemap-Logik selbst.
       höheren" Käufe. Die Conversion ist auch real niedrig (Ø 5 Bestellungen in 3 Monaten, im
       August keine). Empfehlung: P8 wie geplant, zusätzlich als Nebenpunkt prüfen, warum GA4 nicht
       alle Käufe sieht und warum 2 Bestellungen als `completed` mit `payment_status=pending`
-      und ohne Stripe-Zahlung stehen. Entscheidung Antoine: _ausstehend_
+      und ohne Stripe-Zahlung stehen. Entscheidung Antoine: _P8 wie geplant starten_ (Karte, 2026-12-26, über Koordinations-Session). Nebenpunkte
+      (GA4 sieht nicht alle Käufe; 2 Bestellungen `completed` ohne Zahlung) bleiben offen, siehe P8.1.
 
 ## P8 — Checkout-Abbruch (erst nach P7.2)
 
@@ -52,7 +53,20 @@ Kriterium ändert die Sitemap-Logik selbst.
       (`funnel_step_view` 25 Events/4 Nutzer, `funnel_step_complete` 14/4, `funnel_drop` 6/4,
       `funnel_prefilled` 5/4) — welcher Schritt verliert die meisten Nutzer?
       Beweis: GA4-Auswertung je Schritt, benannter größter Abbruchpunkt.
-      ✓ _ausstehend_
+      ✓ _Zwischenstand 2026-12-26_ (GA4 `properties/516232242`, 20.09.–25.12.2026, Nutzer):
+      `add_to_cart` 48 (59 Sitzungen) → `begin_checkout` 49 (85 Sitzungen) → `purchase` 14.
+      Von 49 Nutzern, die den Checkout öffnen, kaufen 14 (29 %), 35 steigen aus. Desktop: 30 →
+      8 (27 %), mobil: 19 → 6 (32 %), also kein Geräteproblem. `begin_checkout` feuert bei jedem
+      Laden der Checkout-Seite mit Artikeln (`Checkout.tsx:334`), nicht erst nach Kontaktdaten.
+      `funnel_*`-Events (Jahr 2026): `funnel_step_view` 124/19 Nutzer, `funnel_step_complete`
+      57/11, `funnel_drop` 27/14, `funnel_prefilled` 22/15. **Diese Events werden im Repo
+      (`src/`) nirgends gesendet** (grep leer), kommen also aus einer anderen Quelle. Ein
+      Schritt-Vergleich ist ohne den Parameter „Schritt“ als Custom Dimension nicht möglich.
+      Auffällig: GA4 `purchase` 14 vs. rund 34 echte Bestellungen seit 20.09. (Sep 2, Okt 2,
+      Nov 24, Dez ca. 6): GA4 sieht etwa 40 %. Folge: die 29 % sind nach oben verzerrt, der echte
+      Abbruch ist kleiner. **Größter Abbruchpunkt noch nicht benannt.** Nächster Schritt: Quelle
+      der `funnel_*`-Events finden (Edge Function / Lovable-Komponente) und Schritt-Parameter
+      auslesen, bevor P8.2 etwas ändert.
 - [ ] **P8.2** Den **einen** größten Abbruchschritt beheben. Kein Blind-Umbau des Checkouts.
       Beweis: Diff + Build/Lint grün + Beschreibung, was der Nutzer jetzt anders erlebt.
       ✓ _ausstehend_
