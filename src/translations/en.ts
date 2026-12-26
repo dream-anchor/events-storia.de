@@ -316,7 +316,7 @@ export const en = {
       ],
     },
     pizzaCatering: {
-      title: 'Pizza Catering Munich – Neapolitan Pizza for Events',
+      title: 'Order Pizza Catering Munich – 25 Varieties | STORIA',
       description: 'Pizza catering in Munich: authentic Neapolitan stone-oven pizza for corporate events, birthdays & events. STORIA – 25 varieties, delivered hot!',
       faqTitle: 'Frequently Asked Questions About Pizza Catering in Munich',
       faq: [
@@ -412,8 +412,8 @@ export const en = {
       ],
     },
     lieferservice: {
-      title: 'Catering Delivery Service Munich | Pizza, Pasta & Buffets – STORIA',
-      description: 'Catering delivery service in Munich: pizza, pasta, finger food & buffets — freshly delivered. STORIA — Munich & surrounding areas. Order now!',
+      title: 'Catering Delivery Munich – Order Online | STORIA',
+      description: 'Catering delivery in Munich: order pizza, pasta, finger food & buffets online. Catering from 24 h notice, pizza from 1 h. Delivery in Munich & surroundings.',
       faqTitle: 'Frequently Asked Questions About Delivery Service',
       faq: [
         { question: 'What area do you deliver to?', answer: 'We deliver in Munich and the surrounding area, including Messe München/Riem, Grünwald, Pullach and other municipalities. Delivery costs depend on the distance and are shown in the cart before you order.' },

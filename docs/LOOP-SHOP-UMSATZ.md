@@ -129,32 +129,59 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P10 — Crawl-Discovery erzwingen
 
-- [ ] **P10.1** Interne Verlinkung **aus den tatsächlich gecrawlten Seiten** auf die 33 nie
+- [x] **P10.1** Interne Verlinkung **aus den tatsächlich gecrawlten Seiten** auf die 33 nie
       gecrawlten URLs. Gecrawlt werden real nur: `/`, `/en/`,
       `/en/catering-delivery-service-munich/`, `/en/party-service-munich/`,
       `/catering-lieferservice-muenchen/`, `/en/trade-fair-catering-munich/`. Nur Links von dort
       haben eine Chance, Discovery-Budget zu erzeugen.
       Beweis: Diff + Build/Lint grün.
-      ✓ _ausstehend_
+      ✓ 2026-12-20 · Kein Code nötig, die Links stehen seit #77 (Footer) im HTML. Live-Abruf der
+      8 gecrawlten bzw. impressionsstarken Seiten (`/`, `/en/`, `/catering-lieferservice-muenchen/`,
+      `/en/party-service-munich/`, `/en/catering-delivery-service-munich/`,
+      `/en/trade-fair-catering-munich/`, `/en/catering-prices-munich/`, `/catering-preise-muenchen/`),
+      alle `href` gegen die 46 Sitemap-URLs: **46 von 46 verlinkt, 0 unverlinkt**, keine Seite
+      nur von der Startseite aus. Einschränkung: Die Links sind Footer-Links (seitenweit),
+      keine redaktionellen Links im Fließtext; ob Google sie höher gewichtet, zeigt erst P10.3.
 - [ ] **P10.2** `scripts/submit-indexnow.ts` scharf schalten (deckt Bing/Yandex ab, **nicht**
       Google) — vorhanden, bisher ungenutzt.
       Beweis: Script-Ausgabe.
-      ✓ _ausstehend_
+      ✓ _ausstehend, nach Deploy von PR #80_ (Entscheidung 20.12.2026: IndexNow + Google-Skript für
+      10 Seiten; Rechtstexte und Geschenkkörbe ausgenommen, das Skript wird deshalb mit
+      expliziten Pfaden aufgerufen, nicht ohne Argument).
 - [ ] **P10.3** Nach 14 Tagen erneut prüfen, ob sich „Zuletzt gecrawlt" der 33 URLs von
       `1970-01-01` bewegt hat. **Das ist der einzige belastbare Erfolgsnachweis für P10.**
       Beweis: GSC-Export oder `GOOGLE_SEARCH_CONSOLE_INSPECT_URL` für 4 Stichproben.
-      ✓ _ausstehend_
+      ✓ _ausstehend_ · **Ausgangslage 2026-12-20** (URL-Inspektion, Property
+      `https://www.events-storia.de/`, Sitemap 17.12. geladen: 46 eingereicht, 0 indexiert):
+      „URL ist Google nicht bekannt": `/italienisches-catering-muenchen/`,
+      `/weihnachtsfeier-catering-muenchen/`, `/partyservice-muenchen/`, `/buero-catering-muenchen/`,
+      `/fingerfood-catering-muenchen/`, `/catering/geschenkkoerbe/`.
+      „Gefunden – zurzeit nicht indexiert": `/firmenfeier-catering-muenchen/`,
+      `/geburtstag-catering-muenchen/`, `/pizza-catering-muenchen/`, `/messe-catering-muenchen/`,
+      `/faq-catering-muenchen/`, `/catering/buffet-fingerfood/`, `/gutschein/`.
+      „Gecrawlt – zurzeit nicht indexiert" (letzter Crawl 31.08.2026):
+      `/catering/buffet-platten/`. Prüftermin: ab 03.01.2027, gleiche 14 URLs.
 
 ## P11 — CTR auf Kauf-Suchanfragen (erst nach P9)
 
-- [ ] **P11.1** Title/Description der Transaktions-Landingpages auf Kaufabsicht ausrichten
+- [x] **P11.1** Title/Description der Transaktions-Landingpages auf Kaufabsicht ausrichten
       (Preis ab, Lieferzeit, Mindestbestellwert). Betroffene Suchanfragen mit Kaufabsicht,
       zusammen ~370 Impressionen bei **0 Klicks**: „cater food delivery" (97, Pos. 8,7),
       „lieferservice catering münchen" (63, Pos. 9,0), „catering liefern münchen" (22, Pos. 10,4),
       „party pizza bestellen münchen" (18, Pos. 11,4), „catering online bestellen münchen" (11).
       Titel-Limit < 60 Zeichen beachten.
       Beweis: Diff + Build/Lint grün.
-      ✓ _ausstehend_
+      ✓ 2026-12-26 · Startseite und `/italienisches-catering-muenchen/` waren schon in #79 auf
+      Bestell-Absicht umgestellt. Neu (`src/translations/de.ts`, `en.ts`, je Title + Description):
+      `/catering-lieferservice-muenchen/` „Lieferservice Catering München – online bestellen |
+      STORIA" (58 Zeichen, vorher 64), Description mit Vorlauf „Catering ab 24 h, Pizza ab 1 h"
+      (Beleg: `CateringLieferserviceMuenchen.tsx`, FAQ). `/pizza-catering-muenchen/` „Pizza Catering
+      München bestellen – 25 Sorten | STORIA" (53, vorher 74). EN: „Catering Delivery Munich –
+      Order Online | STORIA" (48) und „Order Pizza Catering Munich – 25 Varieties | STORIA" (51).
+      `/catering-preise-muenchen/` bleibt (Preis „ab 4,90 €" steht schon im Title).
+      `bun run build` grün (3m 30s), die vier neuen Titles im prerenderten `dist/*/index.html`
+      geprüft (OK), `bun run lint` 698 Probleme, keine Funde in den berührten Dateien.
+      Messung: Impressionen/Klicks der fünf Suchanfragen ab 03.01.2027 erneut ziehen.
 
 ## P12 — GEO ausbauen (erst nach P9)
 

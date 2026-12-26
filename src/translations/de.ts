@@ -316,7 +316,7 @@ export const de = {
       ],
     },
     pizzaCatering: {
-      title: 'Pizza Catering München – Neapolitanische Pizza für Events',
+      title: 'Pizza Catering München bestellen – 25 Sorten | STORIA',
       description: 'Pizza Catering in München: Echte neapolitanische Pizza aus dem Steinofen für Firmenfeiern, Geburtstage & Events. STORIA – 25 Sorten, heiß geliefert!',
       faqTitle: 'Häufige Fragen zu Pizza Catering in München',
       faq: [
@@ -412,8 +412,8 @@ export const de = {
       ],
     },
     lieferservice: {
-      title: 'Catering Lieferservice München | Pizza, Pasta & Buffets – STORIA',
-      description: 'Catering Lieferservice in München: Pizza, Pasta, Fingerfood & Buffets — frisch geliefert. STORIA — München & Umland. Jetzt bestellen!',
+      title: 'Lieferservice Catering München – online bestellen | STORIA',
+      description: 'Catering Lieferservice München: Pizza, Pasta, Fingerfood & Buffets online bestellen. Catering ab 24 h Vorlauf, Pizza ab 1 h. Lieferung in München & Umland.',
       faqTitle: 'Häufige Fragen zum Lieferservice',
       faq: [
         { question: 'In welchem Gebiet liefern Sie?', answer: 'Wir liefern in München und Umgebung, einschließlich Messe München/Riem, Grünwald, Pullach und weitere Gemeinden. Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt.' },
