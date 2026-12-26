@@ -49,35 +49,57 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P8 — Checkout-Abbruch (erst nach P7.2)
 
-- [ ] **P8.1** Diagnose vor Therapie: vorhandene Schritt-Instrumentierung auswerten
+- [x] **P8.1** Diagnose vor Therapie: vorhandene Schritt-Instrumentierung auswerten
       (`funnel_step_view` 25 Events/4 Nutzer, `funnel_step_complete` 14/4, `funnel_drop` 6/4,
       `funnel_prefilled` 5/4) — welcher Schritt verliert die meisten Nutzer?
       Beweis: GA4-Auswertung je Schritt, benannter größter Abbruchpunkt.
-      ✓ _Zwischenstand 2026-12-26_ (GA4 `properties/516232242`, 20.09.–25.12.2026, Nutzer):
+      ✓ 2026-12-26 (GA4 `properties/516232242`, 20.09.–25.12.2026, Nutzer):
       `add_to_cart` 48 (59 Sitzungen) → `begin_checkout` 49 (85 Sitzungen) → `purchase` 14.
       Von 49 Nutzern, die den Checkout öffnen, kaufen 14 (29 %), 35 steigen aus. Desktop: 30 →
       8 (27 %), mobil: 19 → 6 (32 %), also kein Geräteproblem. `begin_checkout` feuert bei jedem
       Laden der Checkout-Seite mit Artikeln (`Checkout.tsx:334`), nicht erst nach Kontaktdaten.
       `funnel_*`-Events (Jahr 2026): `funnel_step_view` 124/19 Nutzer, `funnel_step_complete`
-      57/11, `funnel_drop` 27/14, `funnel_prefilled` 22/15. **Diese Events werden im Repo
-      (`src/`) nirgends gesendet** (grep leer), kommen also aus einer anderen Quelle. Ein
-      Schritt-Vergleich ist ohne den Parameter „Schritt“ als Custom Dimension nicht möglich.
+      57/11, `funnel_drop` 27/14, `funnel_prefilled` 22/15. **Quelle gefunden (2026-12-26):** das
+      sind Events des alten mehrstufigen **Anfrage-Funnels** (`FunnelShell`, `src/pages/anfrage/funnel/`,
+      am 29.06.2026 entfernt, siehe Kommentar in `src/pages/anfrage/FunnelSlot.tsx`). Sie messen
+      **nicht** den Shop-Checkout und sind für P8 unbrauchbar. Der Shop-Checkout (`Checkout.tsx`)
+      hat keine Schritt-Instrumentierung, nur `begin_checkout` und `purchase`.
       Auffällig: GA4 `purchase` 14 vs. rund 34 echte Bestellungen seit 20.09. (Sep 2, Okt 2,
       Nov 24, Dez ca. 6): GA4 sieht etwa 40 %. Folge: die 29 % sind nach oben verzerrt, der echte
-      Abbruch ist kleiner. **Größter Abbruchpunkt noch nicht benannt.** Nächster Schritt: Quelle
-      der `funnel_*`-Events finden (Edge Function / Lovable-Komponente) und Schritt-Parameter
-      auslesen, bevor P8.2 etwas ändert.
+      Abbruch ist kleiner.
+      **Ergebnis:** größter messbarer Abbruchpunkt ist **Checkout geöffnet → Bestellung** (35 von
+      49 Nutzern). Eine feinere Aussage (welches Feld, welcher Schritt) ist mit den vorhandenen
+      Daten nicht möglich. Konsequenz für P8.2: zuerst die Messlücke schließen (Feld-/Fehler-Events
+      im Checkout, serverseitiges `purchase`), dann nach 14 Tagen Daten den einen Abbruch beheben.
+      Kein Blind-Umbau.
 - [ ] **P8.2** Den **einen** größten Abbruchschritt beheben. Kein Blind-Umbau des Checkouts.
       Beweis: Diff + Build/Lint grün + Beschreibung, was der Nutzer jetzt anders erlebt.
       ✓ _ausstehend_
-- [ ] **P8.3** Nebenbefund `remove_from_cart` (19 von 28 Warenkorb-Nutzern entfernen wieder etwas)
+- [x] **P8.3** Nebenbefund `remove_from_cart` (19 von 28 Warenkorb-Nutzern entfernen wieder etwas)
       prüfen: Preis-/Mengen-/Mindestbestellwert-Überraschung im Warenkorb?
       Beweis: Fund dokumentiert, Fix oder begründete Zurückstellung.
-      ✓ _ausstehend_
-- [ ] **P8.4** Kontaktformular: `form_start` 46 Nutzer → `generate_lead` 6 = 87 % Abbruch.
+      ✓ 2026-12-26 zurückgestellt, kein Fehler gefunden. `remove_from_cart` feuert bei jedem
+      Entfernen und auch beim Herunterzählen der Menge auf 0 (`CartContext.tsx:194`, über
+      `updateQuantity`). GA4 20.09.–25.12.: 79 Entfernen-Events (17 Nutzer) gegen 322
+      `add_to_cart` (48 Nutzer), also normales Korb-Zusammenstellen (jedes „+“ ist ein Add-Event).
+      Ein Hinweis auf Preis- oder Mindestbestellwert-Überraschung ergibt sich daraus nicht;
+      dafür bräuchte es den Grund beim Entfernen (nicht erfasst). Mit P8.2 mitmessen.
+- [x] **P8.4** Kontaktformular: `form_start` 46 Nutzer → `generate_lead` 6 = 87 % Abbruch.
       Ursache suchen (Pflichtfelder, Validierung, Turnstile/Captcha, Fehlermeldungen).
       Beweis: Fund + Fix oder begründete Zurückstellung.
-      ✓ _ausstehend_
+      ✓ 2026-12-26 **Messartefakt, kein Abbruchproblem.** (1) `form_start` ist das automatische
+      GA4-Ereignis („Erweiterte Messung“) und zählt jede erste Formular-Interaktion auf jeder
+      Seite, nicht nur das Kontaktformular. (2) Das Kontaktformular ist das MAESTRO-Widget (Shadow
+      DOM, `EventContactForm.tsx`); `generate_lead` kommt nur über `MaestroInquiryBridge.tsx` bei
+      `MAESTRO_INQUIRY_SUBMITTED`. (3) Echte Anfragen in `event_inquiries` seit 20.09.2026:
+      **50** (49 `website`, 1 `reisegruppen`; Sep 14, Okt 16, Nov 13, Dez 7), GA4 `generate_lead`
+      im selben Zeitraum: **2**. GA4 sieht also nur etwa 4 % der Anfragen. (4) **Hauptursache für
+      die Untererfassung:** `gtag.js` lädt erst nach Einwilligung „Statistik“ (`GoogleAnalytics.tsx`,
+      Consent Mode v2, Default denied); alle anderen Besucher sind in GA4 unsichtbar. Das erklärt
+      auch den Kauf-Messfehler (14 von rund 34). Folge für alle Conversion-Zahlen in diesem Loop:
+      GA4-Quoten sind Quoten der Einwilligenden und nicht auf alle Besucher übertragbar. Ein Fix
+      am Formular ist nicht angezeigt. Echte Wirkungsmessung läuft künftig über die Datenbank
+      (Bestellungen, `event_inquiries`) statt über GA4.
 
 ## P9 — Prerender-Race beheben
 
@@ -156,12 +178,18 @@ Kriterium ändert die Sitemap-Logik selbst.
       alle `href` gegen die 46 Sitemap-URLs: **46 von 46 verlinkt, 0 unverlinkt**, keine Seite
       nur von der Startseite aus. Einschränkung: Die Links sind Footer-Links (seitenweit),
       keine redaktionellen Links im Fließtext; ob Google sie höher gewichtet, zeigt erst P10.3.
-- [ ] **P10.2** `scripts/submit-indexnow.ts` scharf schalten (deckt Bing/Yandex ab, **nicht**
+- [x] **P10.2** `scripts/submit-indexnow.ts` scharf schalten (deckt Bing/Yandex ab, **nicht**
       Google) — vorhanden, bisher ungenutzt.
       Beweis: Script-Ausgabe.
-      ✓ _ausstehend, nach Deploy von PR #80_ (Entscheidung 20.12.2026: IndexNow + Google-Skript für
-      10 Seiten; Rechtstexte und Geschenkkörbe ausgenommen, das Skript wird deshalb mit
-      expliziten Pfaden aufgerufen, nicht ohne Argument).
+      ✓ 2026-12-26 nach Deploy von PR #80 (Run 51887562987 success, live: robots.txt mit
+      Anthropic-AI-Block, neue Titles, alle 10 URLs HTTP 200). Entscheidung 20.12.2026: IndexNow +
+      Google-Skript für 10 Seiten (italienisches-catering, weihnachtsfeier, partyservice,
+      buero-catering, fingerfood-catering, firmenfeier, geburtstag, pizza-catering, messe-catering,
+      faq-catering). IndexNow: 10 URLs, Antwort 200 OK. Google-Indexing-Skript: „10 eingereicht,
+      0 fehlgeschlagen“. Hinweis: ein erster Aufruf mit falsch gequoteten Pfaden schickte eine
+      einzelne kaputte URL an IndexNow (202), wirkungslos. Die Indexing API ist offiziell nur für
+      Stellenanzeigen/Livestreams vorgesehen, der Effekt für Google ist nicht garantiert; belastbar
+      ist nur P10.3 (Re-Check ab 03.01.2027).
 - [ ] **P10.3** Nach 14 Tagen erneut prüfen, ob sich „Zuletzt gecrawlt" der 33 URLs von
       `1970-01-01` bewegt hat. **Das ist der einzige belastbare Erfolgsnachweis für P10.**
       Beweis: GSC-Export oder `GOOGLE_SEARCH_CONSOLE_INSPECT_URL` für 4 Stichproben.

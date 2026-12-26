@@ -99,7 +99,7 @@ const FingerfoodCateringMuenchen = () => {
                         saisonalen Variationen</li>
                       <li><strong>Oktopus-Häppchen</strong> – Gegrillter Oktopus auf Kartoffelcreme,
                         mediterraner Klassiker</li>
-                      <li><strong>Burrata</strong> – Cremige Burrata mit Pesto, Kirschtomaten oder Parmaschinken</li>
+                      <li><strong>Burratina</strong> – Cremige Burratina auf confierten Kirschtomaten mit Basilikum und Olivenöl</li>
                       <li><strong>Frittata & Arancini</strong> – Warme italienische Klassiker, perfekt für
                         winterliche Events</li>
                       <li><strong>Avocado-Garnelen</strong> – Frische Garnelen auf Avocado-Creme,
@@ -184,7 +184,7 @@ const FingerfoodCateringMuenchen = () => {
                     <ul className="list-disc pl-6 space-y-2">
                       <li><strong>Bruschetta</strong> – Classic with tomato & basil, truffle mushroom, nduja or seasonal variations</li>
                       <li><strong>Octopus Bites</strong> – Grilled octopus on potato cream, Mediterranean classic</li>
-                      <li><strong>Burrata</strong> – Creamy burrata with pesto, cherry tomatoes or Parma ham</li>
+                      <li><strong>Burratina</strong> – Creamy burratina on confit cherry tomatoes with basil and olive oil</li>
                       <li><strong>Frittata & Arancini</strong> – Warm Italian classics, perfect for winter events</li>
                       <li><strong>Avocado Prawns</strong> – Fresh prawns on avocado cream, light and elegant</li>
                       <li><strong>Antipasti Mini Portions</strong> – Parmigiana, caponata, vitello tonnato as finger food</li>

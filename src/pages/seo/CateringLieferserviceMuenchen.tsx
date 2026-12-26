@@ -145,8 +145,8 @@ const CateringLieferserviceMuenchen = () => {
                       <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">
                         Pizza-Speisekarte
                       </LocalizedLink>{" "}
-                      umfasst Klassiker wie Margherita, Diavola und Quattro Formaggi
-                      sowie kreative Sorten mit Trüffel, Burrata oder saisonalen Zutaten.
+                      umfasst Klassiker wie Margherita, Salame Piccante und 4 Formaggi
+                      sowie kreative Sorten mit Trüffel, Stracciatella oder Bresaola.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -274,8 +274,8 @@ const CateringLieferserviceMuenchen = () => {
                       <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">
                         pizza menu
                       </LocalizedLink>{" "}
-                      includes classics like Margherita, Diavola and Quattro Formaggi
-                      as well as creative varieties with truffle, burrata or seasonal ingredients.
+                      includes classics like Margherita, Salame Piccante and 4 Formaggi
+                      as well as creative varieties with truffle, stracciatella or bresaola.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
