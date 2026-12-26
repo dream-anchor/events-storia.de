@@ -894,6 +894,7 @@ const CateringCheckout = () => {
 
     // Lieferkosten müssen berechnet sein, sonst würde der Server die Bestellung ablehnen
     if (deliveryPending) {
+      trackEvent("checkout_error", { reason: "delivery_pending", step: currentStep });
       toast.error(language === 'de'
         ? 'Die Lieferkosten werden noch berechnet. Bitte einen Moment warten.'
         : 'Delivery cost is still being calculated. Please wait a moment.');
@@ -914,6 +915,7 @@ const CateringCheckout = () => {
     if (!isDeliveryStepComplete) {
       setCurrentStep('delivery');
       // Regelverstoß: die konkrete Meldung (mit Telefonnummer) statt des allgemeinen Hinweises
+      trackEvent("checkout_error", { reason: "delivery_incomplete", step: currentStep });
       toast.error(
         scheduleViolation
           ? SCHEDULE_MESSAGES[scheduleViolation][language === 'de' ? 'de' : 'en']
@@ -932,6 +934,7 @@ const CateringCheckout = () => {
       if (!completedSteps.includes('delivery')) {
         setCompletedSteps(prev => [...prev, 'delivery']);
       }
+      trackEvent("checkout_error", { reason: "contact_missing", step: currentStep });
       toast.error(
         language === 'de'
           ? 'Bitte füllen Sie Ihre Kontaktdaten aus'
@@ -965,6 +968,7 @@ const CateringCheckout = () => {
     
     if (!zodValidation.success) {
       const firstError = zodValidation.error.errors[0];
+      trackEvent("checkout_error", { reason: "validation_schema", step: currentStep });
       toast.error(firstError.message);
       return;
     }
@@ -973,11 +977,13 @@ const CateringCheckout = () => {
     if (!emailValidation.valid) {
       const errorMsg = emailValidation.error?.split('|').find(s => s.startsWith(language === 'de' ? 'de:' : 'en:'));
       setEmailError(errorMsg ? errorMsg.slice(3) : emailValidation.error || 'Invalid email');
+      trackEvent("checkout_error", { reason: "email_invalid", step: currentStep });
       toast.error(language === 'de' ? 'Bitte prüfen Sie die E-Mail-Adresse' : 'Please check your email address');
       return;
     }
 
     if (!formData.date || !formData.time) {
+      trackEvent("checkout_error", { reason: "date_time_missing", step: currentStep });
       toast.error(
         language === 'de' 
           ? 'Bitte wählen Sie Datum und Uhrzeit' 
@@ -987,6 +993,7 @@ const CateringCheckout = () => {
     }
 
     if (formData.deliveryType === 'delivery' && !formData.deliveryFloor.trim()) {
+      trackEvent("checkout_error", { reason: "floor_missing", step: currentStep });
       toast.error(
         language === 'de' 
           ? 'Bitte geben Sie das Stockwerk an' 
@@ -1002,6 +1009,7 @@ const CateringCheckout = () => {
         setCompletedSteps(prev => [...prev, 'delivery']);
       }
       setCurrentStep('customer');
+      trackEvent("checkout_error", { reason: "terms_not_accepted", step: currentStep });
       toast.error(
         language === 'de'
           ? 'Bitte akzeptieren Sie die AGB'
@@ -1021,6 +1029,7 @@ const CateringCheckout = () => {
     if (hasGiftItems && !giftAgeOk) {
       // Die Checkbox liegt im Schritt "Kundendaten": diesen öffnen und hinscrollen (vorher öffnete sich "Zahlung" -> Checkbox unsichtbar)
       setCurrentStep('customer');
+      trackEvent("checkout_error", { reason: "gift_age_missing", step: currentStep });
       toast.error(giftText.valAge);
       setTimeout(() => {
         document.getElementById('gift-age')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1030,6 +1039,7 @@ const CateringCheckout = () => {
 
     // Ohne frisches Server-Angebot wird nichts abgesendet: der Kunde bestätigt nur einen Betrag, den der Server selbst berechnet hat
     if (!quote || !quoteFresh) {
+      trackEvent("checkout_error", { reason: "quote_unavailable", step: currentStep });
       toast.error(quoteError ?? (language === 'de'
         ? 'Die Preise konnten gerade nicht berechnet werden. Bitte versuchen Sie es erneut. Ihr Warenkorb bleibt erhalten.'
         : 'The prices could not be calculated right now. Please try again. Your cart has been kept.'), { duration: 8000 });
@@ -1050,6 +1060,7 @@ const CateringCheckout = () => {
       { kind: quote.kind, isPickup: quote.isPickup, isPizzaOnly: quote.isPizzaOnly, date: formData.date, time: formData.time }, new Date());
     if (scheduleRejected) {
       setCurrentStep('delivery');
+      trackEvent("checkout_error", { reason: "schedule_rejected", step: currentStep });
       toast.error(SCHEDULE_MESSAGES[scheduleRejected][language === 'de' ? 'de' : 'en'], { duration: 10000 });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -1193,6 +1204,7 @@ const CateringCheckout = () => {
         if (['order_exists', 'gift_not_pending', 'gift_not_linked', 'gift_hold_expired', 'gift_order_not_found', 'order_create_failed'].includes(result.code)) {
           attemptRef.current = null;
         }
+        trackEvent("checkout_error", { reason: "server_rejected", code: String(result.code), step: currentStep });
         toast.error(result.message, { duration: 10000 });
         if (['delivery_unverifiable', 'session_check_unavailable', 'address_missing', 'invalid_items', 'mixed_cart'].includes(result.code) === false && result.code !== 'rate_limited') {
           // Alert: Non-blocking Benachrichtigung bei Checkout-Fehler
