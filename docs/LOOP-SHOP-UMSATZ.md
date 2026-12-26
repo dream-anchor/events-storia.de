@@ -75,14 +75,31 @@ Kriterium ändert die Sitemap-Logik selbst.
 - [ ] **P8.2** Den **einen** größten Abbruchschritt beheben. Kein Blind-Umbau des Checkouts.
       Beweis: Diff + Build/Lint grün + Beschreibung, was der Nutzer jetzt anders erlebt.
       ✓ _ausstehend_
-- [ ] **P8.3** Nebenbefund `remove_from_cart` (19 von 28 Warenkorb-Nutzern entfernen wieder etwas)
+- [x] **P8.3** Nebenbefund `remove_from_cart` (19 von 28 Warenkorb-Nutzern entfernen wieder etwas)
       prüfen: Preis-/Mengen-/Mindestbestellwert-Überraschung im Warenkorb?
       Beweis: Fund dokumentiert, Fix oder begründete Zurückstellung.
-      ✓ _ausstehend_
-- [ ] **P8.4** Kontaktformular: `form_start` 46 Nutzer → `generate_lead` 6 = 87 % Abbruch.
+      ✓ 2026-12-26 zurückgestellt, kein Fehler gefunden. `remove_from_cart` feuert bei jedem
+      Entfernen und auch beim Herunterzählen der Menge auf 0 (`CartContext.tsx:194`, über
+      `updateQuantity`). GA4 20.09.–25.12.: 79 Entfernen-Events (17 Nutzer) gegen 322
+      `add_to_cart` (48 Nutzer), also normales Korb-Zusammenstellen (jedes „+“ ist ein Add-Event).
+      Ein Hinweis auf Preis- oder Mindestbestellwert-Überraschung ergibt sich daraus nicht;
+      dafür bräuchte es den Grund beim Entfernen (nicht erfasst). Mit P8.2 mitmessen.
+- [x] **P8.4** Kontaktformular: `form_start` 46 Nutzer → `generate_lead` 6 = 87 % Abbruch.
       Ursache suchen (Pflichtfelder, Validierung, Turnstile/Captcha, Fehlermeldungen).
       Beweis: Fund + Fix oder begründete Zurückstellung.
-      ✓ _ausstehend_
+      ✓ 2026-12-26 **Messartefakt, kein Abbruchproblem.** (1) `form_start` ist das automatische
+      GA4-Ereignis („Erweiterte Messung“) und zählt jede erste Formular-Interaktion auf jeder
+      Seite, nicht nur das Kontaktformular. (2) Das Kontaktformular ist das MAESTRO-Widget (Shadow
+      DOM, `EventContactForm.tsx`); `generate_lead` kommt nur über `MaestroInquiryBridge.tsx` bei
+      `MAESTRO_INQUIRY_SUBMITTED`. (3) Echte Anfragen in `event_inquiries` seit 20.09.2026:
+      **50** (49 `website`, 1 `reisegruppen`; Sep 14, Okt 16, Nov 13, Dez 7), GA4 `generate_lead`
+      im selben Zeitraum: **2**. GA4 sieht also nur etwa 4 % der Anfragen. (4) **Hauptursache für
+      die Untererfassung:** `gtag.js` lädt erst nach Einwilligung „Statistik“ (`GoogleAnalytics.tsx`,
+      Consent Mode v2, Default denied); alle anderen Besucher sind in GA4 unsichtbar. Das erklärt
+      auch den Kauf-Messfehler (14 von rund 34). Folge für alle Conversion-Zahlen in diesem Loop:
+      GA4-Quoten sind Quoten der Einwilligenden und nicht auf alle Besucher übertragbar. Ein Fix
+      am Formular ist nicht angezeigt. Echte Wirkungsmessung läuft künftig über die Datenbank
+      (Bestellungen, `event_inquiries`) statt über GA4.
 
 ## P9 — Prerender-Race beheben
 
