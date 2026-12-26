@@ -168,7 +168,7 @@ const PartyserviceMuenchen = () => {
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         Neapolitanische Steinofen-Pizza
                       </LocalizedLink>{" "}
-                      in über 25 Sorten. Wählen Sie Ihre
+                      in 25 Sorten. Wählen Sie Ihre
                       Lieblingssorten — heiß geliefert oder frisch abgeholt.
                     </p>
 
@@ -237,7 +237,7 @@ const PartyserviceMuenchen = () => {
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         Neapolitan stone-oven pizza
                       </LocalizedLink>{" "}
-                      in over 25 varieties. Choose your
+                      in 25 varieties. Choose your
                       favourites — delivered hot or freshly picked up.
                     </p>
 
@@ -306,7 +306,7 @@ const PartyserviceMuenchen = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
                 {[
                   { icon: ChefHat, title: language === "de" ? "Frisch zubereitet" : "Freshly prepared", desc: language === "de" ? "Alles wird am Tag Ihrer Feier frisch in unserer Küche gekocht." : "Everything is freshly cooked in our kitchen on the day of your party." },
-                  { icon: Pizza, title: language === "de" ? "25+ Pizza-Sorten" : "25+ pizza varieties", desc: language === "de" ? "Echte neapolitanische Steinofen-Pizza — der Party-Klassiker." : "Authentic Neapolitan stone-oven pizza — the party classic." },
+                  { icon: Pizza, title: language === "de" ? "25 Pizza-Sorten" : "25 pizza varieties", desc: language === "de" ? "Echte neapolitanische Steinofen-Pizza — der Party-Klassiker." : "Authentic Neapolitan stone-oven pizza — the party classic." },
                   { icon: Users, title: language === "de" ? "Für jede Runde" : "For every group", desc: language === "de" ? "Kleine Runde oder große Feier — wir haben das passende Paket." : "Small gathering or large party — we have the right package." },
                   { icon: Truck, title: language === "de" ? "Lieferung möglich" : "Delivery available", desc: language === "de" ? "Frisch geliefert in München und Umgebung." : "Freshly delivered in Munich and the surrounding area." },
                   { icon: ShoppingBag, title: language === "de" ? "Selbstabholung" : "Self-pickup", desc: language === "de" ? "Abholen in der Karlstraße 47a — ohne Lieferkosten." : "Pick up at Karlstraße 47a — no delivery costs." },

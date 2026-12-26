@@ -154,7 +154,7 @@ const MesseCateringMuenchen = () => {
                       Standverpflegung (Fingerfood ab 4,90 € je Portion)
                     </h3>
                     <p>
-                      Snacks, belegte Brötchen und{" "}
+                      Snacks, belegte Focaccia und{" "}
                       <LocalizedLink to="catering.fingerfood" className="underline hover:text-foreground transition-colors">
                         italienisches Fingerfood
                       </LocalizedLink>{" "}
@@ -223,7 +223,7 @@ const MesseCateringMuenchen = () => {
                       Stand Catering (finger food from €4.90 per portion)
                     </h3>
                     <p>
-                      Snacks, filled rolls and{" "}
+                      Snacks, filled focaccia and{" "}
                       <LocalizedLink to="catering.fingerfood" className="underline hover:text-foreground transition-colors">
                         Italian finger food
                       </LocalizedLink>{" "}

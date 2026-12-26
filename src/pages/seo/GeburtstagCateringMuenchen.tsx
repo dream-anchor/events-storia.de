@@ -105,7 +105,7 @@ const GeburtstagCateringMuenchen = () => {
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         Pizza-Party
                       </LocalizedLink>{" "}
-                      bietet echte neapolitanische Steinofen-Pizza in über 25 Sorten —
+                      bietet echte neapolitanische Steinofen-Pizza in 25 Sorten —
                       ab 9,90 € je Pizza. Dazu optional Getränke und Desserts ab 5,50 € je Portion.
                     </p>
 
@@ -187,7 +187,7 @@ const GeburtstagCateringMuenchen = () => {
                       <LocalizedLink to="seo.pizzaCatering" className="underline hover:text-foreground transition-colors">
                         pizza party
                       </LocalizedLink>{" "}
-                      features authentic Neapolitan stone-oven pizza in over 25 varieties —
+                      features authentic Neapolitan stone-oven pizza in 25 varieties —
                       from €9.90 per pizza. Plus optional drinks and desserts from €5.50 per portion.
                     </p>
 
@@ -256,7 +256,7 @@ const GeburtstagCateringMuenchen = () => {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
                 {[
-                  { icon: Pizza, title: language === "de" ? "Pizza-Party" : "Pizza party", desc: language === "de" ? "Über 25 Sorten neapolitanische Steinofen-Pizza — der Hit bei Groß und Klein." : "Over 25 varieties of Neapolitan stone-oven pizza — a hit with young and old." },
+                  { icon: Pizza, title: language === "de" ? "Pizza-Party" : "Pizza party", desc: language === "de" ? "25 Sorten neapolitanische Steinofen-Pizza — der Hit bei Groß und Klein." : "25 varieties of Neapolitan stone-oven pizza — a hit with young and old." },
                   { icon: Cake, title: language === "de" ? "Dessert-Station" : "Dessert station", desc: language === "de" ? "Tiramisù, Panna Cotta und mehr — süßer Abschluss für Ihre Feier." : "Tiramisù, panna cotta and more — sweet finale for your celebration." },
                   { icon: Users, title: language === "de" ? "Klein bis 200+ Gäste" : "Small to 200+ guests", desc: language === "de" ? "Von der kleinen Feier bis zur großen Geburtstagsparty." : "From small gatherings to large birthday parties." },
                   { icon: Truck, title: language === "de" ? "Lieferung & Abholung" : "Delivery & pickup", desc: language === "de" ? "Wir liefern in München und Umgebung — auch am Wochenende." : "We deliver in Munich and the surrounding area — also on weekends." },

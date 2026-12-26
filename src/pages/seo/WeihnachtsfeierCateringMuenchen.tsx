@@ -108,7 +108,7 @@ const WeihnachtsfeierCateringMuenchen = () => {
                     <p>
                       Sie haben die Wahl: Feiern Sie Ihre Weihnachtsfeier direkt in unserem{" "}
                       <LocalizedLink to="events" className="underline hover:text-foreground transition-colors">Ristorante STORIA in der Maxvorstadt</LocalizedLink>{" "}
-                      mit bis zu 70 Gästen, oder wir liefern unser festliches Catering an Ihren Wunschort –
+                      mit bis zu 100 Gästen sitzend oder 200 stehend, oder wir liefern unser festliches Catering an Ihren Wunschort –
                       ins Büro, in eine Eventlocation oder nach Hause.
                     </p>
 
@@ -154,7 +154,7 @@ const WeihnachtsfeierCateringMuenchen = () => {
                     <p>
                       Celebrate at our{" "}
                       <LocalizedLink to="events" className="underline hover:text-foreground transition-colors">Ristorante STORIA in Maxvorstadt</LocalizedLink>{" "}
-                      with up to 70 guests, or we deliver our festive catering to your preferred location.
+                      with up to 100 seated or 200 standing guests, or we deliver our festive catering to your preferred location.
                     </p>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -183,7 +183,7 @@ const WeihnachtsfeierCateringMuenchen = () => {
                   { icon: ChefHat, title: language === "de" ? "Festliche Menüs" : "Festive menus", desc: language === "de" ? "Winterliche Spezialitäten mit Trüffel, Steinpilzen und Meeresfrüchten." : "Winter specialities with truffle, porcini and seafood." },
                   { icon: Users, title: language === "de" ? "10 bis 200+ Gäste" : "10 to 200+ guests", desc: language === "de" ? "Von der intimen Team-Feier bis zur großen Firmen-Weihnachtsfeier." : "From intimate team celebrations to large corporate parties." },
                   { icon: CalendarCheck, title: language === "de" ? "Flexible Termine" : "Flexible dates", desc: language === "de" ? "Auch kurzfristige Termine nach Verfügbarkeit möglich." : "Short-notice dates also available subject to availability." },
-                  { icon: Building2, title: language === "de" ? "Im Restaurant feiern" : "Celebrate at the restaurant", desc: language === "de" ? "Weihnachtlich dekoriertes Ristorante STORIA für bis zu 70 Gäste." : "Christmas-decorated Ristorante STORIA for up to 70 guests." },
+                  { icon: Building2, title: language === "de" ? "Im Restaurant feiern" : "Celebrate at the restaurant", desc: language === "de" ? "Weihnachtlich dekoriertes Ristorante STORIA für bis zu 100 Gäste sitzend oder 200 stehend." : "Christmas-decorated Ristorante STORIA for up to 100 seated or 200 standing guests." },
                   { icon: Snowflake, title: language === "de" ? "Winterliche Stehempfänge" : "Winter standing receptions", desc: language === "de" ? "Fingerfood, Antipasti und auf Wunsch Glühwein oder Prosecco." : "Finger food, antipasti and optionally mulled wine or prosecco." },
                 ].map((usp, i) => (
                   <div key={i} className="text-center p-6">

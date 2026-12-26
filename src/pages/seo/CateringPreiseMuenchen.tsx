@@ -175,7 +175,7 @@ const CateringPreiseMuenchen = () => {
                       <li><strong>Menüwahl</strong> — Von einfachem Fingerfood bis zum mehrgängigen Festmenü</li>
                       <li><strong>Lieferentfernung</strong> — Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt</li>
                       <li><strong>Service</strong> — Servicepersonal sowie Auf- und Abbau sind buchbar und werden nach Stunden berechnet</li>
-                      <li><strong>Geschirr & Ausstattung</strong> — Einweg oder Porzellan/Glas</li>
+                      <li><strong>Geschirr & Ausstattung</strong> — Catering kommt mit Mehrweggeschirr, das wir wieder abholen (Reinigung im Preis enthalten); Pizza kommt in Einwegverpackung; Warmhaltegeräte (Chafing Dishes) sind für 25 € je Stück im Warenkorb zubuchbar</li>
                     </ul>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
@@ -236,7 +236,7 @@ const CateringPreiseMuenchen = () => {
                       <li><strong>Menu choice</strong> — From simple finger food to multi-course set menus</li>
                       <li><strong>Delivery distance</strong> — Delivery costs depend on the distance and are shown in the cart before you order</li>
                       <li><strong>Service</strong> — Service staff as well as setup and cleanup can be booked and are charged by the hour</li>
-                      <li><strong>Tableware & equipment</strong> — Disposable or porcelain/glass</li>
+                      <li><strong>Tableware & equipment</strong> — Catering comes with reusable tableware that we collect again (cleaning included in the price); pizza comes in disposable packaging; warming devices (chafing dishes) can be added in the cart for €25 per unit</li>
                     </ul>
 
                     <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mt-10 mb-4">
