@@ -156,12 +156,18 @@ Kriterium ändert die Sitemap-Logik selbst.
       alle `href` gegen die 46 Sitemap-URLs: **46 von 46 verlinkt, 0 unverlinkt**, keine Seite
       nur von der Startseite aus. Einschränkung: Die Links sind Footer-Links (seitenweit),
       keine redaktionellen Links im Fließtext; ob Google sie höher gewichtet, zeigt erst P10.3.
-- [ ] **P10.2** `scripts/submit-indexnow.ts` scharf schalten (deckt Bing/Yandex ab, **nicht**
+- [x] **P10.2** `scripts/submit-indexnow.ts` scharf schalten (deckt Bing/Yandex ab, **nicht**
       Google) — vorhanden, bisher ungenutzt.
       Beweis: Script-Ausgabe.
-      ✓ _ausstehend, nach Deploy von PR #80_ (Entscheidung 20.12.2026: IndexNow + Google-Skript für
-      10 Seiten; Rechtstexte und Geschenkkörbe ausgenommen, das Skript wird deshalb mit
-      expliziten Pfaden aufgerufen, nicht ohne Argument).
+      ✓ 2026-12-26 nach Deploy von PR #80 (Run 51887562987 success, live: robots.txt mit
+      Anthropic-AI-Block, neue Titles, alle 10 URLs HTTP 200). Entscheidung 20.12.2026: IndexNow +
+      Google-Skript für 10 Seiten (italienisches-catering, weihnachtsfeier, partyservice,
+      buero-catering, fingerfood-catering, firmenfeier, geburtstag, pizza-catering, messe-catering,
+      faq-catering). IndexNow: 10 URLs, Antwort 200 OK. Google-Indexing-Skript: „10 eingereicht,
+      0 fehlgeschlagen“. Hinweis: ein erster Aufruf mit falsch gequoteten Pfaden schickte eine
+      einzelne kaputte URL an IndexNow (202), wirkungslos. Die Indexing API ist offiziell nur für
+      Stellenanzeigen/Livestreams vorgesehen, der Effekt für Google ist nicht garantiert; belastbar
+      ist nur P10.3 (Re-Check ab 03.01.2027).
 - [ ] **P10.3** Nach 14 Tagen erneut prüfen, ob sich „Zuletzt gecrawlt" der 33 URLs von
       `1970-01-01` bewegt hat. **Das ist der einzige belastbare Erfolgsnachweis für P10.**
       Beweis: GSC-Export oder `GOOGLE_SEARCH_CONSOLE_INSPECT_URL` für 4 Stichproben.
