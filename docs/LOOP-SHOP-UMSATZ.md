@@ -49,24 +49,29 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P8 — Checkout-Abbruch (erst nach P7.2)
 
-- [ ] **P8.1** Diagnose vor Therapie: vorhandene Schritt-Instrumentierung auswerten
+- [x] **P8.1** Diagnose vor Therapie: vorhandene Schritt-Instrumentierung auswerten
       (`funnel_step_view` 25 Events/4 Nutzer, `funnel_step_complete` 14/4, `funnel_drop` 6/4,
       `funnel_prefilled` 5/4) — welcher Schritt verliert die meisten Nutzer?
       Beweis: GA4-Auswertung je Schritt, benannter größter Abbruchpunkt.
-      ✓ _Zwischenstand 2026-12-26_ (GA4 `properties/516232242`, 20.09.–25.12.2026, Nutzer):
+      ✓ 2026-12-26 (GA4 `properties/516232242`, 20.09.–25.12.2026, Nutzer):
       `add_to_cart` 48 (59 Sitzungen) → `begin_checkout` 49 (85 Sitzungen) → `purchase` 14.
       Von 49 Nutzern, die den Checkout öffnen, kaufen 14 (29 %), 35 steigen aus. Desktop: 30 →
       8 (27 %), mobil: 19 → 6 (32 %), also kein Geräteproblem. `begin_checkout` feuert bei jedem
       Laden der Checkout-Seite mit Artikeln (`Checkout.tsx:334`), nicht erst nach Kontaktdaten.
       `funnel_*`-Events (Jahr 2026): `funnel_step_view` 124/19 Nutzer, `funnel_step_complete`
-      57/11, `funnel_drop` 27/14, `funnel_prefilled` 22/15. **Diese Events werden im Repo
-      (`src/`) nirgends gesendet** (grep leer), kommen also aus einer anderen Quelle. Ein
-      Schritt-Vergleich ist ohne den Parameter „Schritt“ als Custom Dimension nicht möglich.
+      57/11, `funnel_drop` 27/14, `funnel_prefilled` 22/15. **Quelle gefunden (2026-12-26):** das
+      sind Events des alten mehrstufigen **Anfrage-Funnels** (`FunnelShell`, `src/pages/anfrage/funnel/`,
+      am 29.06.2026 entfernt, siehe Kommentar in `src/pages/anfrage/FunnelSlot.tsx`). Sie messen
+      **nicht** den Shop-Checkout und sind für P8 unbrauchbar. Der Shop-Checkout (`Checkout.tsx`)
+      hat keine Schritt-Instrumentierung, nur `begin_checkout` und `purchase`.
       Auffällig: GA4 `purchase` 14 vs. rund 34 echte Bestellungen seit 20.09. (Sep 2, Okt 2,
       Nov 24, Dez ca. 6): GA4 sieht etwa 40 %. Folge: die 29 % sind nach oben verzerrt, der echte
-      Abbruch ist kleiner. **Größter Abbruchpunkt noch nicht benannt.** Nächster Schritt: Quelle
-      der `funnel_*`-Events finden (Edge Function / Lovable-Komponente) und Schritt-Parameter
-      auslesen, bevor P8.2 etwas ändert.
+      Abbruch ist kleiner.
+      **Ergebnis:** größter messbarer Abbruchpunkt ist **Checkout geöffnet → Bestellung** (35 von
+      49 Nutzern). Eine feinere Aussage (welches Feld, welcher Schritt) ist mit den vorhandenen
+      Daten nicht möglich. Konsequenz für P8.2: zuerst die Messlücke schließen (Feld-/Fehler-Events
+      im Checkout, serverseitiges `purchase`), dann nach 14 Tagen Daten den einen Abbruch beheben.
+      Kein Blind-Umbau.
 - [ ] **P8.2** Den **einen** größten Abbruchschritt beheben. Kein Blind-Umbau des Checkouts.
       Beweis: Diff + Build/Lint grün + Beschreibung, was der Nutzer jetzt anders erlebt.
       ✓ _ausstehend_
