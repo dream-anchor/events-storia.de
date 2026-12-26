@@ -595,3 +595,5 @@ dreifach im Repo, P6.4 hat nur eine der drei Kopien verkleinert:
 Sind P0–P3 vollständig abgehakt (P4 bleibt ggf. bis Credential wartend): wörtlich
 `SEO-FIXES-EINHEIT-FERTIG` ausgeben und Antoine im Chat Bescheid geben (Slack nur nach 5 Min. ohne
 Reaktion, siehe `~/.claude/CLAUDE.md` § „Fragen & Meldungen").
+
+- 26.12.2026 · P7.9: PR #81 gemerged (`5309debe`), Deploy grün, live geprüft: `/en/imprint/` mit eigenem Titel und Canonical, `/impressum/` Titel „Impressum“, `llm.html` und Pizza-Seite ohne „Diavola“. Antoine entschied: aggregateRating raus (PR #82, im Code stand 4,8/890 an vier Stellen) und Checkout-Fehlerereignisse zusätzlich zur DB-Messung (PR #83, `checkout_error`, nur mit Statistik-Einwilligung). GSC-Validierung „Feld brand doppelt“: Antoine klickt selbst.
