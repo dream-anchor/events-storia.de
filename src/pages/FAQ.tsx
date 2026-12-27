@@ -18,7 +18,7 @@ interface FAQCategory {
   questions: FAQQuestion[];
 }
 
-const faqCategories: FAQCategory[] = [
+const faqCategoriesDe: FAQCategory[] = [
   {
     title: "Allgemeines zum Catering",
     questions: [
@@ -214,16 +214,214 @@ const faqCategories: FAQCategory[] = [
   }
 ];
 
-// Collect all FAQ items for StructuredData
-const allFaqItems = faqCategories.flatMap(category =>
-  category.questions.map(q => ({
-    question: q.question,
-    answer: q.answer,
-  }))
-);
+const faqCategoriesEn: FAQCategory[] = [
+  {
+    title: "General catering information",
+    questions: [
+      {
+        question: "What is STORIA Catering?",
+        answer: "STORIA Catering is the catering service of Ristorante STORIA at Karlstrasse 47a, 80333 München. We offer authentic Italian cuisine for your events – from homemade antipasti and finger food buffets to complete menus for company celebrations, weddings and private events."
+      },
+      {
+        question: "Who is behind STORIA Catering?",
+        answer: "STORIA Catering is run by Speranza GmbH, with Agnese Lettieri as Managing Director. Our experienced kitchen team prepares every dish fresh with high-quality ingredients – the same quality that guests know from our restaurant."
+      },
+      {
+        question: "How long has STORIA Catering been around?",
+        answer: "Ristorante STORIA has been a fixture on Munich’s restaurant scene for many years. The catering service is a natural extension of what we offer, so that you can enjoy the quality of our cooking outside the restaurant too."
+      },
+      {
+        question: "What sets STORIA Catering apart from other providers?",
+        answer: "With us you get genuine Italian cuisine – nothing mass-produced, but freshly prepared dishes made to traditional recipes. We value high-quality ingredients, authentic flavours and personal advice for every event."
+      }
+    ]
+  },
+  {
+    title: "Menu & food",
+    questions: [
+      {
+        question: "Which catering categories does STORIA offer?",
+        answer: "We offer five main categories: a finger food buffet with small bites and antipasti, buffet platters with cold cuts, cheese and Mediterranean specialities, casseroles & oven-baked dishes for hot buffets, original Neapolitan pizzas and homemade desserts such as tiramisu or panna cotta."
+      },
+      {
+        question: "Are there vegetarian or vegan options?",
+        answer: "Yes, we offer a wide selection of vegetarian dishes such as caprese, bruschetta, vegetable antipasti, vegetarian pizzas and desserts. Vegan options are also possible on request – just mention it to us when you order."
+      },
+      {
+        question: "Can I put together my own menu?",
+        answer: "Of course! For larger events we are happy to prepare an individual quote according to your wishes. Use our contact form or give us a call – we will advise you personally."
+      },
+      {
+        question: "How big are the portions? How much do I need to order per person?",
+        answer: "Our portion sizes are based on experience: for finger food we allow 8-10 pieces per person, for buffet platters approx. 150-200g per person. When you order, we give recommendations based on your number of guests and the type of event."
+      },
+      {
+        question: "Where do the ingredients come from?",
+        answer: "We source our ingredients from selected suppliers – many products come directly from Italy: mozzarella di bufala, San Marzano tomatoes, original Italian salumi and cheeses. We source fresh ingredients such as vegetables and herbs regionally."
+      },
+      {
+        question: "Are allergens and additives labelled?",
+        answer: "Yes, all allergens and additives are labelled in our menu and on the website. If you have particular intolerances or allergies, please contact us in advance so that we can advise you individually."
+      },
+      {
+        question: "Do you also offer gluten-free dishes?",
+        answer: "Some of our dishes are naturally gluten-free (e.g. certain antipasti, salads). Please tell us your requirements when you order so that we can select suitable options for you."
+      },
+      {
+        question: "How is the food delivered – hot or cold?",
+        answer: "Most catering dishes are delivered chilled and fresh and can be heated on site (instructions are included). Hot delivery is possible on request for certain dishes and larger events."
+      },
+      {
+        question: "How long does the food keep?",
+        answer: "Our fresh food should be eaten on the day of delivery or by the following day at the latest. You will find exact storage information on the packaging. Keep chilled until serving."
+      }
+    ]
+  },
+  {
+    title: "Prices & minimum orders",
+    questions: [
+      {
+        question: "What is the price range for catering?",
+        answer: "Our prices vary by category: finger food from €4.90 per portion, platters for 6–8 people from €35, oven-baked dishes for 6–8 people from €72, pizza from €9.90, desserts from €5.50 per portion. Our buffets cost €65 to €110 per person. For larger events we prepare individual quotes."
+      },
+      {
+        question: "Is there a minimum order value?",
+        answer: "Yes. The minimum order value for deliveries depends on the distance (per one-way trip: up to 1 km €50, up to 8 km €150, beyond that €200) and is shown to you in the cart. If the value of your goods is below it, you can still order – we then charge the difference as a minimum-order surcharge, which is also shown beforehand. If you collect the order yourself, there is no minimum order value and there are no delivery costs."
+      },
+      {
+        question: "Do the prices include or exclude VAT?",
+        answer: "All prices stated on our website include statutory VAT (7% for food for collection/delivery)."
+      },
+      {
+        question: "Are there discounts for larger orders?",
+        answer: "We are happy to offer individual terms for large orders and regular company orders. Contact us for a tailor-made quote."
+      },
+      {
+        question: "How much does delivery cost?",
+        answer: "Delivery costs depend on the distance and are shown to you in the cart, in euros including VAT, before you order. For catering with reusable tableware we charge for the outward and return journey, because we collect the tableware again; for pizza, only for one journey. If you collect from Karlstraße 47a, there are no delivery costs."
+      }
+    ]
+  },
+  {
+    title: "Ordering & booking",
+    questions: [
+      {
+        question: "How can I order catering?",
+        answer: "You can order directly through our online shop, contact us by email (info@events-storia.de) or reach us by phone on +49 89 51519696. For larger events we recommend a personal consultation."
+      },
+      {
+        question: "How much notice do you need for an order?",
+        answer: "Catering ordered in the online shop generally requires at least 24 hours’ notice; weekend deliveries must be ordered by Thursday, 23:59. We deliver pizza with at least one hour’s notice. For larger events and individual menus we recommend enquiring at least 1–2 weeks in advance."
+      },
+      {
+        question: "Can I change or cancel an order?",
+        answer: "Yes. Catering orders (platters, buffets, casseroles, hot dishes) can be cancelled free of charge up to 48 hours before the delivery time; between 48 and 24 hours we charge 50%, after that 100% of the value of the goods, less expenses saved. Pizza can be cancelled free of charge up to 2 hours before the delivery time, after that 100% less expenses saved. We accept changes to quantities up to 48 hours before the delivery time. Details: Terms and Conditions (AGB) § 23."
+      },
+      {
+        question: "Will I receive an order confirmation?",
+        answer: "Yes, after every order you will receive a written order confirmation by email with all the details of your order, delivery date and payment information."
+      }
+    ]
+  },
+  {
+    title: "Delivery & collection",
+    questions: [
+      {
+        question: "Which areas does STORIA Catering deliver to?",
+        answer: "We deliver in Munich and the surrounding area; delivery costs depend on the distance and are shown to you in advance in the cart. This includes, among others: Schwabing, Maxvorstadt, Bogenhausen, Haidhausen, Sendling, Pasing, Freising, Unterschleißheim, Garching, Unterföhring, Ismaning, Grünwald and Pullach. If you have questions about your location, contact us."
+      },
+      {
+        question: "Can I also collect the order myself?",
+        answer: "Yes, you can collect from our restaurant: Karlstraße 47a, 80333 München. Please state when ordering that you would like to collect the order yourself, and arrange a collection time."
+      },
+      {
+        question: "When is the delivery made?",
+        answer: "Catering deliveries are generally made on the morning of the event day or by arrangement. We set the exact delivery window together with you."
+      }
+    ]
+  },
+  {
+    title: "Events & celebrations",
+    questions: [
+      {
+        question: "Which occasions is STORIA Catering suitable for?",
+        answer: "Our catering suits many occasions: company celebrations, meetings, conferences, birthdays, weddings, christenings, anniversaries, garden parties, Christmas parties and private dinners. We are happy to advise you on which options best suit your celebration."
+      },
+      {
+        question: "Can I also celebrate at the restaurant?",
+        answer: "Yes! Ristorante STORIA can be hired for private events – from small groups to exclusive use of the entire restaurant. Visit our events page for details or contact us directly."
+      },
+      {
+        question: "Do you offer full-service catering with staff?",
+        answer: "For larger events we offer, on request, full-service catering with service staff as well as set-up and clearing away. These services are charged by the hour and are listed in your quote. Contact us for an individual quote."
+      }
+    ]
+  },
+  {
+    title: "Service, staff & equipment",
+    questions: [
+      {
+        question: "Can I book service staff in addition?",
+        answer: "Yes, service staff as well as set-up and clearing away can be booked. They are charged by the hour and are listed in your quote. Just ask us about this when you order."
+      },
+      {
+        question: "Do you provide tableware or food warmers?",
+        answer: "We deliver catering with reusable tableware, which we collect again; cleaning is included in the price. Pizza comes in disposable packaging. You can add food warmers (chafing dishes) in the cart for €25 each."
+      },
+      {
+        question: "Do you collect the hired equipment again?",
+        answer: "Yes, hired equipment is collected again after the event at an agreed time. Collection is included in the hire fee."
+      }
+    ]
+  },
+  {
+    title: "Payment & important information",
+    questions: [
+      {
+        question: "Which payment methods are accepted?",
+        answer: "Online you pay through our payment service provider Stripe – by credit card, Apple Pay, Google Pay, Klarna or SEPA direct debit. Business customers can, where offered, pay by invoice through Billie; the payment term shown by Billie during the ordering process applies. You can see which payment methods are available during the ordering process or in your quote. On site at the restaurant we also accept cash and card."
+      },
+      {
+        question: "Do you require a deposit?",
+        answer: "A deposit may be payable for events and individual catering quotes. The amount and due date are stated in the respective quote; the deposit is credited against the total price."
+      },
+      {
+        question: "What cancellation terms apply to events?",
+        answer: "Cancellation of the entire event: free of charge up to 30 days beforehand · 29 to 15 days beforehand 25% · 14 to 8 days beforehand 50% · 7 days to more than 48 hours beforehand 80% · 48 hours beforehand or less, and in the event of a no-show, 90% of the agreed order value (excluding third-party services). Services already commissioned from third parties that can no longer be cancelled free of charge are charged in addition. We credit any deposits. You remain free to prove that the loss was lower. Full terms: Terms and Conditions (AGB) § 12 and § 13.\n\nNumber of guests: Up to 30 days beforehand you can reduce the number of guests free of charge as often as you like. After that you can still reduce it by up to 5% until 48 hours beforehand; the minimum charged is the number of guests 30 days beforehand less 5% (example: with 100 guests, at least 95 people, even if only 50 attend)."
+      }
+    ]
+  },
+  {
+    title: "Contact & advice",
+    questions: [
+      {
+        question: "What is the quickest way to reach STORIA Catering?",
+        answer: "The quickest way to reach us is by phone on +49 89 51519696 (during our opening hours) or by email at info@events-storia.de. We generally reply within 24 hours."
+      },
+      {
+        question: "When is the best time for a consultation?",
+        answer: "Telephone consultations are best outside our busiest hours (before 12 noon or after 2 pm). Alternatively, you can contact us by email at any time and we will be happy to call you back."
+      },
+      {
+        question: "Do you offer a tasting before booking?",
+        answer: "For larger events (e.g. weddings, large company celebrations) we offer a tasting at the restaurant by arrangement. Contact us for details and to arrange a date."
+      }
+    ]
+  }
+];
 
 const FAQ = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isEn = language === 'en';
+  const faqCategories = isEn ? faqCategoriesEn : faqCategoriesDe;
+
+  // Collect all FAQ items for StructuredData
+  const allFaqItems = faqCategories.flatMap(category =>
+    category.questions.map(q => ({
+      question: q.question,
+      answer: q.answer,
+    }))
+  );
 
   return (
     <>
@@ -236,8 +434,8 @@ const FAQ = () => {
         type="faq"
         faqItems={allFaqItems}
         breadcrumbs={[
-          { name: 'Home', url: '/' },
-          { name: 'FAQ', url: '/faq-catering-muenchen' },
+          { name: 'Home', url: isEn ? '/en' : '/' },
+          { name: 'FAQ', url: isEn ? '/en/catering-faq-munich' : '/faq-catering-muenchen' },
         ]}
       />
 
@@ -247,14 +445,15 @@ const FAQ = () => {
         <main className="pt-32 pb-20 px-4">
           <div className="max-w-3xl mx-auto">
             <h1 className="text-4xl md:text-5xl font-serif font-semibold text-foreground mb-6 text-center">
-              Häufig gestellte Fragen
+              {isEn ? 'Frequently Asked Questions' : 'Häufig gestellte Fragen'}
             </h1>
 
             <p className="text-lg text-muted-foreground text-center mb-12 max-w-2xl mx-auto">
-              Hier finden Sie Antworten auf die wichtigsten Fragen rund um STORIA Catering.
-              Ihre Frage ist nicht dabei?{" "}
+              {isEn
+                ? 'Here you will find answers to the most important questions about STORIA Catering. Can’t find your question?'
+                : 'Hier finden Sie Antworten auf die wichtigsten Fragen rund um STORIA Catering. Ihre Frage ist nicht dabei?'}{" "}
               <LocalizedLink to="contact" className="text-primary hover:underline">
-                Kontaktieren Sie uns
+                {isEn ? 'Contact us' : 'Kontaktieren Sie uns'}
               </LocalizedLink>
               .
             </p>
@@ -288,17 +487,19 @@ const FAQ = () => {
             {/* CTA Section */}
             <div className="mt-16 p-8 bg-muted/30 rounded-lg text-center">
               <h3 className="text-xl font-serif font-semibold text-foreground mb-3">
-                Haben Sie weitere Fragen?
+                {isEn ? 'Do you have any other questions?' : 'Haben Sie weitere Fragen?'}
               </h3>
               <p className="text-muted-foreground mb-6">
-                Unser Team berät Sie gerne persönlich zu Ihrem Event.
+                {isEn
+                  ? 'Our team will be happy to advise you personally about your event.'
+                  : 'Unser Team berät Sie gerne persönlich zu Ihrem Event.'}
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <LocalizedLink
                   to="contact"
                   className="inline-flex items-center justify-center px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium"
                 >
-                  Kontakt aufnehmen
+                  {isEn ? 'Get in touch' : 'Kontakt aufnehmen'}
                 </LocalizedLink>
                 <a
                   href="tel:+498951519696"
