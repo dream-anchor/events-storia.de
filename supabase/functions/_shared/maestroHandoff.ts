@@ -446,8 +446,33 @@ export function shopFieldsFromVoucher(v: Row, paymentStatus: string): MaestroSho
   };
 }
 
+// ─── Angaben des Gastes zu GENAU dieser Bestellung ───────────────────────
+// Grenzen: Name und Telefon wie das MAESTRO-Schema (200 / 60), Nachricht wie die Kasse (2000; MAESTRO nähme 5000).
+// Kürzen statt weglassen: ein zu langer Wert darf keine Bestellung abweisen lassen.
+const CONTACT_NAME_MAX = 200;
+const PHONE_MAX = 60;
+const MESSAGE_MAX = 2000;
+
+export type ShopContact = { name?: string; phone?: string; message?: string };
+
+/**
+ * Name und Telefon aus der Bestellung (catering_orders / gift_orders). `message` ist NUR die Nachricht des Gastes aus der Kasse
+ * (catering_orders.notes, inkl. seiner Wahl "Aufbau & Service"). Interne Notizen (internal_notes, internal_note) und der
+ * Grußtext gehören nie hierher.
+ */
+export function shopContact(order: Row, message?: unknown): ShopContact {
+  const contact: ShopContact = {};
+  const name = clipText(order.customer_name, CONTACT_NAME_MAX);
+  if (name) contact.name = name;
+  const phone = clipText(order.customer_phone, PHONE_MAX);
+  if (phone) contact.phone = phone;
+  const text = clipText(message, MESSAGE_MAX);
+  if (text) contact.message = text;
+  return contact;
+}
+
 export type ShopFieldsResult =
-  | { ok: true; fields: MaestroShopFields | null } // null = keine Shop-Art / Datensatz fehlt -> Altpayload
+  | { ok: true; fields: MaestroShopFields | null; contact?: ShopContact } // fields null = keine Shop-Art / Datensatz fehlt -> Altpayload
   | { ok: false; error: string }; // Lesefehler -> Aufrufer nimmt Altpayload (nie die Übergabe verhindern)
 
 /**
@@ -465,7 +490,7 @@ export async function loadShopFields(
     const ps = paymentStatusFromSession(sessionPaymentStatus);
     const loadGift = async (id: string) => {
       const { data: order, error } = await supabase.from("gift_orders").select(
-        "handover, handover_date, handover_time, delivery_street, delivery_zip, delivery_city, delivery_note, delivery_fee_cents, gift_message, age_confirmed_at",
+        "customer_name, customer_phone, handover, handover_date, handover_time, delivery_street, delivery_zip, delivery_city, delivery_note, delivery_fee_cents, gift_message, age_confirmed_at",
       ).eq("id", id).maybeSingle();
       if (error) throw new Error(`gift_orders: ${error.message}`);
       if (!order) return null;
@@ -479,17 +504,20 @@ export async function loadShopFields(
 
     if (md.order_type === "catering" && md.order_number) {
       const { data: order, error } = await supabase.from("catering_orders").select(
-        "items, is_pickup, desired_date, desired_time, delivery_address, delivery_street, delivery_zip, delivery_city, delivery_floor, has_elevator, delivery_cost, minimum_order_surcharge",
+        "customer_name, customer_phone, notes, items, is_pickup, desired_date, desired_time, delivery_address, delivery_street, delivery_zip, delivery_city, delivery_floor, has_elevator, delivery_cost, minimum_order_surcharge",
       ).eq("order_number", md.order_number).maybeSingle();
       if (error) throw new Error(`catering_orders: ${error.message}`);
       if (!order) return { ok: true, fields: null };
       const gift = md.gift_order_id ? await loadGift(md.gift_order_id) : null;
       if (md.gift_order_id && !gift) return { ok: false, error: "linked gift order not found" };
-      return { ok: true, fields: shopFieldsFromCatering(order, gift, ps) };
+      return { ok: true, fields: shopFieldsFromCatering(order, gift, ps), contact: shopContact(order, order.notes) };
     }
     if (md.order_type === "gift_basket" && md.gift_order_id) {
       const gift = await loadGift(md.gift_order_id);
-      return { ok: true, fields: gift ? shopFieldsFromGift(gift.order, gift.items, ps) : null };
+      // gift_orders kennt kein Nachrichtenfeld des Gastes (nur Grußtext und Lieferhinweis, die eigene Felder haben)
+      return gift
+        ? { ok: true, fields: shopFieldsFromGift(gift.order, gift.items, ps), contact: shopContact(gift.order) }
+        : { ok: true, fields: null };
     }
     if (md.order_type === "voucher" && md.voucher_id) {
       const { data: v, error } = await supabase.from("vouchers").select("amount_cents").eq("id", md.voucher_id).maybeSingle();
@@ -598,13 +626,14 @@ export async function enqueueGiftOnSiteHandoff(
       .order("created_at", { ascending: true }).order("id", { ascending: true });
     if (iErr) throw new Error(`gift_order_items: ${iErr.message}`);
 
+    const contact = shopContact(order);
     const payload = buildOrderPayload({
       deliveryEventId,
       sourceOrderId: String(order.order_number),
       orderNumber: String(order.order_number),
-      customerName: order.customer_name ?? "",
+      customerName: contact.name ?? "",
       customerEmail: order.customer_email ?? "",
-      phone: order.customer_phone ?? null,
+      phone: contact.phone ?? null,
       amountTotalCents: Number.isFinite(Number(order.total_cents)) ? Math.trunc(Number(order.total_cents)) : 0,
       shop: shopFieldsFromGift(order, (items ?? []) as Row[], "unpaid"),
     });
