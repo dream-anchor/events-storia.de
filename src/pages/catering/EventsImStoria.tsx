@@ -584,7 +584,7 @@ const EventsImStoria = () => {
               </a>
               
               <a 
-                href="https://wa.me/491636033912?text=Hallo%2C%20ich%20interessiere%20mich%20für%20ein%20Event%20im%20Storia"
+                href={language === 'en' ? "https://wa.me/491636033912?text=Hello%2C%20I%20am%20interested%20in%20an%20event%20at%20Storia" : "https://wa.me/491636033912?text=Hallo%2C%20ich%20interessiere%20mich%20für%20ein%20Event%20im%20Storia"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-lg text-foreground hover:text-primary transition-colors"

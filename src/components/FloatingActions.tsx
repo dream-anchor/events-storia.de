@@ -14,7 +14,7 @@ const FloatingActions = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [copied, setCopied] = useState(false);
   const isMobile = useIsMobile();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const location = useLocation();
 
   useEffect(() => {
@@ -97,7 +97,7 @@ const FloatingActions = () => {
 
       {/* WhatsApp Button */}
       <a
-        href="https://wa.me/491636033912?text=Hallo%2C%20ich%20plane%20ein%20Event%20und%20habe%20eine%20Anfrage%20an%20das%20STORIA.%20Vielen%20Dank!"
+        href={language === 'en' ? "https://wa.me/491636033912?text=Hello%2C%20I%20am%20planning%20an%20event%20and%20have%20an%20enquiry%20for%20STORIA.%20Thank%20you!" : "https://wa.me/491636033912?text=Hallo%2C%20ich%20plane%20ein%20Event%20und%20habe%20eine%20Anfrage%20an%20das%20STORIA.%20Vielen%20Dank!"}
         target="_blank"
         rel="noopener noreferrer"
         className={buttonClasses}
