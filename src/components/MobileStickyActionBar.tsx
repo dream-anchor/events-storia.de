@@ -11,8 +11,10 @@ const PHONE_HREF = "tel:+498951519696";
 // der frühere interne Link führte bis 09.12.2026 auf die 404-Seite.
 const RESERVATION_HREF_DE = "https://www.ristorantestoria.de/reservierung/";
 const RESERVATION_HREF_EN = "https://www.ristorantestoria.de/en/reservation/";
-const WHATSAPP_HREF =
+const WHATSAPP_HREF_DE =
   "https://wa.me/491636033912?text=Hallo%2C%20ich%20m%C3%B6chte%20gerne%20einen%20Tisch%20im%20STORIA%20reservieren.";
+const WHATSAPP_HREF_EN =
+  "https://wa.me/491636033912?text=Hello%2C%20I%20would%20like%20to%20reserve%20a%20table%20at%20STORIA.";
 
 const EXCLUDED_PREFIXES = [
   "/admin",
@@ -134,7 +136,7 @@ const MobileStickyActionBar = () => {
         </a>
 
         <a
-          href={WHATSAPP_HREF}
+          href={isDE ? WHATSAPP_HREF_DE : WHATSAPP_HREF_EN}
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleWhatsApp}
