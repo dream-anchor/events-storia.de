@@ -2700,7 +2700,7 @@ async function maestroEnqueueOrder(
       .from("maestro_handoff_outbox").select("id").eq("delivery_event_id", deliveryEventId).maybeSingle();
     if (already) return;
 
-    // Shop-Felder (Positionen, Übergabe, Termin …) aus der DB. Lesefehler dürfen die Übergabe NIE verhindern:
+    // Shop-Felder (Positionen, Übergabe, Termin …) und Angaben des Gastes zu dieser Bestellung aus der DB. Lesefehler dürfen die Übergabe NIE verhindern:
     // dann Altpayload ohne neue Felder. Der Zahlstatus kommt aus der Session (nicht aus der DB), damit der
     // Payload für eine Delivery-ID bei Stripe-Redelivery bytegleich bleibt (MAESTRO: 409 bei geändertem Inhalt).
     const shop = await loadShopFields(supabase, md, session.payment_status);
@@ -2708,14 +2708,18 @@ async function maestroEnqueueOrder(
       logStep("MAESTRO shop fields unavailable — sending legacy payload", { error: shop.error, deliveryId: deliveryEventId.slice(0, 32) });
     }
 
+    // Name und Telefon wie bei der Bestellung eingegeben; Stripe nur als Rückfall (dort steht u. U. der Karteninhaber).
+    const contact = shop.ok ? shop.contact : undefined;
+
     const payload = buildOrderPayload({
       deliveryEventId,
       sourceOrderId,
       orderNumber,
-      customerName: details?.name || md.customer_name || "",
+      customerName: contact?.name || details?.name || md.customer_name || "",
       customerEmail: details?.email || session.customer_email || "",
       company: md.company_name || null,
-      phone: details?.phone || null,
+      phone: contact?.phone || details?.phone || null,
+      message: contact?.message ?? null,
       amountTotalCents: stripeAmountCents(session.amount_total),
       transaction,
       shop: shop.ok ? shop.fields : null,

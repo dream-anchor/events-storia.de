@@ -10,6 +10,7 @@ import {
   loadShopFields,
   SHOP_BODY_BUDGET_BYTES,
   SHOP_MAX_LINES,
+  shopContact,
   shopFieldsFromCatering,
   shopFieldsFromGift,
   shopFieldsFromVoucher,
@@ -399,4 +400,77 @@ Deno.test("verifyBodySignature: Zeitstempel: 300 s Vergangenheit, nur 60 s Zukun
   assertEquals(await verifyBodySignature(body, header, "geheim", timestamp + 301), { ok: false, reason: "stale_timestamp" });
   assertEquals(await verifyBodySignature(body, header, "geheim", timestamp - 60), { ok: true });
   assertEquals(await verifyBodySignature(body, header, "geheim", timestamp - 61), { ok: false, reason: "stale_timestamp" });
+});
+
+// ── Angaben des Gastes zu genau dieser Bestellung (Lieferschein in MAESTRO) ──
+const gast = { customer_name: "Erika Beispiel", customer_phone: "+49 89 1234567", notes: "Bitte am Hintereingang klingeln" };
+
+Deno.test("loadShopFields: Catering liefert Name, Telefon und Nachricht der Bestellung, nie interne Notizen", async () => {
+  const r = await loadShopFields(
+    fake({ catering_orders: { data: { ...cateringRow, ...gast, internal_notes: "INTERN" } } }),
+    { order_type: "catering", order_number: "CAT-1" }, "paid",
+  );
+  assert(r.ok);
+  assertEquals(r.contact, { name: "Erika Beispiel", phone: "+49 89 1234567", message: "Bitte am Hintereingang klingeln" });
+  assertFalse(JSON.stringify(r).includes("INTERN"));
+});
+
+Deno.test("loadShopFields: Geschenkkorb liefert Name und Telefon, keine Nachricht (Grußtext bleibt eigenes Feld)", async () => {
+  const r = await loadShopFields(
+    fake({
+      gift_orders: { data: { ...giftOrder, ...gast, gift_message: "Alles Gute", internal_note: "INTERN" } },
+      gift_order_items: { data: giftItems },
+    }),
+    { order_type: "gift_basket", gift_order_id: "g1" }, "paid",
+  );
+  assert(r.ok);
+  assertEquals(r.contact, { name: "Erika Beispiel", phone: "+49 89 1234567" });
+});
+
+Deno.test("loadShopFields: liest die Spalten der Angaben, nie internal_notes/internal_note", async () => {
+  const selects: Record<string, string> = {};
+  const spy = {
+    from(t: string) {
+      // deno-lint-ignore no-explicit-any
+      const q: any = {
+        select: (c: string) => (selects[t] = c, q), eq: () => q, order: () => q,
+        maybeSingle: () => Promise.resolve({ data: t === "catering_orders" ? cateringRow : giftOrder, error: null }),
+        then: (f: (v: unknown) => unknown) => Promise.resolve({ data: giftItems, error: null }).then(f),
+      };
+      return q;
+    },
+  };
+  await loadShopFields(spy, { order_type: "catering", order_number: "CAT-1", gift_order_id: "g1" }, "paid");
+  for (const t of ["catering_orders", "gift_orders"]) {
+    assert(selects[t].includes("customer_name") && selects[t].includes("customer_phone"));
+    assertFalse(selects[t].includes("internal_note"));
+  }
+  assert(/(^|, )notes(,|$)/.test(selects.catering_orders));
+});
+
+Deno.test("shopContact: leere Werte fehlen (Stripe-Rückfall), zu lange werden auf die MAESTRO-Grenzen gekürzt", () => {
+  assertEquals(shopContact({ customer_name: "  ", customer_phone: null }, ""), {});
+  const c = shopContact({ customer_name: "n".repeat(300), customer_phone: "1".repeat(80) }, `${"a".repeat(1999)}\u{1F355}${"b".repeat(100)}`);
+  assertEquals(c.name?.length, 200);
+  assertEquals(c.phone?.length, 60);
+  assertEquals(c.message, "a".repeat(1999)); // angeschnittenes Emoji entfällt ganz
+});
+
+Deno.test("Payload mit langer Nachricht und 50 Positionen bleibt unter dem Body-Limit", () => {
+  const contact = shopContact(gast, "ü\n".repeat(2000));
+  const lines = Array.from({ length: 50 }, (_, i) => ({ id: String(i), name: `${i}-${"ä".repeat(300)}`, quantity: 1, price: 2 }));
+  const p = buildOrderPayload({
+    ...base, phone: contact.phone, message: contact.message,
+    shop: shopFieldsFromCatering({ ...cateringRow, items: lines }, null, "paid"),
+  });
+  assert(new TextEncoder().encode(JSON.stringify(p)).byteLength < 20_000);
+  assertEquals(p.message, contact.message);
+});
+
+Deno.test("Vor-Ort-Übergabe: zu langer Name und zu lange Telefonnummer werden gekürzt", async () => {
+  const ins: Ins = [];
+  const lang = { ...onSiteOrder, customer_name: "n".repeat(300), customer_phone: "1".repeat(80) };
+  await mitFlag("true", () => enqueueGiftOnSiteHandoff(fakeOutbox(lang, ins, false), "g1"));
+  assertEquals(ins[0].payload.customerName.length, 200);
+  assertEquals(ins[0].payload.phone.length, 60);
 });
