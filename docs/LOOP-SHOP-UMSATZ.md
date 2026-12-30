@@ -19,7 +19,7 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P7 — Kauf-Messung verifizieren 🔒 GATE: blockiert P8
 
-- [ ] **P7.1** Reale Bestellungen 17.06.–14.09.2026 aus Supabase zählen (Zugriff **nur** über
+- [x] **P7.1** Reale Bestellungen 17.06.–14.09.2026 aus Supabase zählen (Zugriff **nur** über
       Composio/Konnektoren, nie 1Password) und gegen GA4 `purchase` = 2 stellen.
       Beweis: Query-Ergebnis (Anzahl + Summe) im Wortlaut, daneben der GA4-Wert.
       ✓ 2026-12-20 · Tabelle `public.catering_orders` (events-storia-Supabase), Zeitraum
@@ -33,7 +33,7 @@ Kriterium ändert die Sitemap-Logik selbst.
       Bestellungen 2026: Feb 6, Mär 16, Apr 8, Mai 4, Jun 7, Jul 3, **Aug 0**, Sep 2, Okt 2,
       Nov 24, Dez 6 (bis 20.12.). Zugriffsweg: siehe BLOCKED-Log (Composio-Supabase-Verbindung
       hat keinen Zugriff auf das Projekt).
-- [ ] **P7.2** Ergebnis bewerten und Weg festlegen — **Antoine berichten, bevor P8 startet**:
+- [x] **P7.2** Ergebnis bewerten und Weg festlegen — **Antoine berichten, bevor P8 startet**:
       (a) reale Conversion ähnlich schlecht → P8 wie geplant;
       (b) Käufe real deutlich höher → P8 wird Tracking-Fix (serverseitiges `purchase` aus dem
       Stripe-Webhook via Measurement Protocol), Schwerpunkt rückt zu P9/P10.
@@ -150,7 +150,7 @@ Kriterium ändert die Sitemap-Logik selbst.
       alle gültiges JSON. Enthalten: `WebPage`, `CateringBusiness`, `Organization`, `FAQPage`
       (5 `Question`), `OfferCatalog`, `AggregateRating`, `PostalAddress` u. a. Vorher: nur
       ein `WebPage`-Block.
-- [ ] **P9.4** `/catering/pizze-napoletane/` liefert wieder 25 Produkte mit Merchant-Feldern aus
+- [x] **P9.4** `/catering/pizze-napoletane/` liefert wieder 25 Produkte mit Merchant-Feldern aus
       (`brand` genau einmal je `@id`, `hasMerchantReturnPolicy`/`shippingDetails`/`validFrom` in
       `offers` — die P0.2/P0.3-Fixes sind im Code, kommen aber nicht ins HTML).
       Danach in GSC die Validierung für „Feld `brand` doppelt" (25 Elemente) starten.

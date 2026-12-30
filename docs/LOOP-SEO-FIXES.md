@@ -389,7 +389,7 @@ freigegeben.
 
 ## P6 — PageSpeed-Insights-Befunde (freigegeben 02.09.2026, Details: KONZEPT § P6)
 
-- [ ] **P6.1** `public/llms.txt`: Sektion mit echten Markdown-Links (`[Text](URL)`) zu
+- [x] **P6.1** `public/llms.txt`: Sektion mit echten Markdown-Links (`[Text](URL)`) zu
       `/kontakt/`, `/events/` und den 11 Anlass-/Kulinarik-Cluster-Seiten ergänzen; die zwei
       bestehenden bloßen URLs (`llm-de.html`/`llm-en.html`) in Markdown-Link-Syntax umwandeln
       (KONZEPT § P6.1).
@@ -499,7 +499,7 @@ dreifach im Repo, P6.4 hat nur eine der drei Kopien verkleinert:
   Original-Größe (136.558 Bytes), genutzt in `EventsImStoria.tsx` (`heroImg`) — nicht auf der
   Homepage, aber dieselbe Foto-Familie, gleiches Muster, sinnvoll mitzunehmen.
 
-- [ ] **P6.5** Alle verbleibenden oversized/unkomprimierten Bilder aus dem PSI-Report vom
+- [x] **P6.5** Alle verbleibenden oversized/unkomprimierten Bilder aus dem PSI-Report vom
       03.09.2026 fixen, gleiches Muster wie P6.4 (Quelldatei auf ~2× Anzeigegröße zuschneiden,
       WebP-Format beibehalten, kein Crop/keine Verzerrung):
       - `firmenfeier-eventlocation-storia-muenchen.webp` → analog zum bereits gefixten
