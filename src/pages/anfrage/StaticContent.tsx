@@ -26,7 +26,7 @@ export const ErwartungBlock = () => (
           +49 163 603 3912
         </a>
         . Vor Ort finden Sie uns in der Karlstraße 47a, 80333 München —
-        fünf Minuten vom Königsplatz.
+        sieben Minuten vom Königsplatz.
       </p>
     </div>
   </section>

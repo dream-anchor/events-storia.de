@@ -19,11 +19,11 @@ const Kontakt = () => {
   const localFaqItems = language === 'de' ? [
     {
       question: 'Wo liegt STORIA Catering in München?',
-      answer: 'STORIA Catering befindet sich in der Karlstraße 47a, 80333 München, im Stadtteil Maxvorstadt. Der Standort ist 5 Minuten zu Fuß vom Königsplatz und 8 Minuten vom Hauptbahnhof München entfernt.'
+      answer: 'STORIA Catering befindet sich in der Karlstraße 47a, 80333 München, im Stadtteil Maxvorstadt. Der Standort ist 7 Minuten zu Fuß vom Königsplatz und 6 Minuten vom Hauptbahnhof München entfernt.'
     },
     {
       question: 'Wie erreiche ich STORIA mit öffentlichen Verkehrsmitteln?',
-      answer: 'Mit der U-Bahn: U2/U8 Königsplatz (5 Min. Fußweg) oder U1/U2/U4/U5 Hauptbahnhof (8 Min. Fußweg). Mit der S-Bahn: Alle S-Bahn-Linien zum Hauptbahnhof München.'
+      answer: 'Mit der U-Bahn: U2/U8 Königsplatz (7 Min. Fußweg) oder U1/U2/U4/U5 Hauptbahnhof (6 Min. Fußweg). Mit der S-Bahn: Alle S-Bahn-Linien zum Hauptbahnhof München.'
     },
     {
       question: 'Gibt es Parkmöglichkeiten bei STORIA?',
@@ -36,11 +36,11 @@ const Kontakt = () => {
   ] : [
     {
       question: 'Where is STORIA Catering located in Munich?',
-      answer: 'STORIA Catering is located at Karlstraße 47a, 80333 Munich, in the Maxvorstadt district. The location is 5 minutes walk from Königsplatz and 8 minutes from Munich Central Station.'
+      answer: 'STORIA Catering is located at Karlstraße 47a, 80333 Munich, in the Maxvorstadt district. The location is 7 minutes walk from Königsplatz and 6 minutes from Munich Central Station.'
     },
     {
       question: 'How can I reach STORIA by public transport?',
-      answer: 'By subway: U2/U8 Königsplatz (5 min walk) or U1/U2/U4/U5 Central Station (8 min walk). By S-Bahn: All S-Bahn lines to Munich Central Station.'
+      answer: 'By subway: U2/U8 Königsplatz (7 min walk) or U1/U2/U4/U5 Central Station (6 min walk). By S-Bahn: All S-Bahn lines to Munich Central Station.'
     },
     {
       question: 'Is there parking available at STORIA?',
@@ -97,8 +97,8 @@ const Kontakt = () => {
           >
             <p className="text-lg text-muted-foreground" data-speakable="true">
               {language === 'de'
-                ? 'STORIA Catering befindet sich in der Karlstraße 47a, im Herzen der Münchner Maxvorstadt. Nur 5 Gehminuten vom Königsplatz, 8 Minuten vom Hauptbahnhof München und direkt in der Nähe der TU München und LMU München. Ideale Lage für Business-Lunch, Firmen-Events und Catering-Abholung.'
-                : 'STORIA Catering is located at Karlstraße 47a, in the heart of Munich\'s Maxvorstadt. Just 5 minutes walk from Königsplatz, 8 minutes from Munich Central Station and close to TU Munich and LMU Munich. Ideal location for business lunch, corporate events and catering pickup.'}
+                ? 'STORIA Catering befindet sich in der Karlstraße 47a, im Herzen der Münchner Maxvorstadt. Nur 7 Gehminuten vom Königsplatz, 6 Minuten vom Hauptbahnhof München und direkt in der Nähe der TU München und LMU München. Ideale Lage für Business-Lunch, Firmen-Events und Catering-Abholung.'
+                : 'STORIA Catering is located at Karlstraße 47a, in the heart of Munich\'s Maxvorstadt. Just 7 minutes walk from Königsplatz, 6 minutes from Munich Central Station and close to TU Munich and LMU Munich. Ideal location for business lunch, corporate events and catering pickup.'}
             </p>
           </section>
 
@@ -235,8 +235,8 @@ const Kontakt = () => {
                 <h3 className="font-semibold mb-2">{language === 'de' ? 'U-Bahn' : 'Subway'}</h3>
                 <p className="text-sm text-muted-foreground">
                   {language === 'de'
-                    ? 'U2/U8 Königsplatz (5 Min.)\nU1/U2/U4/U5 Hauptbahnhof (8 Min.)'
-                    : 'U2/U8 Königsplatz (5 min)\nU1/U2/U4/U5 Central Station (8 min)'}
+                    ? 'U2/U8 Königsplatz (7 Min.)\nU1/U2/U4/U5 Hauptbahnhof (6 Min.)'
+                    : 'U2/U8 Königsplatz (7 min)\nU1/U2/U4/U5 Central Station (6 min)'}
                 </p>
               </div>
 
