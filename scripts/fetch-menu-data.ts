@@ -169,5 +169,34 @@ function writeEmptyData(): void {
   console.log(`📄 Empty menu data written to: ${outputPath}`);
 }
 
+/**
+ * Event-Pakete (nur lesend, öffentliche Spalten) für statische Seiten, z. B. Büro-Catering.
+ * Schreibt src/data/static-packages.json; bei Fehler bleibt die vorhandene Datei unverändert,
+ * damit der Build nicht mit leeren Daten überschrieben wird.
+ */
+async function fetchPackageData(): Promise<void> {
+  try {
+    const { data, error } = await supabase
+      .from('packages')
+      .select('id,name,name_en,description,description_en,price,price_per_person,min_guests,max_guests,includes,package_type,sort_order')
+      .eq('is_active', true)
+      .eq('package_type', 'event')
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const outputDir = resolve(process.cwd(), 'src', 'data');
+    if (!existsSync(outputDir)) {
+      mkdirSync(outputDir, { recursive: true });
+    }
+    writeFileSync(resolve(outputDir, 'static-packages.json'), JSON.stringify(data ?? [], null, 2), 'utf-8');
+    console.log(`✅ Package data fetched: ${(data ?? []).length} event packages`);
+  } catch (error) {
+    console.warn('⚠️  Failed to fetch package data, keeping existing static-packages.json:', error);
+  }
+}
+
 // Execute
-fetchMenuData();
+fetchMenuData().then(fetchPackageData);
