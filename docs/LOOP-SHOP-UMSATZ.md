@@ -49,6 +49,11 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ## P8 — Checkout-Abbruch (erst nach P7.2)
 
+> **Messpunkt fällig ab 12.01.2027 (Antoine: wieder vorlegen):** Seit 28.12.2026 (#83) schreibt der Checkout
+> `checkout_error` (nur mit Statistik-Einwilligung). Stand 02.01.2027: 0 Ereignisse (nur 2 `begin_checkout`), zu früh.
+> Ab ~12.01. in GA4 (Property `516232242`) nach `checkout_error` je Fehlerart auswerten, bevor P8.2 den
+> „größten Abbruchschritt“ festlegt. Hintergrund: 52 Nutzer `begin_checkout` (Okt–Dez) vs. 16 `purchase`.
+
 - [x] **P8.1** Diagnose vor Therapie: vorhandene Schritt-Instrumentierung auswerten
       (`funnel_step_view` 25 Events/4 Nutzer, `funnel_step_complete` 14/4, `funnel_drop` 6/4,
       `funnel_prefilled` 5/4) — welcher Schritt verliert die meisten Nutzer?
@@ -150,7 +155,7 @@ Kriterium ändert die Sitemap-Logik selbst.
       alle gültiges JSON. Enthalten: `WebPage`, `CateringBusiness`, `Organization`, `FAQPage`
       (5 `Question`), `OfferCatalog`, `AggregateRating`, `PostalAddress` u. a. Vorher: nur
       ein `WebPage`-Block.
-- [ ] **P9.4** `/catering/pizze-napoletane/` liefert wieder 25 Produkte mit Merchant-Feldern aus
+- [x] **P9.4** `/catering/pizze-napoletane/` liefert wieder 25 Produkte mit Merchant-Feldern aus
       (`brand` genau einmal je `@id`, `hasMerchantReturnPolicy`/`shippingDetails`/`validFrom` in
       `offers` — die P0.2/P0.3-Fixes sind im Code, kommen aber nicht ins HTML).
       Danach in GSC die Validierung für „Feld `brand` doppelt" (25 Elemente) starten.
@@ -162,8 +167,18 @@ Kriterium ändert die Sitemap-Logik selbst.
       `priceValidUntil`. Offen: in der Search Console die Validierung für „Feld `brand` doppelt"
       starten. Der GSC-Konnektor war in dieser Session nicht erreichbar, das macht Antoine
       oder eine Session mit GSC-Zugriff.
+      ✓ 2027-01-02 · GSC-Validierung **nicht nötig**: Antoines Screenshots (Stand 31.12.2026) zeigen
+      „Produkt-Snippets“ **0 ungültig, 25 gültig** („in den letzten 90 Tagen keine Probleme“) und
+      „Händlereinträge“ ohne Fehler. URL-Prüfung 24.12.: Rich Results PASS, 0 Issues. Auffällig: im
+      Produkt-Snippets-Verlauf fehlen die 25 gültigen Elemente etwa 01.12.–22.12. (Crawl-Lücke;
+      Hypothese: Prerender-Race vor #55 vom 12.12., Ursache nicht bewiesen).
 
 ## P10 — Crawl-Discovery erzwingen
+
+> **Basislinie 02.01.2027 (GSC-URL-Prüfung):** „URL is unknown to Google“ für `/pizza-catering-muenchen/`,
+> `/firmenfeier-catering-muenchen/`, `/catering/buffet-fingerfood/`, `/catering/geschenkkoerbe/` (Sitemap „Valid“,
+> 46 URLs). `/catering/geschenkkoerbe/` ist absichtlich `noindex` mit Canonical auf ristorantestoria.de.
+> **Antoine hat am 02.01.2027 vier Seiten in der GSC zur Indexierung eingereicht.** Mitte Januar prüfen, ob sie indexiert sind.
 
 - [x] **P10.1** Interne Verlinkung **aus den tatsächlich gecrawlten Seiten** auf die 33 nie
       gecrawlten URLs. Gecrawlt werden real nur: `/`, `/en/`,
@@ -270,26 +285,37 @@ Kriterium ändert die Sitemap-Logik selbst.
 
 ---
 
-## Januar-SEO (Branch `feat/seo-januar`, Stand 02.01.2027)
+## Januar-SEO (PR #88, gemerged 02.01.2027, live)
 
 - ✓ Büro-Catering-Seite (DE+EN) neu gestaltet: Produktkarten mit Foto und Preis aus der Shop-Karte,
-  Buffets (65/85/110 € p. P., Quelle `CateringPreiseMuenchen.tsx:27-29`), Event-Pakete aus `packages`
-  (Network-Aperitivo 69 €, Business Dinner 75 €, Exclusive 99 €), Link „bequem online“ → `catering.platters`.
-  Beweis: Build grün, Lint unverändert 699 problems (die Baseline „599“ oben ist veraltet), `tsc` grün,
-  `verify-prerender` nur Altfehler `/en/imprint`, Preise im gebauten HTML belegt.
+  Buffets (65/85/110 € p. P.), Event-Pakete aus `packages` (69/75/99 €), Link „bequem online“ → Shop.
+  Beweis live 02.01.2027: je 1 H1, Link im HTML, Preise im HTML; Build grün, Lint unverändert 699 (die Baseline „599“ oben ist veraltet), `tsc` grün,
+  `verify-prerender` nur Altfehler `/en/imprint`.
+- ✓ Links „bequem online“ auch auf Italienisches- und Pizza-Catering (Antoine: „Ja auch Links rein“).
 - ✓ Partyservice-Title mit „Buffet“ (GSC: „buffet catering münchen“ Pos. 6,0, 0 Klicks; Titel stand seit 12.03.).
+- ✓ Preise aus dem Shop: Fingerfood „ab 4,90 €“ → „ab 4,50 €“ (Feld `price`; Spiedino Frutta) in Text, FAQ, llms.txt, llm-de/en.html.
+  Meta-Title/-Description mit „4,90“ bewusst unverändert (Messfenster 20.–26.12.). Pizza ab 9,90 €, Platten ab 35 €, Ofengerichte ab 72 €, Desserts ab 5,50 € stimmen.
+- ✓ `llms.txt` (events-storia): Event-Pakete mit Preisen/Gästezahlen (Network-Aperitivo 10–45, Business Dinner ab 10), neue Seiten verlinkt.
+  `llm-de/en.html`: Stand Januar 2027. ristorantestoria.de `llms*.txt` geprüft: aktuell.
+- ✓ IndexNow 02.01.2027: 10 URLs, Antwort 200. GSC „Indexierung beantragen“: Antoine hat vier Seiten eingereicht.
 - ✓ Bewusst NICHT umgesetzt (Entscheidungen 20.11./17.12./19.12.2026 bei ristorantestoria.de):
   Valentinstag-, Gutschein- und Geschenkkorb-Seiten, Title-Ausrichtung auf „Catering München“.
-- Offene Fragen an Antoine (nicht geraten):
-  1. Link „online“ auch in `ItalienischesCateringMuenchen.tsx` und `PizzaCateringMuenchen.tsx`? (Vorschlag der Session ristorantestoria.de, Antoine nannte nur den Büro-Satz.)
-  2. Fingerfood-Preise: Shop hat Spiedino Frutta 4,50 €, Seiten/FAQ sagen „ab 4,90 €“; „Arancini Siciliani“ `price` 7,5 vs. `price_display` 4,50; Pizza Pane 7,90 € vs. „Pizza ab 9,90 €“.
-  3. `public/llms.txt:23`: „Network-Aperitivo ab 20 Personen“, Paketdaten sagen 10–45 Gäste.
-  4. Die drei Buffetkarten zeigen Stimmungsbilder (KI-bearbeitet), keine Fotos der echten Buffets. Echte Fotos/Gerichteliste vorhanden?
-  5. Event-Pakete haben `visible_on_website = false`, `/events` zeigt sie trotzdem; auf der Büro-Seite wie dort verwendet.
-  6. `src/data/static-menus.json` im Repo ist veraltet (Juni 2026); der Build zieht sie neu. Einmal auffrischen?
-  7. Shop-Umzug auf ristorantestoria.de (301): Gegenüberstellung liegt im Chat vom 02.01.2027, Antoine wollte „ernsthaft prüfen“; Betreiber-/Rechtsfragen offen.
-- Messpunkte: GA4 `checkout_error` ab 12.01.2027 auswerten (P8); Titles #79/#80 und den neuen Partyservice-Title Mitte Januar in GSC prüfen;
-  GSC „Indexierung beantragen“ für `/pizza-catering-muenchen/`, `/firmenfeier-catering-muenchen/`, `/catering/buffet-fingerfood/` (manuell, nicht per API möglich).
+- ✓ Event-Pakete `visible_on_website = false`: kein Handlungsbedarf. Der Flag gilt nur für Reisegruppen-Pakete und den
+  KI-Katalogauszug (`catalog-snippet.ts`); `/events` und die Büro-Seite laden Event-Pakete ohne diesen Filter (`useEventPackages.ts`).
+- ✓ Shop-Umzug: Entscheidungsvorlage `docs/ENTSCHEIDUNG-SHOP-UMZUG.md` (Empfehlung Variante C). Entscheidung liegt beim Betreiber/Antoine.
+- ⏳ Arancini-Migration (`20270102120000_fix_arancini_price_display.sql`) liegt im Repo, **muss in Lovable ausgeführt werden**:
+  Text in `docs/lovable-prompt-arancini-price-display.md`. Live-Daten zeigten am 02.01. noch `price_display` „4,50“ (Shop zeigt 7,50 €).
+- ⏳ Firmenfeier-Seite ohne Header-Foto: neu gestaltet auf Branch `feat/firmenfeier-seite` (PR offen, nicht gemerged). Ursache: keine der 12 SEO-Landingpages
+  (Phase 1, 12.03.2026) hatte je Fotos eingebunden, obwohl `src/assets/events/firmenfeier-*.webp` existiert; `verify-prerender` prüft nur Title/Schema, nicht das Aussehen.
+- Offen, nur Antoine: echte Buffet-Fotos oder Gerichteliste (Buffetkarten zeigen KI-bearbeitete Stimmungsbilder).
+
+### Messpunkte (Antoine 02.01.2027: „merken und Mitte Januar wieder vorlegen“)
+
+1. **ab 12.01.2027** GA4 `checkout_error` je Fehlerart auswerten (P8). Stand heute: 0.
+2. **Mitte Januar (ca. 15.01.)** GSC: Titles aus #79/#80 (20.–26.12.) und neuer Partyservice-Title vergleichen (Klicks, Impressionen, Position; „buffet catering münchen“).
+3. **Mitte Januar** GSC-URL-Prüfung der vier eingereichten Seiten (indexiert?), Firmenfeier-Seite nach Relaunch.
+4. Danach „ab 4,90 €“ in den Meta-Texten und Schema-Beschreibungen auf „ab 4,50 €“ nachziehen (CateringPreise, Geburtstag, de.ts/en.ts Zeilen mit title/description).
+5. **Ende Januar** Shop-Umzug: Besucher von ristorantestoria.de im Shop und Käufe auswerten (Vorlage siehe oben).
 
 ## BLOCKED-Log
 
