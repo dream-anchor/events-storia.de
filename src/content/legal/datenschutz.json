@@ -246,7 +246,15 @@
     "blocks": [
      {
       "type": "p",
-      "text": "Tragen Sie sich auf ristorantestoria.de für Informationen zu saisonalen Angeboten ein, erhalten Sie zunächst eine E-Mail mit einem Bestätigungslink (Double-Opt-in). Wir speichern Ihre E-Mail-Adresse sowie Zeitpunkt, IP-Adresse und Wortlaut Ihrer Einwilligung als Nachweis (Art. 6 Abs. 1 lit. a und c DSGVO). Versandt werden diese E-Mails über Brevo. Sie können sich jederzeit über den Abmeldelink in jeder E-Mail oder per Nachricht an uns abmelden."
+      "text": "Tragen Sie sich auf ristorantestoria.de für Informationen zu saisonalen Angeboten, zu Veranstaltungen oder für den Newsletter ein, erhalten Sie zunächst eine E-Mail mit einem Bestätigungslink (Double-Opt-in). Wir speichern Ihre E-Mail-Adresse, die gewählte Sprache und den Anlass sowie Zeitpunkt, IP-Adresse und Wortlaut Ihrer Einwilligung als Nachweis (Art. 6 Abs. 1 lit. a und c DSGVO)."
+     },
+     {
+      "type": "p",
+      "text": "Lassen Sie sich für Silvester vormerken oder auf die Warteliste setzen, speichern wir zusätzlich Ihren Namen, Ihre Telefonnummer, falls Sie sie angeben, die Personenzahl, die gewünschte Uhrzeit und Ihre Nachricht an uns. Sie können E-Mail-Adresse oder Telefonnummer angeben; eines von beiden genügt. Wir verwenden diese Angaben, um Sie zu Silvester zu kontaktieren und Ihnen einen passenden Tisch anzubieten (Art. 6 Abs. 1 lit. a und b DSGVO). Auch Einträge, deren E-Mail-Adresse nicht bestätigt wurde, bleiben gespeichert und werden als nicht bestätigt gekennzeichnet; an diese Adressen senden wir keine weiteren E-Mails, außer Sie tragen sich erneut ein."
+     },
+     {
+      "type": "p",
+      "text": "Versandt werden diese E-Mails über Brevo. Sie können sich jederzeit über den Link in unseren E-Mails oder per Nachricht an uns abmelden oder Ihren Eintrag löschen lassen. Zur Speicherdauer siehe Abschnitt 22."
      }
     ]
    },
