@@ -169,7 +169,9 @@ const PizzaCateringMuenchen = () => {
                       Jetzt Pizza Catering bestellen
                     </h2>
                     <p>
-                      Bestellen Sie Ihr Pizza Catering bequem online oder{" "}
+                      Bestellen Sie Ihr Pizza Catering{" "}
+                      <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">bequem online</LocalizedLink>{" "}
+                      oder{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         kontaktieren Sie uns
                       </LocalizedLink>{" "}
@@ -265,7 +267,9 @@ const PizzaCateringMuenchen = () => {
                       Order Pizza Catering Now
                     </h2>
                     <p>
-                      Order your pizza catering conveniently online or{" "}
+                      Order your pizza catering{" "}
+                      <LocalizedLink to="catering.pizza" className="underline hover:text-foreground transition-colors">conveniently online</LocalizedLink>{" "}
+                      or{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         contact us
                       </LocalizedLink>{" "}

@@ -173,7 +173,9 @@ const ItalienischesCateringMuenchen = () => {
                     </h2>
                     <p>
                       Wir liefern in München und Umgebung – einschließlich Messe München/Riem. Die Lieferkosten richten sich nach der Entfernung und werden im Warenkorb vorab angezeigt.
-                      Bestellen Sie bequem online oder{" "}
+                      Bestellen Sie{" "}
+                      <LocalizedLink to="catering.platters" className="underline hover:text-foreground transition-colors">bequem online</LocalizedLink>{" "}
+                      oder{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         kontaktieren Sie uns
                       </LocalizedLink>{" "}
@@ -272,7 +274,9 @@ const ItalienischesCateringMuenchen = () => {
                     </h2>
                     <p>
                       We deliver in Munich and the surrounding area – including Messe München/Riem. Delivery costs depend on the distance and are shown in the cart before you order.
-                      Order conveniently online or{" "}
+                      Order{" "}
+                      <LocalizedLink to="catering.platters" className="underline hover:text-foreground transition-colors">conveniently online</LocalizedLink>{" "}
+                      or{" "}
                       <LocalizedLink to="contact" className="underline hover:text-foreground transition-colors">
                         contact us
                       </LocalizedLink>{" "}

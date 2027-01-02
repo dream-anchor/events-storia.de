@@ -1,0 +1,142 @@
+[
+  {
+    "id": "b147ea52-9907-445f-9f39-b7ddecbb0ddf",
+    "name": "Gesamte Location",
+    "name_en": "Full Location",
+    "description": "Exklusive Nutzung der gesamten STORIA-Location. Max. 100 Personen sitzend oder max. 200 Personen stehend.",
+    "description_en": "Exclusive use of the entire STORIA location. Max. 100 guests seated or max. 200 guests standing.",
+    "price": 8500,
+    "price_per_person": false,
+    "min_guests": 70,
+    "max_guests": 100,
+    "includes": [
+      "Individuelles Setup",
+      "Firmenbranding möglich",
+      "Maßgeschneidertes Menü"
+    ],
+    "package_type": "event",
+    "sort_order": 0
+  },
+  {
+    "id": "f7db9e2e-5584-4718-9e66-757c38da338d",
+    "name": "Network-Aperitivo",
+    "name_en": "Network Aperitivo",
+    "description": "Steh- oder Mixed-Event im Bar- & Open-Kitchen-Bereich",
+    "description_en": "Standing or mixed event in our Bar & Open-Kitchen area",
+    "price": 69,
+    "price_per_person": true,
+    "min_guests": 10,
+    "max_guests": 45,
+    "includes": [
+      "Italienisches Fingerfood",
+      "Live-Pasta-Station",
+      "Weine & Cocktails"
+    ],
+    "package_type": "event",
+    "sort_order": 1
+  },
+  {
+    "id": "7a742eb5-8a65-4a9b-bdf3-c68394e5f20f",
+    "name": "Business Dinner ",
+    "name_en": "",
+    "description": "Business Dinner – 3-Gänge-Menü mit Getränke\n\n1. Gang\n\nBurrata & Parma\n\nBurrata-Crème | confierte Tomaten | Parmaschinken | Bruschetta | Oliven | Trüffelhonig | Parmesan-Tuile\n\nBegleitender Wein:\nSauvignon Blanc „Sturm“ (0,1 l)\n\n2. Gang\n\nKalbsrückenmedaillons & Marsala\n\nZarte Kalbsrückenmedaillons mit sautierten Kräuterseitlingen in feiner Marsalasauce\n\nBegleitender Wein:\nChianti Classico (0,1 l)\n\n3. Gang\n\nPanna Cotta\n\nPanna Cotta | Beerencreme | frische Beeren\n\nBegleitender Wein:\nMoscato „Morandina“ (0,1 l)\n\nGetränke inklusive\n\n• Je Gang ein Glas korrespondierender Wein (0,1 l)\n\n• Alternativ Paulaner Helles vom Fass oder Softdrink\n\n• Mineralwasser (still & sprudel) während des gesamten Dinners\n\n• Kaffee- und Espressospezialitäten zum Dessert\n\nPreis pro Person: 75,00 € inkl. MwSt.",
+    "description_en": "",
+    "price": 75,
+    "price_per_person": true,
+    "min_guests": 10,
+    "max_guests": 100,
+    "includes": [],
+    "package_type": "event",
+    "sort_order": 2
+  },
+  {
+    "id": "0cb41908-05e3-4289-8f4f-c7062ed2e440",
+    "name": "Business Dinner – Exclusive",
+    "name_en": "Business Dinner – Exclusive",
+    "description": "Exklusives Dinner im Private Room",
+    "description_en": "Exclusive dinner in our Private Room",
+    "price": 99,
+    "price_per_person": true,
+    "min_guests": 10,
+    "max_guests": 65,
+    "includes": [
+      "Welcome-Aperitivo",
+      "Vorspeisenplatte",
+      "Hauptgang",
+      "Hausgemachtes Dessert",
+      "Wein, Wasser & Kaffee"
+    ],
+    "package_type": "event",
+    "sort_order": 3
+  },
+  {
+    "id": "00097555-8b8d-4da3-b1d7-e121e89f9bd9",
+    "name": "Geburtstags 🎂 Paket Classico",
+    "name_en": "",
+    "description": "Menü\n\n1. Vorspeise (zum Teilen)\nAntipasto Misto\n\nVitello Tonnato\nBruschette\nCaprese mit Büffelmozzarella\nParmigiana di Melanzane\n\n2. Hauptgang\nHausgemachte Lasagna \n\n3. Dessert\nPanna Cotta mit Beerencreme \n\nGeburtstags-Toast\nEin Glas Prosecco pro Person zum Anstoßen.",
+    "description_en": "",
+    "price": 35,
+    "price_per_person": true,
+    "min_guests": 10,
+    "max_guests": 20,
+    "includes": [],
+    "package_type": "event",
+    "sort_order": 5
+  },
+  {
+    "id": "aab44b48-5fd2-49e9-b001-34f2eb133034",
+    "name": " Paket Premium – Die Geburtstagsfeier",
+    "name_en": "",
+    "description": "4-Gang-Menü\n\nProsecco-Empfang\nEin Glas Prosecco zur Begrüßung.\n\n1. Vorspeise (zur Wahl)\n\nVitello Tonnato oder\nOktopuscarpaccio oder \nKräuterseitlinge, frische Artischocken und grüner Spargel mit Kräutervinaigrette\n\n2. Zwischengang\nHausgemachte Tagliolini\nmit schwarzem Trüffel\n\n3. Hauptgang\nZarte Kalbsrückenmedaillons\nmit sautierten Kräuterseitlingen in Marsalasauce\n\n4. Dessert\nAmalfi-Tortino al Limone\nSaftiges Mascarpone-Zitronentörtchen\n\nInklusive\n\nGeburtstagstorte\nEin Glas Wein zu jedem Gang.\n\nFür Feiern, die im Gedächtnis bleiben.",
+    "description_en": "",
+    "price": 99,
+    "price_per_person": true,
+    "min_guests": 10,
+    "max_guests": 65,
+    "includes": [],
+    "package_type": "event",
+    "sort_order": 6
+  },
+  {
+    "id": "f5b09ad6-2eb9-4314-944c-9f065f7beb4a",
+    "name": "Paket Deluxe – Das Geburtstags-Event",
+    "name_en": "",
+    "description": "Paket Deluxe – Das Geburtstags-Event\n\nAperitivo-Empfang\nChampagner Ruinart Blanc de Blancs mit feinem Fingerfood zur Begrüßung.\n\n5-Gang-Gala-Menü\n\n1. Vorspeise\nHummersalat\nauf Avocadocreme und Thunfisch-Carpaccio\n\n2. Zwischengang\nHausgemachte Ravioli\ngefüllt mit Steinpilzen und Ricotta, „alla Vaccinara“ mit Ochsenschwanzragout\n\n3. Fischgang\nTagliata vom gegrillten Gelbflossen-Thunfisch\nmit Kräuterkruste auf Bärlauchcreme\n\n4. Hauptgang\nRinderfiletmedaillon vom Jungbullen aus Deutschland, Dry Aged, mit Rotweinreduktion und Babygemüse\n\n5. Dessert\nPersonalisierte Geburtstagstorte\n\nInklusive\n\nWeinbegleitung zu den Gängen\nAperitivo-Empfang mit Champagner Ruinart Blanc de Blancs und Fingerfood\nPersonalisierte Geburtstagstorte\nIndividuelle Dekoration\nSeparater Bereich\nPersönliche Betreuung",
+    "description_en": "",
+    "price": 175,
+    "price_per_person": true,
+    "min_guests": 10,
+    "max_guests": 65,
+    "includes": [],
+    "package_type": "event",
+    "sort_order": 7
+  },
+  {
+    "id": "5a434d47-d21a-4887-92a1-487e837d22d9",
+    "name": "Candlelight Menü Sharing Edition",
+    "name_en": "",
+    "description": "3 Gänge Menü\n\n1. Gang\nBurrata & Parma\nBurrata-Crème · confierte Tomaten · Parmaschinken · Bruschetta · Oliven · Trüffelhonig · Parmesan-Tuile\n2. Gang\nPaccheri & Gamberoni Rossi\nBurrata  · Pistazie · Zitrone\n3. Gang\nChocolate Sharing Dream\nDreierlei Schokolade · Beerencreme · frische Beeren",
+    "description_en": "",
+    "price": 48,
+    "price_per_person": true,
+    "min_guests": 2,
+    "max_guests": 65,
+    "includes": [],
+    "package_type": "event",
+    "sort_order": 8
+  },
+  {
+    "id": "f4b3c534-2807-47b5-81bd-087a7650164a",
+    "name": "Candlelight Menü Sharing Edition",
+    "name_en": "",
+    "description": "4 Gänge Menü\n\n1. Gang\nInsalata di Mare\nGamberoni Rossi · Hausgemachte Meeresfrüchtesalat · Crostini\n2. Gang\nLinguine al Limone di Amalfi\nRicciola · Vongole · frische Kräuter\n3. Gang\nRinderfiletmedaillons\nTrüffelpüree · Babygemüse · Rotweinreduktion\n4. Gang\nSchokoladentörtchen\nflüssiger Kern, Krokant-Vanilleeis",
+    "description_en": "",
+    "price": 78,
+    "price_per_person": true,
+    "min_guests": 2,
+    "max_guests": 100,
+    "includes": [],
+    "package_type": "event",
+    "sort_order": 9
+  }
+]

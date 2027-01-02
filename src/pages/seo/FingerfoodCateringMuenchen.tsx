@@ -143,7 +143,7 @@ const FingerfoodCateringMuenchen = () => {
                       Preisübersicht Fingerfood
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Fingerfood ab 4,90 € je Portion</strong> – Gläser, Schälchen und Portionen von 4,90 bis 15,50 €</li>
+                      <li><strong>Fingerfood ab 4,50 € je Portion</strong> – Gläser, Schälchen und Portionen von 4,50 bis 15,50 €</li>
                       <li><strong>Platten für 6–8 Personen ab 35 €</strong> – Zum Teilen, z. B. Spieße, Gemüse, Salate und Aufschnitt</li>
                       <li><strong>Viele Portionen ab 4 Personen bestellbar</strong> – Den Mindestbestellwert bei Lieferung sehen Sie im Warenkorb</li>
                     </ul>
@@ -224,7 +224,7 @@ const FingerfoodCateringMuenchen = () => {
                       Finger Food Pricing
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Finger food from €4.90 per portion</strong> – Jars, small bowls and portions from €4.90 to €15.50</li>
+                      <li><strong>Finger food from €4.50 per portion</strong> – Jars, small bowls and portions from €4.50 to €15.50</li>
                       <li><strong>Platters for 6–8 people from €35</strong> – For sharing, e.g. skewers, vegetables, salads and cold cuts</li>
                       <li><strong>Many portions can be ordered from 4 people</strong> – You see the minimum order value for delivery in the cart</li>
                     </ul>

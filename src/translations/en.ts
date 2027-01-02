@@ -279,7 +279,7 @@ export const en = {
       description: 'Order Italian catering from STORIA online: finger food, Pizza Napoletana, antipasti platters & hot dishes delivered in Munich and surroundings. Order now or request a quote!',
       faqTitle: 'Frequently Asked Questions About Italian Catering in Munich',
       faq: [
-        { question: 'How much does Italian catering cost in Munich?', answer: 'Italian catering costs vary depending on menu selection, number of guests and scope of service. Finger food starts from €4.90 per portion, platters for 6–8 people from €35, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
+        { question: 'How much does Italian catering cost in Munich?', answer: 'Italian catering costs vary depending on menu selection, number of guests and scope of service. Finger food starts from €4.50 per portion, platters for 6–8 people from €35, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
         { question: 'How far in advance should I order Italian catering?', answer: 'In the online shop, catering requires at least 24 hours\' notice; weekend deliveries must be ordered by Thursday, 11:59 pm. For large events or holidays, it\'s best to inquire early.' },
         { question: 'Does STORIA also offer vegetarian and vegan catering?', answer: 'Yes, we offer a wide selection of vegetarian dishes such as parmigiana, caprese and vegetarian pizza. Vegan options are also available on request.' },
         { question: 'Does STORIA offer vegan catering?', answer: 'Yes, vegan catering is extensively available — from vegan antipasti to pasta to desserts. Contact us and we\'ll put together a customised vegan menu.' },
@@ -337,6 +337,7 @@ export const en = {
         { question: 'How last-minute can I order office catering?', answer: 'In the online shop, catering requires at least 24 hours\' notice; weekend deliveries must be ordered by Thursday, 11:59 pm. For larger orders, it\'s best to inquire early.' },
         { question: 'Does STORIA also offer regular office catering?', answer: 'Yes, many of our business clients order regularly — whether weekly team lunch or monthly meeting catering. Ask us about special rates for regular customers.' },
         { question: 'From how many people do you deliver to the office?', answer: 'That depends on the item: many finger food portions can be ordered from 4 people, platters for 6–8 people. For delivery, a minimum order value also applies, which you see in the cart — perfect for small teams, meetings or workshops.' },
+        { question: 'What does office catering cost for 10 or 20 people?', answer: 'For 10 people, combine for example one platter (from €35, such as the Vitello Tonnato platter for €59) with one oven dish (from €72, such as Lasagna alla Bolognese for €78): €137 together, both intended for 6–8 people. For 20 people our three buffets cost €65, €85 or €110 per person, i.e. €1,300, €1,700 or €2,200 including VAT and excluding delivery. For delivery, a minimum order value of €50, €150 or €200 applies depending on distance.' },
         { question: 'Do you deliver to Messe München?', answer: 'Yes, we deliver directly to your exhibition stand — including Messe München/Riem, ICM and MOC. Contact us for special trade fair packages.' },
         { question: 'Do you provide net invoices for business customers?', answer: 'Yes, we provide net invoices for business customers as standard. Simply provide your company address and VAT ID when ordering.' },
       ],
@@ -346,7 +347,7 @@ export const en = {
       description: 'Order finger food catering in Munich: Italian bruschetta, octopus, burrata & more. From €4.90 per portion. Delivery & pickup. STORIA – Inquire now!',
       faqTitle: 'Frequently Asked Questions About Finger Food Catering in Munich',
       faq: [
-        { question: 'How much does finger food catering cost?', answer: 'Finger food in the online shop costs €4.90 to €15.50 per portion (jars, small bowls and portions); platters for 6–8 people start from €35.' },
+        { question: 'How much does finger food catering cost?', answer: 'Finger food in the online shop costs €4.50 to €15.50 per portion (jars, small bowls and portions); platters for 6–8 people start from €35.' },
         { question: 'What is the minimum number of guests for finger food?', answer: 'Many finger food portions can be ordered from 4 people; platters and oven dishes are meant for 6–8 people. For larger events with 50+ guests, we create customised quotes.' },
         { question: 'Is there vegetarian/vegan finger food?', answer: 'Yes, we offer a wide selection: bruschetta, grilled vegetables, caponata, frittata and more. Fully vegan finger food is available on request.' },
         { question: 'Is the finger food delivered cold or warm?', answer: 'Both — cold bites ready to serve, warm options in chafing dishes or for reheating.' },
@@ -361,7 +362,7 @@ export const en = {
       description: 'Catering prices in Munich: finger food from €4.90 per portion, pizza from €9.90, buffets from €65 to €110 per person. STORIA Catering – order now or request a quote!',
       faqTitle: 'Frequently Asked Questions About Catering Prices',
       faq: [
-        { question: 'How much does catering for 20 people cost?', answer: 'Our three buffets cost €65, €85 or €110 per person. Total for 20 guests, each incl. VAT and excluding delivery: €1,300 (Buffet Classico Italiano, €65 p.p.), €1,700 (STORIA – Italian Catering Buffet, €85 p.p.) or €2,200 (Premium STORIA – Italian Catering Buffet, €110 p.p.). Alternatively, order à la carte in the shop, e.g. finger food from €4.90 per portion or platters for 6–8 people from €35. Contact us for a customised quote.' },
+        { question: 'How much does catering for 20 people cost?', answer: 'Our three buffets cost €65, €85 or €110 per person. Total for 20 guests, each incl. VAT and excluding delivery: €1,300 (Buffet Classico Italiano, €65 p.p.), €1,700 (STORIA – Italian Catering Buffet, €85 p.p.) or €2,200 (Premium STORIA – Italian Catering Buffet, €110 p.p.). Alternatively, order à la carte in the shop, e.g. finger food from €4.50 per portion or platters for 6–8 people from €35. Contact us for a customised quote.' },
         { question: 'Are drinks included in the price?', answer: 'Drinks are not included in most packages but can be added.' },
         { question: 'Is there a minimum order quantity?', answer: 'Many finger food portions and desserts can be ordered from 4 people; platters and oven dishes are meant for 6–8 people. For delivery, a minimum order value also applies, which depends on the distance and is shown in the cart.' },
         { question: 'Net or gross prices?', answer: 'All prices on the website are final prices including VAT. For business customers, we provide net invoices.' },
@@ -374,7 +375,7 @@ export const en = {
       description: 'Wedding catering in Munich: Italian menus, finger food reception & buffets for your dream wedding. STORIA — from 20 to 200 guests. Inquire now!',
       faqTitle: 'Frequently Asked Questions About Wedding Catering',
       faq: [
-        { question: 'How much does wedding catering cost per person?', answer: 'Finger food starts from €4.90 per portion, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
+        { question: 'How much does wedding catering cost per person?', answer: 'Finger food starts from €4.50 per portion, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
         { question: 'Set menu or buffet — what is better for a wedding?', answer: 'Both have advantages: a set menu is elegant and formal, a buffet offers more choice and flexibility. We are happy to advise what best suits your celebration.' },
         { question: 'Do you deliver to external wedding venues?', answer: 'Yes, we deliver to any venue in Munich and the surrounding area — whether castle, barn, garden or event location. Setup and service staff can be booked and are charged by the hour.' },
         { question: 'Are vegetarian or vegan wedding menus available?', answer: 'Yes, we create customised vegetarian and vegan menus — from antipasti to pasta to desserts. Every course can be adapted to your wishes.' },
@@ -388,7 +389,7 @@ export const en = {
       description: 'Catering for birthday parties in Munich: pizza party, Italian buffet or finger food. STORIA — pizza from €9.90, finger food from €4.90 per portion. Inquire now!',
       faqTitle: 'Frequently Asked Questions About Birthday Catering',
       faq: [
-        { question: 'How much does birthday catering cost per person?', answer: 'Finger food starts from €4.90 per portion, pizza from €9.90, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
+        { question: 'How much does birthday catering cost per person?', answer: 'Finger food starts from €4.50 per portion, pizza from €9.90, and our buffets cost €65 to €110 per person. Contact us for a customised quote.' },
         { question: 'Are there special packages for children\'s birthdays?', answer: 'Yes, our pizza is especially popular with children — with a selection of pizza varieties from €9.90 each, plus desserts from €5.50 per portion.' },
         { question: 'Can I order catering for a milestone birthday?', answer: 'Of course! For milestone birthdays we offer festive menus and buffets — from an elegant dinner to a relaxed brunch with Italian specialities.' },
         { question: 'Do you deliver on weekends?', answer: 'Yes, we deliver on Saturdays and Sundays too. Weekend orders should be placed by Thursday.' },
@@ -398,12 +399,12 @@ export const en = {
       ],
     },
     partyservice: {
-      title: 'Party Service Munich | Order Italian Food – STORIA',
+      title: 'Party Service Munich – Order Buffet & Pizza | STORIA',
       description: 'Italian party service in Munich: pizza, buffets, finger food & antipasti. Delivery or self-pickup. STORIA — finger food from €4.90 per portion, pizza from €9.90. Order now!',
       faqTitle: 'Frequently Asked Questions About Party Service',
       faq: [
         { question: 'What is the difference between party service and catering?', answer: 'With party service you receive ready-made dishes for delivery or pickup — without staff. Catering additionally includes planning and, on request, setup and service staff, charged by the hour.' },
-        { question: 'How much does party service cost?', answer: 'Finger food from €4.90 per portion, pizza from €9.90, platters for 6–8 people from €35 and our buffets €65 to €110 per person.' },
+        { question: 'How much does party service cost?', answer: 'Finger food from €4.50 per portion, pizza from €9.90, platters for 6–8 people from €35 and our buffets €65 to €110 per person.' },
         { question: 'Can I just order pizza?', answer: 'Yes, our pizza party is one of the most popular party service options: authentic Neapolitan stone-oven pizza in 25 varieties.' },
         { question: 'Is self-pickup available?', answer: 'Yes, you can pick up at any time from our restaurant at Karlstraße 47a — this saves delivery costs.' },
         { question: 'How far in advance do I need to order?', answer: 'Catering in the online shop requires at least 24 hours\' notice; weekend deliveries must be ordered by Thursday, 11:59 pm. For large events we recommend 2–4 weeks\' notice.' },
@@ -429,7 +430,7 @@ export const en = {
       description: 'Trade fair catering in Munich: stand catering, client receptions, team lunches & after-fair dinners. STORIA — net invoicing, punctual delivery. Enquire now!',
       faqTitle: 'Frequently Asked Questions About Trade Fair Catering',
       faq: [
-        { question: 'How much does trade fair catering cost?', answer: 'Finger food starts from €4.90 per portion, platters for 6–8 people from €35, and our buffets cost €65 to €110 per person. For trade fair packages we create a customised quote.' },
+        { question: 'How much does trade fair catering cost?', answer: 'Finger food starts from €4.50 per portion, platters for 6–8 people from €35, and our buffets cost €65 to €110 per person. For trade fair packages we create a customised quote.' },
         { question: 'Do you deliver directly to Messe München/Riem?', answer: 'Yes, we deliver to all major trade fair venues in Munich: Messe München/Riem, ICM, MOC, TU München and other locations in Munich and surrounding areas.' },
         { question: 'How short-notice can I order trade fair catering?', answer: 'In the online shop, catering requires at least 24 hours\' notice. For individual requests or larger events, we recommend inquiring early.' },
         { question: 'Can I get a net invoice for my company?', answer: 'Yes, of course. We issue proper B2B invoices with itemised VAT — ideal for your accounting department.' },

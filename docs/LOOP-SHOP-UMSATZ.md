@@ -190,6 +190,19 @@ Kriterium ändert die Sitemap-Logik selbst.
       einzelne kaputte URL an IndexNow (202), wirkungslos. Die Indexing API ist offiziell nur für
       Stellenanzeigen/Livestreams vorgesehen, der Effekt für Google ist nicht garantiert; belastbar
       ist nur P10.3 (Re-Check ab 03.01.2027).
+      **Vermerk 02.01.2027 (Einheit SEO-Januar): IndexNow vorbereitet, Ausführung nach Deploy.**
+      Nicht ausgeführt, weil die Seiten noch nicht live sind. Nach dem Deploy (Push auf `main`, Live-Check HTTP 200):
+      `npx tsx scripts/submit-indexnow.ts /buero-catering-muenchen/ /en/office-catering-munich/ /partyservice-muenchen/ /en/party-service-munich/`
+      Die Pfade stehen mit Schluss-Slash (kanonische Form), das Skript hängt nur die Domain davor. Geänderte URLs:
+      Büro-Catering DE + EN (neuer Kleingruppen-Block mit Tabelle und FAQ), Partyservice DE + EN (Title mit „Buffet“).
+      Optional zusätzlich (unverändert, aber laut GSC „URL ist Google nicht bekannt“ bzw. „gefunden, nicht indexiert“):
+      `/pizza-catering-muenchen/ /firmenfeier-catering-muenchen/ /catering/buffet-fingerfood/`.
+      Bewusst nicht enthalten: `/gutschein/`, `/catering/geschenkkoerbe/` und alle Bestell-/Danke-Seiten (Entscheidungen 20.11. und 17.12.2026).
+      Die vier in der GSC als „URL ist Google nicht bekannt“ gemeldeten Seiten `/pizza-catering-muenchen/`,
+      `/firmenfeier-catering-muenchen/`, `/catering/buffet-fingerfood/` sind bereits in der Sitemap und vorgerendert;
+      am Code fehlt nichts. `/catering/geschenkkoerbe/` ist bewusst `noIndex` mit Canonical auf
+      `ristorantestoria.de/geschenkkoerbe-muenchen/` (Entscheidung Antoine 20.11.2026, `docs/seo-strategy.md`) und
+      gehört deshalb nicht in die Sitemap und nicht in IndexNow. „Unbekannt“ ist dort der erwartete Zustand.
 - [ ] **P10.3** Nach 14 Tagen erneut prüfen, ob sich „Zuletzt gecrawlt" der 33 URLs von
       `1970-01-01` bewegt hat. **Das ist der einzige belastbare Erfolgsnachweis für P10.**
       Beweis: GSC-Export oder `GOOGLE_SEARCH_CONSOLE_INSPECT_URL` für 4 Stichproben.
@@ -256,6 +269,27 @@ Kriterium ändert die Sitemap-Logik selbst.
       erst nach Deploy prüfbar: `curl -s https://www.events-storia.de/robots.txt | grep -A3 Anthropic-AI`.
 
 ---
+
+## Januar-SEO (Branch `feat/seo-januar`, Stand 02.01.2027)
+
+- ✓ Büro-Catering-Seite (DE+EN) neu gestaltet: Produktkarten mit Foto und Preis aus der Shop-Karte,
+  Buffets (65/85/110 € p. P., Quelle `CateringPreiseMuenchen.tsx:27-29`), Event-Pakete aus `packages`
+  (Network-Aperitivo 69 €, Business Dinner 75 €, Exclusive 99 €), Link „bequem online“ → `catering.platters`.
+  Beweis: Build grün, Lint unverändert 699 problems (die Baseline „599“ oben ist veraltet), `tsc` grün,
+  `verify-prerender` nur Altfehler `/en/imprint`, Preise im gebauten HTML belegt.
+- ✓ Partyservice-Title mit „Buffet“ (GSC: „buffet catering münchen“ Pos. 6,0, 0 Klicks; Titel stand seit 12.03.).
+- ✓ Bewusst NICHT umgesetzt (Entscheidungen 20.11./17.12./19.12.2026 bei ristorantestoria.de):
+  Valentinstag-, Gutschein- und Geschenkkorb-Seiten, Title-Ausrichtung auf „Catering München“.
+- Offene Fragen an Antoine (nicht geraten):
+  1. Link „online“ auch in `ItalienischesCateringMuenchen.tsx` und `PizzaCateringMuenchen.tsx`? (Vorschlag der Session ristorantestoria.de, Antoine nannte nur den Büro-Satz.)
+  2. Fingerfood-Preise: Shop hat Spiedino Frutta 4,50 €, Seiten/FAQ sagen „ab 4,90 €“; „Arancini Siciliani“ `price` 7,5 vs. `price_display` 4,50; Pizza Pane 7,90 € vs. „Pizza ab 9,90 €“.
+  3. `public/llms.txt:23`: „Network-Aperitivo ab 20 Personen“, Paketdaten sagen 10–45 Gäste.
+  4. Die drei Buffetkarten zeigen Stimmungsbilder (KI-bearbeitet), keine Fotos der echten Buffets. Echte Fotos/Gerichteliste vorhanden?
+  5. Event-Pakete haben `visible_on_website = false`, `/events` zeigt sie trotzdem; auf der Büro-Seite wie dort verwendet.
+  6. `src/data/static-menus.json` im Repo ist veraltet (Juni 2026); der Build zieht sie neu. Einmal auffrischen?
+  7. Shop-Umzug auf ristorantestoria.de (301): Gegenüberstellung liegt im Chat vom 02.01.2027, Antoine wollte „ernsthaft prüfen“; Betreiber-/Rechtsfragen offen.
+- Messpunkte: GA4 `checkout_error` ab 12.01.2027 auswerten (P8); Titles #79/#80 und den neuen Partyservice-Title Mitte Januar in GSC prüfen;
+  GSC „Indexierung beantragen“ für `/pizza-catering-muenchen/`, `/firmenfeier-catering-muenchen/`, `/catering/buffet-fingerfood/` (manuell, nicht per API möglich).
 
 ## BLOCKED-Log
 
