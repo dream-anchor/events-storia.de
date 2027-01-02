@@ -10,6 +10,67 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Truck, Users, Receipt, Building2, Repeat } from "lucide-react";
 
+/**
+ * Kleingruppen-Orientierung (Büro). Quellen der Zahlen (Stand 02.01.2027):
+ * - Platten ab 35 €, Ofengerichte ab 72 € (je 6–8 Personen), Desserts ab 5,50 €, viele Fingerfood-Portionen ab 4 Personen:
+ *   Live-Shopdaten (scripts/fetch-menu-data.ts → src/data/static-menus.json), Fakten-Angleichung #78 (077131c2), docs/seo-strategy.md
+ * - Buffets 65 / 85 / 110 € pro Person, Gesamtpreise für 20 Personen 1.300 / 1.700 / 2.200 €: src/pages/seo/CateringPreiseMuenchen.tsx, FAQ in src/translations/de.ts
+ * - Individuelles Angebot ab 50 Gästen: FAQ Fingerfood-Catering (src/translations/de.ts)
+ * - Mindestbestellwert je einfache Strecke 50 / 150 / 200 €, Vorlauf 24 h, Wochenend-Frist: src/pages/FAQ.tsx, src/lib/orderSchedule.ts
+ */
+interface GroupRow {
+  size: string;
+  what: string;
+  price: string;
+}
+
+const GROUP_ROWS: Record<"de" | "en", GroupRow[]> = {
+  de: [
+    {
+      size: "4 bis 8 Personen",
+      what: "Fingerfood-Portionen und Desserts (viele ab 4 Personen bestellbar), eine Platte oder ein Ofengericht für 6–8 Personen",
+      price: "Platte ab 35 €, Ofengericht ab 72 €, Dessert ab 5,50 € je Portion",
+    },
+    {
+      size: "ca. 10 Personen",
+      what: "Zwei Platten oder eine Platte plus ein Ofengericht, je für 6–8 Personen gedacht",
+      price: "Platten ab 35 € je Platte, Ofengerichte ab 72 €",
+    },
+    {
+      size: "ca. 20 Personen",
+      what: "Eines unserer drei Buffets, Angebot auf Anfrage; alternativ à la carte im Shop",
+      price: "Buffet 65, 85 oder 110 € pro Person, also 1.300, 1.700 oder 2.200 € für 20 Personen (inkl. MwSt., ohne Lieferung)",
+    },
+    {
+      size: "ab 50 Personen",
+      what: "Individuelles Angebot nach Anfrage",
+      price: "Buffets 65 bis 110 € pro Person, Gesamtpreis im Angebot",
+    },
+  ],
+  en: [
+    {
+      size: "4 to 8 people",
+      what: "Finger food portions and desserts (many can be ordered from 4 people), one platter or one oven dish for 6–8 people",
+      price: "Platter from €35, oven dish from €72, dessert from €5.50 per portion",
+    },
+    {
+      size: "about 10 people",
+      what: "Two platters, or one platter plus one oven dish, each intended for 6–8 people",
+      price: "Platters from €35 each, oven dishes from €72",
+    },
+    {
+      size: "about 20 people",
+      what: "One of our three buffets, quote on request; alternatively à la carte in the shop",
+      price: "Buffet €65, €85 or €110 per person, i.e. €1,300, €1,700 or €2,200 for 20 people (incl. VAT, excl. delivery)",
+    },
+    {
+      size: "50 people and more",
+      what: "Individual quote on request",
+      price: "Buffets €65 to €110 per person, total price in the quote",
+    },
+  ],
+};
+
 const BueroCateringMuenchen = () => {
   const { t, language } = useLanguage();
 
@@ -214,6 +275,76 @@ const BueroCateringMuenchen = () => {
                   </>
                 )}
               </div>
+            </div>
+          </section>
+
+          {/* Kleingruppen: 10 / 20 / 50 Personen */}
+          <section className="container mx-auto px-4 pb-16 md:pb-24">
+            <div className="max-w-4xl mx-auto">
+              <h2 className="text-2xl md:text-3xl font-serif font-medium text-foreground mb-4">
+                {language === "de"
+                  ? "Büro-Catering für 10, 20 oder 50 Personen: Mengen und Kosten"
+                  : "Office catering for 10, 20 or 50 people: quantities and costs"}
+              </h2>
+              <p className="text-muted-foreground mb-6">
+                {language === "de"
+                  ? "Was das Büro-Catering kostet, hängt von Gruppengröße und Auswahl ab. Die Übersicht zeigt, welche Produkte im Shop zu welcher Gruppe passen, mit den Preisen aus dem Shop."
+                  : "What office catering costs depends on group size and selection. The overview shows which shop products suit which group, with the prices from the shop."}
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b-2 border-primary/20">
+                      <th scope="col" className="py-4 px-4 font-medium">{language === "de" ? "Gruppengröße" : "Group size"}</th>
+                      <th scope="col" className="py-4 px-4 font-medium">{language === "de" ? "Was sich bestellen lässt" : "What you can order"}</th>
+                      <th scope="col" className="py-4 px-4 font-medium">{language === "de" ? "Preise" : "Prices"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {GROUP_ROWS[language === "de" ? "de" : "en"].map((row) => (
+                      <tr key={row.size} className="border-b border-border align-top">
+                        <th scope="row" className="py-4 px-4 font-medium whitespace-nowrap">{row.size}</th>
+                        <td className="py-4 px-4 text-muted-foreground">{row.what}</td>
+                        <td className="py-4 px-4 text-muted-foreground">{row.price}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <ul className="list-disc pl-6 space-y-2 text-muted-foreground mt-8">
+                {language === "de" ? (
+                  <>
+                    <li><strong>Mindestbestellwert bei Lieferung:</strong> je einfache Strecke bis 1 km 50 €, bis 8 km 150 €, darüber 200 €. Liegt der Warenwert darunter, berechnen wir die Differenz als Mindermengenzuschlag. Bei Selbstabholung gibt es keinen Mindestbestellwert.</li>
+                    <li><strong>Vorlauf:</strong> mindestens 24 Stunden; Lieferungen am Wochenende bis Donnerstag, 23:59 Uhr, bestellen.</li>
+                    <li><strong>Rechnung:</strong> alle Preise inkl. MwSt., für Firmenkunden stellen wir Netto-Rechnungen aus. Lieferkosten sehen Sie im Warenkorb vor der Bestellung.</li>
+                  </>
+                ) : (
+                  <>
+                    <li><strong>Minimum order value for delivery:</strong> per one-way trip €50 up to 1 km, €150 up to 8 km, €200 beyond. If the value of your goods is below it, we charge the difference as a small-order surcharge. There is no minimum order value for self-pickup.</li>
+                    <li><strong>Lead time:</strong> at least 24 hours; weekend deliveries must be ordered by Thursday, 11:59 pm.</li>
+                    <li><strong>Invoice:</strong> all prices include VAT; we issue net invoices for business customers. You see delivery costs in the cart before you order.</li>
+                  </>
+                )}
+              </ul>
+              <p className="text-muted-foreground mt-6">
+                {language === "de" ? (
+                  <>
+                    Zur Auswahl:{" "}
+                    <LocalizedLink to="catering.fingerfood" className="underline hover:text-foreground transition-colors">Fingerfood-Buffet</LocalizedLink>,{" "}
+                    <LocalizedLink to="catering.platters" className="underline hover:text-foreground transition-colors">Platten zum Teilen</LocalizedLink>{" "}
+                    und alle Preise in der{" "}
+                    <LocalizedLink to="seo.cateringPreise" className="underline hover:text-foreground transition-colors">Preisübersicht für Catering in München</LocalizedLink>.
+                  </>
+                ) : (
+                  <>
+                    To choose from:{" "}
+                    <LocalizedLink to="catering.fingerfood" className="underline hover:text-foreground transition-colors">finger food buffet</LocalizedLink>,{" "}
+                    <LocalizedLink to="catering.platters" className="underline hover:text-foreground transition-colors">sharing platters</LocalizedLink>{" "}
+                    and all prices in the{" "}
+                    <LocalizedLink to="seo.cateringPreise" className="underline hover:text-foreground transition-colors">catering price overview for Munich</LocalizedLink>.
+                  </>
+                )}
+              </p>
             </div>
           </section>
 
