@@ -190,6 +190,19 @@ Kriterium ändert die Sitemap-Logik selbst.
       einzelne kaputte URL an IndexNow (202), wirkungslos. Die Indexing API ist offiziell nur für
       Stellenanzeigen/Livestreams vorgesehen, der Effekt für Google ist nicht garantiert; belastbar
       ist nur P10.3 (Re-Check ab 03.01.2027).
+      **Vermerk 02.01.2027 (Einheit SEO-Januar): IndexNow vorbereitet, Ausführung nach Deploy.**
+      Nicht ausgeführt, weil die Seiten noch nicht live sind. Nach dem Deploy (Push auf `main`, Live-Check HTTP 200):
+      `npx tsx scripts/submit-indexnow.ts /buero-catering-muenchen/ /en/office-catering-munich/ /partyservice-muenchen/ /en/party-service-munich/`
+      Die Pfade stehen mit Schluss-Slash (kanonische Form), das Skript hängt nur die Domain davor. Geänderte URLs:
+      Büro-Catering DE + EN (neuer Kleingruppen-Block mit Tabelle und FAQ), Partyservice DE + EN (Title mit „Buffet“).
+      Optional zusätzlich (unverändert, aber laut GSC „URL ist Google nicht bekannt“ bzw. „gefunden, nicht indexiert“):
+      `/pizza-catering-muenchen/ /firmenfeier-catering-muenchen/ /catering/buffet-fingerfood/`.
+      Bewusst nicht enthalten: `/gutschein/`, `/catering/geschenkkoerbe/` und alle Bestell-/Danke-Seiten (Entscheidungen 20.11. und 17.12.2026).
+      Die vier in der GSC als „URL ist Google nicht bekannt“ gemeldeten Seiten `/pizza-catering-muenchen/`,
+      `/firmenfeier-catering-muenchen/`, `/catering/buffet-fingerfood/` sind bereits in der Sitemap und vorgerendert;
+      am Code fehlt nichts. `/catering/geschenkkoerbe/` ist bewusst `noIndex` mit Canonical auf
+      `ristorantestoria.de/geschenkkoerbe-muenchen/` (Entscheidung Antoine 20.11.2026, `docs/seo-strategy.md`) und
+      gehört deshalb nicht in die Sitemap und nicht in IndexNow. „Unbekannt“ ist dort der erwartete Zustand.
 - [ ] **P10.3** Nach 14 Tagen erneut prüfen, ob sich „Zuletzt gecrawlt" der 33 URLs von
       `1970-01-01` bewegt hat. **Das ist der einzige belastbare Erfolgsnachweis für P10.**
       Beweis: GSC-Export oder `GOOGLE_SEARCH_CONSOLE_INSPECT_URL` für 4 Stichproben.
