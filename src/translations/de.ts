@@ -399,7 +399,7 @@ export const de = {
       ],
     },
     partyservice: {
-      title: 'Partyservice München | Italienisch bestellen – STORIA',
+      title: 'Partyservice München – Buffet & Pizza bestellen | STORIA',
       description: 'Italienischer Partyservice in München: Pizza, Buffets, Fingerfood & Antipasti. Lieferung oder Selbstabholung. STORIA — Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €. Jetzt bestellen!',
       faqTitle: 'Häufige Fragen zum Partyservice',
       faq: [

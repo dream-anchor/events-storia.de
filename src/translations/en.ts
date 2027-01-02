@@ -399,7 +399,7 @@ export const en = {
       ],
     },
     partyservice: {
-      title: 'Party Service Munich | Order Italian Food – STORIA',
+      title: 'Party Service Munich – Order Buffet & Pizza | STORIA',
       description: 'Italian party service in Munich: pizza, buffets, finger food & antipasti. Delivery or self-pickup. STORIA — finger food from €4.90 per portion, pizza from €9.90. Order now!',
       faqTitle: 'Frequently Asked Questions About Party Service',
       faq: [
