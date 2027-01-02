@@ -24,7 +24,7 @@ const CateringPreiseMuenchen = () => {
   const faqItems = t.seo.cateringPreise.faq;
 
   const priceCategories = language === "de" ? [
-    { category: "Fingerfood", price: "ab 4,90 € je Portion", ideal: "Empfänge, Networking", to: "seo.fingerfoodCatering" as const },
+    { category: "Fingerfood", price: "ab 4,50 € je Portion", ideal: "Empfänge, Networking", to: "seo.fingerfoodCatering" as const },
     { category: "Pizza", price: "ab 9,90 € je Pizza", ideal: "Geburtstage, lockere Feiern", to: "seo.pizzaCatering" as const },
     { category: "Buffet-Platten (6–8 Personen)", price: "ab 35 € je Platte", ideal: "Familienfeiern, Gartenpartys", to: "catering.platters" as const },
     { category: "Ofengerichte (6–8 Personen)", price: "ab 72 €", ideal: "Warme Buffets, Büro-Events", to: "catering.casseroles" as const },
@@ -33,7 +33,7 @@ const CateringPreiseMuenchen = () => {
     { category: "STORIA – Italian Catering Buffet (13 Positionen)", price: "85 € pro Person", ideal: "Firmenfeiern, Hochzeiten", to: "catering.casseroles" as const },
     { category: "Premium STORIA – Italian Catering Buffet (20 Positionen)", price: "110 € pro Person", ideal: "Hochzeiten, Jubiläen, Galas", to: "catering.casseroles" as const },
   ] : [
-    { category: "Finger Food", price: "from €4.90 per portion", ideal: "Receptions, networking", to: "seo.fingerfoodCatering" as const },
+    { category: "Finger Food", price: "from €4.50 per portion", ideal: "Receptions, networking", to: "seo.fingerfoodCatering" as const },
     { category: "Pizza", price: "from €9.90 per pizza", ideal: "Birthdays, casual parties", to: "seo.pizzaCatering" as const },
     { category: "Buffet Platters (6–8 people)", price: "from €35 per platter", ideal: "Family celebrations, garden parties", to: "catering.platters" as const },
     { category: "Oven Dishes (6–8 people)", price: "from €72", ideal: "Hot buffets, office events", to: "catering.casseroles" as const },
@@ -325,7 +325,7 @@ const CateringPreiseMuenchen = () => {
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
                 {[
-                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Fingerfood ab 4,90 € je Portion" : "Finger food from €4.90 per portion", to: "seo.fingerfoodCatering" as const },
+                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Fingerfood ab 4,50 € je Portion" : "Finger food from €4.50 per portion", to: "seo.fingerfoodCatering" as const },
                   { title: language === "de" ? "Pizza Catering" : "Pizza Catering", desc: language === "de" ? "Pizza ab 9,90 €" : "Pizza from €9.90", to: "seo.pizzaCatering" as const },
                   { title: language === "de" ? "Firmenfeier" : "Corporate Event", desc: language === "de" ? "Business Events & Feiern" : "Business events & celebrations", to: "seo.firmenfeier" as const },
                   { title: language === "de" ? "Büro-Catering" : "Office Catering", desc: language === "de" ? "Platten für 6–8 Personen ab 35 €" : "Platters for 6–8 people from €35", to: "seo.bueroCatering" as const },

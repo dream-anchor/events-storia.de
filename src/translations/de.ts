@@ -279,7 +279,7 @@ export const de = {
       description: 'Italienisches Catering bei STORIA online bestellen: Fingerfood, Pizza Napoletana, Antipasti-Platten & warme Gerichte mit Lieferung in München und Umgebung. Jetzt bestellen oder anfragen!',
       faqTitle: 'Häufige Fragen zu italienischem Catering in München',
       faq: [
-        { question: 'Was kostet italienisches Catering in München?', answer: 'Die Kosten für italienisches Catering variieren je nach Menüauswahl, Personenzahl und Umfang des Services. Fingerfood gibt es ab 4,90 € je Portion, Platten für 6–8 Personen ab 35 €, unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet italienisches Catering in München?', answer: 'Die Kosten für italienisches Catering variieren je nach Menüauswahl, Personenzahl und Umfang des Services. Fingerfood gibt es ab 4,50 € je Portion, Platten für 6–8 Personen ab 35 €, unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Wie weit im Voraus sollte ich italienisches Catering bestellen?', answer: 'Im Online-Shop bestellen Sie Catering mit mindestens 24 Stunden Vorlauf; Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Für große Events oder an Feiertagen fragen Sie am besten früh an.' },
         { question: 'Bietet STORIA auch vegetarisches und veganes Catering an?', answer: 'Ja, wir bieten eine große Auswahl an vegetarischen Gerichten wie Parmigiana, Caprese und vegetarischer Pizza. Vegane Optionen sind auf Anfrage ebenfalls verfügbar.' },
         { question: 'Bietet STORIA veganes Catering an?', answer: 'Ja, veganes Catering ist umfangreich möglich — von veganen Antipasti über Pasta bis zu Desserts. Sprechen Sie uns an, wir stellen ein individuelles veganes Menü zusammen.' },
@@ -347,7 +347,7 @@ export const de = {
       description: 'Fingerfood Catering in München bestellen: Italienische Bruschette, Oktopus, Burrata & mehr. Ab 4,90 € je Portion. Lieferung & Abholung. STORIA – Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zu Fingerfood Catering in München',
       faq: [
-        { question: 'Was kostet Fingerfood-Catering?', answer: 'Fingerfood im Online-Shop kostet 4,90 bis 15,50 € je Portion (Gläser, Schälchen und Portionen); Platten für 6–8 Personen gibt es ab 35 €.' },
+        { question: 'Was kostet Fingerfood-Catering?', answer: 'Fingerfood im Online-Shop kostet 4,50 bis 15,50 € je Portion (Gläser, Schälchen und Portionen); Platten für 6–8 Personen gibt es ab 35 €.' },
         { question: 'Ab wie vielen Personen kann ich Fingerfood bestellen?', answer: 'Viele Fingerfood-Portionen sind ab 4 Personen bestellbar, Platten und Ofengerichte sind für 6–8 Personen gedacht. Für größere Events ab 50 Gästen erstellen wir individuelle Angebote.' },
         { question: 'Gibt es vegetarisches/veganes Fingerfood?', answer: 'Ja, wir bieten eine große Auswahl: Bruschette, Grillgemüse, Caponata, Frittata und mehr. Komplett veganes Fingerfood ist auf Anfrage möglich.' },
         { question: 'Wird das Fingerfood kalt oder warm geliefert?', answer: 'Beides — kalte Häppchen servierfertig, warme Optionen in Chafing Dishes oder zum Aufwärmen.' },
@@ -362,7 +362,7 @@ export const de = {
       description: 'Catering Preise in München: Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €, Buffets von 65 bis 110 € pro Person. STORIA Catering – jetzt bestellen oder Angebot anfragen!',
       faqTitle: 'Häufige Fragen zu Catering-Preisen',
       faq: [
-        { question: 'Was kostet Catering für 20 Personen?', answer: 'Unsere drei Buffets kosten pro Person 65, 85 oder 110 €. Gesamtpreis für 20 Personen, jeweils inkl. MwSt. und ohne Lieferung: 1.300 € (Buffet Classico Italiano, 65 € p. P.), 1.700 € (STORIA – Italian Catering Buffet, 85 € p. P.) oder 2.200 € (Premium STORIA – Italian Catering Buffet, 110 € p. P.). Alternativ bestellen Sie im Shop à la carte, z. B. Fingerfood ab 4,90 € je Portion oder Platten für 6–8 Personen ab 35 €. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet Catering für 20 Personen?', answer: 'Unsere drei Buffets kosten pro Person 65, 85 oder 110 €. Gesamtpreis für 20 Personen, jeweils inkl. MwSt. und ohne Lieferung: 1.300 € (Buffet Classico Italiano, 65 € p. P.), 1.700 € (STORIA – Italian Catering Buffet, 85 € p. P.) oder 2.200 € (Premium STORIA – Italian Catering Buffet, 110 € p. P.). Alternativ bestellen Sie im Shop à la carte, z. B. Fingerfood ab 4,50 € je Portion oder Platten für 6–8 Personen ab 35 €. Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Sind Getränke im Preis enthalten?', answer: 'Getränke sind in den meisten Paketen nicht enthalten, können aber dazu gebucht werden.' },
         { question: 'Gibt es eine Mindestbestellmenge?', answer: 'Viele Fingerfood-Portionen und Desserts sind ab 4 Personen bestellbar, Platten und Ofengerichte sind für 6–8 Personen gedacht. Bei Lieferung gilt zusätzlich ein Mindestbestellwert, der von der Entfernung abhängt und im Warenkorb angezeigt wird.' },
         { question: 'Netto oder Brutto?', answer: 'Alle Preise auf der Website sind Endpreise inkl. MwSt. Für Geschäftskunden erstellen wir Netto-Rechnungen.' },
@@ -375,7 +375,7 @@ export const de = {
       description: 'Hochzeit Catering in München: Italienische Menüs, Fingerfood-Empfang & Buffets für Ihre Traumhochzeit. STORIA — von 20 bis 200 Gäste. Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zu Hochzeits-Catering',
       faq: [
-        { question: 'Was kostet Hochzeits-Catering pro Person?', answer: 'Fingerfood gibt es ab 4,90 € je Portion, unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet Hochzeits-Catering pro Person?', answer: 'Fingerfood gibt es ab 4,50 € je Portion, unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Menü oder Buffet — was ist besser für eine Hochzeit?', answer: 'Beides hat Vorteile: Ein gesetztes Menü ist elegant und feierlich, ein Buffet bietet mehr Auswahl und Flexibilität. Wir beraten Sie gerne, was am besten zu Ihrer Feier passt.' },
         { question: 'Liefern Sie auch an externe Hochzeits-Locations?', answer: 'Ja, wir liefern an jede Location in München und Umgebung — ob Schloss, Scheune, Garten oder Eventlocation. Aufbau und Servicepersonal sind buchbar und werden nach Stunden berechnet.' },
         { question: 'Gibt es vegetarische oder vegane Hochzeitsmenüs?', answer: 'Ja, wir stellen individuelle vegetarische und vegane Menüs zusammen — von Antipasti über Pasta bis zu Desserts. Jeder Gang kann an Ihre Wünsche angepasst werden.' },
@@ -389,7 +389,7 @@ export const de = {
       description: 'Catering für Geburtstagsfeier in München: Pizza-Party, italienisches Buffet oder Fingerfood. STORIA — Pizza ab 9,90 €, Fingerfood ab 4,90 € je Portion. Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zu Geburtstags-Catering',
       faq: [
-        { question: 'Was kostet Geburtstags-Catering pro Person?', answer: 'Fingerfood gibt es ab 4,90 € je Portion, Pizza ab 9,90 € und unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
+        { question: 'Was kostet Geburtstags-Catering pro Person?', answer: 'Fingerfood gibt es ab 4,50 € je Portion, Pizza ab 9,90 € und unsere Buffets kosten 65 bis 110 € pro Person. Kontaktieren Sie uns für ein individuelles Angebot.' },
         { question: 'Gibt es spezielle Pakete für Kindergeburtstage?', answer: 'Ja, unsere Pizza ist bei Kindern besonders beliebt — mit einer Auswahl an Pizza-Sorten ab 9,90 € je Pizza, dazu Desserts ab 5,50 € je Portion.' },
         { question: 'Kann ich Catering für einen runden Geburtstag bestellen?', answer: 'Natürlich! Für runde Geburtstage bieten wir festliche Menüs und Buffets an — von einem eleganten Dinner bis zum entspannten Brunch mit italienischen Spezialitäten.' },
         { question: 'Liefern Sie auch am Wochenende?', answer: 'Ja, wir liefern auch samstags und sonntags. Bestellungen für das Wochenende sollten bis Donnerstag eingehen.' },
@@ -404,7 +404,7 @@ export const de = {
       faqTitle: 'Häufige Fragen zum Partyservice',
       faq: [
         { question: 'Was ist der Unterschied zwischen Partyservice und Catering?', answer: 'Beim Partyservice erhalten Sie fertige Gerichte zur Lieferung oder Abholung — ohne Personal. Catering umfasst zusätzlich Planung sowie auf Wunsch Aufbau und Servicepersonal, die nach Stunden berechnet werden.' },
-        { question: 'Was kostet der Partyservice?', answer: 'Fingerfood ab 4,90 € je Portion, Pizza ab 9,90 €, Platten für 6–8 Personen ab 35 € und unsere Buffets 65 bis 110 € pro Person.' },
+        { question: 'Was kostet der Partyservice?', answer: 'Fingerfood ab 4,50 € je Portion, Pizza ab 9,90 €, Platten für 6–8 Personen ab 35 € und unsere Buffets 65 bis 110 € pro Person.' },
         { question: 'Kann ich auch nur Pizza bestellen?', answer: 'Ja, unsere Pizza-Party ist einer der beliebtesten Partyservice-Optionen: Echte neapolitanische Steinofen-Pizza in 25 Sorten.' },
         { question: 'Ist Selbstabholung möglich?', answer: 'Ja, Sie können jederzeit in unserem Restaurant in der Karlstraße 47a abholen — das spart Lieferkosten.' },
         { question: 'Wie weit im Voraus muss ich bestellen?', answer: 'Catering im Online-Shop benötigt mindestens 24 Stunden Vorlauf; Lieferungen am Wochenende müssen bis Donnerstag, 23:59 Uhr, bestellt sein. Für große Events empfehlen wir 2–4 Wochen Vorlauf.' },
@@ -430,7 +430,7 @@ export const de = {
       description: 'Messe-Catering in München: Standverpflegung, Kundenempfang, Team-Lunch & After-Fair-Dinner. STORIA — Netto-Rechnung, pünktliche Lieferung. Jetzt anfragen!',
       faqTitle: 'Häufige Fragen zum Messe-Catering',
       faq: [
-        { question: 'Was kostet Messe-Catering?', answer: 'Fingerfood gibt es ab 4,90 € je Portion, Platten für 6–8 Personen ab 35 €, unsere Buffets kosten 65 bis 110 € pro Person. Für Messe-Pakete erstellen wir ein individuelles Angebot.' },
+        { question: 'Was kostet Messe-Catering?', answer: 'Fingerfood gibt es ab 4,50 € je Portion, Platten für 6–8 Personen ab 35 €, unsere Buffets kosten 65 bis 110 € pro Person. Für Messe-Pakete erstellen wir ein individuelles Angebot.' },
         { question: 'Liefern Sie direkt zur Messe München/Riem?', answer: 'Ja, wir liefern zu allen wichtigen Messestandorten in München: Messe München/Riem, ICM, MOC, TU München und weitere Locations in München und Umgebung.' },
         { question: 'Wie kurzfristig kann ich Messe-Catering bestellen?', answer: 'Im Online-Shop bestellen Sie Catering mit mindestens 24 Stunden Vorlauf. Für individuelle Anfragen oder größere Events empfehlen wir, früh anzufragen.' },
         { question: 'Erhalte ich eine Netto-Rechnung für mein Unternehmen?', answer: 'Ja, selbstverständlich. Wir stellen ordnungsgemäße B2B-Rechnungen mit ausgewiesener Mehrwertsteuer aus — ideal für Ihre Buchhaltung.' },

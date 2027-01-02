@@ -86,7 +86,7 @@ const faqCategoriesDe: FAQCategory[] = [
     questions: [
       {
         question: "In welcher Preisspanne liegt das Catering?",
-        answer: "Unsere Preise variieren je nach Kategorie: Fingerfood ab 4,90 € je Portion, Platten für 6–8 Personen ab 35 €, Ofengerichte für 6–8 Personen ab 72 €, Pizza ab 9,90 €, Desserts ab 5,50 € je Portion. Unsere Buffets kosten 65 bis 110 € pro Person. Für größere Events erstellen wir individuelle Angebote."
+        answer: "Unsere Preise variieren je nach Kategorie: Fingerfood ab 4,50 € je Portion, Platten für 6–8 Personen ab 35 €, Ofengerichte für 6–8 Personen ab 72 €, Pizza ab 9,90 €, Desserts ab 5,50 € je Portion. Unsere Buffets kosten 65 bis 110 € pro Person. Für größere Events erstellen wir individuelle Angebote."
       },
       {
         question: "Gibt es einen Mindestbestellwert?",
@@ -282,7 +282,7 @@ const faqCategoriesEn: FAQCategory[] = [
     questions: [
       {
         question: "What is the price range for catering?",
-        answer: "Our prices vary by category: finger food from €4.90 per portion, platters for 6–8 people from €35, oven-baked dishes for 6–8 people from €72, pizza from €9.90, desserts from €5.50 per portion. Our buffets cost €65 to €110 per person. For larger events we prepare individual quotes."
+        answer: "Our prices vary by category: finger food from €4.50 per portion, platters for 6–8 people from €35, oven-baked dishes for 6–8 people from €72, pizza from €9.90, desserts from €5.50 per portion. Our buffets cost €65 to €110 per person. For larger events we prepare individual quotes."
       },
       {
         question: "Is there a minimum order value?",

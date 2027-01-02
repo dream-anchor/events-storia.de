@@ -375,7 +375,7 @@ const CateringLieferserviceMuenchen = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
                 {[
                   { title: language === "de" ? "Pizza Catering" : "Pizza Catering", desc: language === "de" ? "Steinofen-Pizza ab 9,90 €" : "Stone-oven pizza from €9.90", to: "seo.pizzaCatering" as const },
-                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Fingerfood ab 4,90 € je Portion" : "Finger food from €4.90 per portion", to: "seo.fingerfoodCatering" as const },
+                  { title: language === "de" ? "Fingerfood" : "Finger Food", desc: language === "de" ? "Fingerfood ab 4,50 € je Portion" : "Finger food from €4.50 per portion", to: "seo.fingerfoodCatering" as const },
                   { title: language === "de" ? "Partyservice" : "Party Service", desc: language === "de" ? "Fertige Gerichte zum Liefern" : "Ready meals for delivery", to: "seo.partyservice" as const },
                   { title: language === "de" ? "Catering-Preise" : "Catering Prices", desc: language === "de" ? "Alle Preise im Überblick" : "All prices at a glance", to: "seo.cateringPreise" as const },
                 ].map((item, i) => (

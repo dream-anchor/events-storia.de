@@ -151,7 +151,7 @@ const MesseCateringMuenchen = () => {
                     </h2>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Standverpflegung (Fingerfood ab 4,90 € je Portion)
+                      Standverpflegung (Fingerfood ab 4,50 € je Portion)
                     </h3>
                     <p>
                       Snacks, belegte Focaccia und{" "}
@@ -220,7 +220,7 @@ const MesseCateringMuenchen = () => {
                     </h2>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Stand Catering (finger food from €4.90 per portion)
+                      Stand Catering (finger food from €4.50 per portion)
                     </h3>
                     <p>
                       Snacks, filled focaccia and{" "}

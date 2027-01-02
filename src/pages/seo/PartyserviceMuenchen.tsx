@@ -133,13 +133,13 @@ const PartyserviceMuenchen = () => {
                       { label: "Was?", ps: "Fertige Gerichte", cat: "Planung + Lieferung", rest: "Location + Küche + Service" },
                       { label: "Personal?", ps: "Nein", cat: "Optional", rest: "Inklusive" },
                       { label: "Lieferung?", ps: "Lieferung oder Abholung", cat: "Lieferung, Aufbau buchbar", rest: "Vor Ort" },
-                      { label: "Preis", ps: "Fingerfood ab 4,90 € je Portion", cat: "Buffets 65–110 € p.P.", rest: "Gruppenmenüs ab 25 € p.P. (ab 20 Personen)" },
+                      { label: "Preis", ps: "Fingerfood ab 4,50 € je Portion", cat: "Buffets 65–110 € p.P.", rest: "Gruppenmenüs ab 25 € p.P. (ab 20 Personen)" },
                       { label: "Ideal für", ps: "Lockere Feiern", cat: "Business & Events", rest: "Premium-Erlebnis" },
                     ] : [
                       { label: "What?", ps: "Ready-made dishes", cat: "Planning + delivery", rest: "Venue + kitchen + service" },
                       { label: "Staff?", ps: "No", cat: "Optional", rest: "Included" },
                       { label: "Delivery?", ps: "Delivery or pickup", cat: "Delivery, setup bookable", rest: "On site" },
-                      { label: "Price", ps: "Finger food from €4.90 per portion", cat: "Buffets €65–110 p.p.", rest: "Group menus from €25 p.p. (from 20 guests)" },
+                      { label: "Price", ps: "Finger food from €4.50 per portion", cat: "Buffets €65–110 p.p.", rest: "Group menus from €25 p.p. (from 20 guests)" },
                       { label: "Ideal for", ps: "Casual parties", cat: "Business & events", rest: "Premium experience" },
                     ]).map((row, i) => (
                       <tr key={i} className="border-b border-border">
@@ -185,7 +185,7 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Fingerfood (ab 4,90 € je Portion)
+                      Fingerfood (ab 4,50 € je Portion)
                     </h3>
                     <p>
                       Handgemachte{" "}
@@ -254,7 +254,7 @@ const PartyserviceMuenchen = () => {
                     </p>
 
                     <h3 className="text-xl font-medium text-foreground mt-6 mb-2">
-                      Finger Food (from €4.90 per portion)
+                      Finger Food (from €4.50 per portion)
                     </h3>
                     <p>
                       Handmade{" "}

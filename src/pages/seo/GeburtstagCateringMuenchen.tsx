@@ -140,7 +140,7 @@ const GeburtstagCateringMuenchen = () => {
                       Preise für Geburtstags-Catering
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Fingerfood ab 4,90 € je Portion</strong> — Bruschette, Häppchen, Mini-Portionen</li>
+                      <li><strong>Fingerfood ab 4,50 € je Portion</strong> — Bruschette, Häppchen, Mini-Portionen</li>
                       <li><strong>Pizza ab 9,90 € je Pizza</strong> — Neapolitanische Pizza aus dem Steinofen</li>
                       <li><strong>Platten für 6–8 Personen ab 35 €</strong> — Zum Teilen, ideal für Gartenpartys</li>
                       <li><strong>Buffets von 65 bis 110 € pro Person</strong> — Für festliche Geburtstagsfeiern</li>
@@ -222,7 +222,7 @@ const GeburtstagCateringMuenchen = () => {
                       Birthday Catering Prices
                     </h2>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li><strong>Finger food from €4.90 per portion</strong> — Bruschetta, bites, mini portions</li>
+                      <li><strong>Finger food from €4.50 per portion</strong> — Bruschetta, bites, mini portions</li>
                       <li><strong>Pizza from €9.90 per pizza</strong> — Neapolitan stone-oven pizza</li>
                       <li><strong>Platters for 6–8 people from €35</strong> — For sharing, ideal for garden parties</li>
                       <li><strong>Buffets from €65 to €110 per person</strong> — For festive birthday celebrations</li>
